@@ -20,6 +20,6 @@ class MainTabTest {
         assertEquals(CDIcon.Pray, MainTab.Pray.icon)
         assertEquals(CDIcon.User, MainTab.Profile.icon)
         assertEquals(R.string.tab_home, MainTab.Home.titleRes)
-        assertEquals(35, CDIcon.entries.size)
+        assertEquals(36, CDIcon.entries.size)
     }
 }

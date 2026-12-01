@@ -55,10 +55,12 @@ class EventMapper {
             runCatching { Instant.parse(value) }.getOrNull()
         }
 
-    private fun httpsUrlOrNull(raw: String?): String? =
-        raw?.takeIf { it.isNotBlank() }?.let { value ->
-            val scheme = runCatching { URI.create(value).scheme?.lowercase() }.getOrNull()
-            if (scheme == "https") value else null
+    internal fun httpsUrlOrNull(raw: String?): String? =
+        raw?.trim()?.takeIf { it.isNotEmpty() }?.let { value ->
+            val uri = runCatching { URI.create(value) }.getOrNull()
+            val isHttps = uri?.scheme?.equals("https", ignoreCase = true) == true
+            val hasHost = !uri?.host.isNullOrBlank()
+            if (isHttps && hasHost) value else null
         }
 
     private companion object {

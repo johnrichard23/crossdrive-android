@@ -38,6 +38,12 @@ class EventTest {
         val expectedFraction: Float,
     )
 
+    private data class CountdownCase(
+        val name: String,
+        val now: String,
+        val expected: String?,
+    )
+
     @Test
     fun `bar follows precedence across registration status capacity and closed state`() {
         val goingReg = EventRegistration(RegistrationStatus.Going, waiverSigned = true, isPaid = true)
@@ -143,6 +149,35 @@ class EventTest {
             assertEquals(c.name, c.expectedLabel, event.slotsTakenLabel)
             assertEquals(c.name, c.expectedFraction, event.takenFraction, 0.0001f)
         }
+    }
+
+    @Test
+    fun `countdown formats today tomorrow days remaining and null after start`() {
+        val trip = sampleEvent(startsAt = Instant.parse("2026-12-11T22:00:00Z")) // 2026-12-12 06:00 Manila
+        val cases =
+            listOf(
+                CountdownCase("already started", "2026-12-13T01:00:00Z", null),
+                CountdownCase("starts today", "2026-12-12T15:00:00Z", "Starts today"),
+                CountdownCase("starts tomorrow", "2026-12-11T15:00:00Z", "Starts tomorrow"),
+                CountdownCase("starts in 16 days", "2026-11-26T01:00:00Z", "Starts in 16 days"),
+            )
+
+        for (c in cases) {
+            assertEquals(c.name, c.expected, trip.countdown(Instant.parse(c.now)))
+        }
+    }
+
+    @Test
+    fun `detailSubtitle combines non blank place and daysAndNights`() {
+        val full = sampleEvent()
+        val noPlace = sampleEvent().copy(place = "  ")
+        val noEnd = sampleEvent(endsAt = null)
+        val neither = sampleEvent(endsAt = null).copy(place = null)
+
+        assertEquals("Bagatao Island · 3 days, 2 nights", full.detailSubtitle)
+        assertEquals("3 days, 2 nights", noPlace.detailSubtitle)
+        assertEquals("Bagatao Island", noEnd.detailSubtitle)
+        assertEquals(null, neither.detailSubtitle)
     }
 
     private fun sampleEvent(

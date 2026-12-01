@@ -48,6 +48,16 @@ data class Event(
         return ChronoUnit.DAYS.between(nowDay, startDay).toInt()
     }
 
+    fun countdown(now: Instant): String? {
+        val days = daysUntilStart(now)
+        return when {
+            days < 0 -> null
+            days == 0 -> "Starts today"
+            days == 1 -> "Starts tomorrow"
+            else -> "Starts in $days days"
+        }
+    }
+
     val slotsLeftCount: Int?
         get() = capacity?.let { (it - registeredCount.coerceAtLeast(0)).coerceAtLeast(0) }
 
@@ -87,12 +97,20 @@ data class Event(
         get() = fee?.let { "${it.formatted} per person" }
 
     val placeLine: String?
-        get() =
-            listOfNotNull(place, travelTime)
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .joinToString(" · ")
-                .ifEmpty { null }
+        get() = joinedMeta(place, travelTime)
+
+    val detailSubtitle: String?
+        get() = joinedMeta(place, daysAndNights)
+
+    private fun joinedMeta(
+        first: String?,
+        second: String?,
+    ): String? =
+        listOfNotNull(first, second)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" · ")
+            .ifEmpty { null }
 
     val travelParts: Pair<String, String>?
         get() {

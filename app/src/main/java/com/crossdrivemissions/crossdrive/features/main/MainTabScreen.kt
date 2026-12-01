@@ -2,6 +2,7 @@ package com.crossdrivemissions.crossdrive.features.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -22,10 +24,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDIconView
 import com.crossdrivemissions.crossdrive.components.CDOfflineBanner
@@ -41,6 +46,11 @@ data object HomeRootRoute
 data object EventsRootRoute
 
 @Serializable
+data class EventDetailRoute(
+    val eventId: String,
+)
+
+@Serializable
 data object MinistriesRootRoute
 
 @Serializable
@@ -48,6 +58,8 @@ data object PrayRootRoute
 
 @Serializable
 data object ProfileRootRoute
+
+private const val MAX_TAB_FONT_SCALE = 1.15f
 
 /**
  * Five-tab main shell matching iOS MainTabView.swift:
@@ -62,7 +74,8 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     resetToken: Int = 0,
     tabPopRootCounter: Int = 0,
-    eventsContent: @Composable () -> Unit = { DefaultTabEmptyPanel(MainTab.Events) },
+    eventsContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Events) },
+    eventDetailContent: @Composable (eventId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
 ) {
     key(resetToken) {
         val homeNav = rememberNavController()
@@ -70,6 +83,10 @@ fun MainTabScreen(
         val ministriesNav = rememberNavController()
         val prayNav = rememberNavController()
         val profileNav = rememberNavController()
+        val eventsEntry by eventsNav.currentBackStackEntryAsState()
+        val showingEventDetail =
+            selectedTab == MainTab.Events &&
+                eventsEntry?.destination?.hasRoute<EventDetailRoute>() == true
 
         LaunchedEffect(tabPopRootCounter) {
             if (tabPopRootCounter > 0) {
@@ -86,47 +103,85 @@ fun MainTabScreen(
         Scaffold(
             containerColor = CrossdriveTheme.colors.background,
             bottomBar = {
-                MainBottomBar(
-                    selectedTab = selectedTab,
-                    onSelectTab = onSelectTab,
-                    isOffline = isOffline,
-                )
+                if (!showingEventDetail) {
+                    MainBottomBar(
+                        selectedTab = selectedTab,
+                        onSelectTab = onSelectTab,
+                        isOffline = isOffline,
+                    )
+                }
             },
             modifier = modifier.fillMaxSize(),
         ) { innerPadding ->
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 when (selectedTab) {
                     MainTab.Home ->
                         TabRootGraph(
                             navController = homeNav,
                             startRoute = HomeRootRoute,
+                            modifier = Modifier.padding(innerPadding),
                         ) { DefaultTabEmptyPanel(MainTab.Home) }
                     MainTab.Events ->
-                        TabRootGraph(
+                        EventsTabGraph(
                             navController = eventsNav,
-                            startRoute = EventsRootRoute,
-                            content = eventsContent,
+                            innerPadding = innerPadding,
+                            eventsContent = eventsContent,
+                            eventDetailContent = eventDetailContent,
                         )
                     MainTab.Ministries ->
                         TabRootGraph(
                             navController = ministriesNav,
                             startRoute = MinistriesRootRoute,
+                            modifier = Modifier.padding(innerPadding),
                         ) { DefaultTabEmptyPanel(MainTab.Ministries) }
                     MainTab.Pray ->
                         TabRootGraph(
                             navController = prayNav,
                             startRoute = PrayRootRoute,
+                            modifier = Modifier.padding(innerPadding),
                         ) { DefaultTabEmptyPanel(MainTab.Pray) }
                     MainTab.Profile ->
                         TabRootGraph(
                             navController = profileNav,
                             startRoute = ProfileRootRoute,
+                            modifier = Modifier.padding(innerPadding),
                         ) { DefaultTabEmptyPanel(MainTab.Profile) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventsTabGraph(
+    navController: NavHostController,
+    innerPadding: PaddingValues,
+    eventsContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit,
+    eventDetailContent: @Composable (eventId: String, onBack: () -> Unit) -> Unit,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = EventsRootRoute,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable<EventsRootRoute> {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                eventsContent { eventId ->
+                    val onRoot =
+                        navController.currentBackStackEntry
+                            ?.destination
+                            ?.hasRoute<EventsRootRoute>() == true
+                    if (onRoot) {
+                        navController.navigate(EventDetailRoute(eventId))
+                    }
+                }
+            }
+        }
+        composable<EventDetailRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<EventDetailRoute>()
+            eventDetailContent(route.eventId) {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
                 }
             }
         }
@@ -137,12 +192,13 @@ fun MainTabScreen(
 private inline fun <reified T : Any> TabRootGraph(
     navController: NavHostController,
     startRoute: T,
+    modifier: Modifier = Modifier,
     crossinline content: @Composable () -> Unit,
 ) {
     NavHost(
         navController = navController,
         startDestination = startRoute,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
     ) {
         composable<T> {
             content()
@@ -197,7 +253,7 @@ private fun MainBottomBar(
                         val tabDensity =
                             Density(
                                 density = currentDensity.density,
-                                fontScale = currentDensity.fontScale.coerceAtMost(1.15f),
+                                fontScale = currentDensity.fontScale.coerceAtMost(MAX_TAB_FONT_SCALE),
                             )
                         CompositionLocalProvider(LocalDensity provides tabDensity) {
                             Text(

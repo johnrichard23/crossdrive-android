@@ -56,5 +56,40 @@
     <string name="events_toast_generic_error">Something went wrong. Try again.</string>
     <string name="events_detail_coming_soon">Trip detail is coming in the next update.</string>
 
+    <string name="event_detail_back_events">Back to Events</string>
+    <string name="event_detail_back_home">Back to Home</string>
+    <string name="event_detail_share">Share this trip</string>
+    <string name="event_detail_unavailable_title">This trip isn\'t available.</string>
+    <string name="event_detail_unavailable_body">It may be closed or taken down. See the trips that are open.</string>
+    <string name="event_detail_unavailable_see_events">See events</string>
+    <string name="event_detail_unavailable_go_back">Go back</string>
+    <string name="event_detail_where_title">Where we\'re going</string>
+    <string name="event_detail_open_maps">Open in Maps</string>
+    <string name="event_detail_why_title">Why we go</string>
+    <string name="event_detail_covers_title_with_fee">What %1$s covers</string>
+    <string name="event_detail_covers_title_default">What\'s included</string>
+    <string name="event_detail_not_covered_prefix">Not covered:</string>
+    <string name="event_detail_roles_title">Roles you can take</string>
+    <string name="event_detail_bring_title">What to bring</string>
+    <string name="event_detail_going_badge">Going</string>
+    <string name="event_detail_meet_line">%1$s · %2$s</string>
+    <string name="event_detail_meet_a11y">Meet at %1$s, %2$s, %3$s</string>
+    <string name="event_detail_waiver_title">Waiver not signed yet</string>
+    <string name="event_detail_waiver_body">Sign it before you board. It takes a minute.</string>
+    <string name="event_detail_waiver_hint">Opens My trip</string>
+    <string name="event_detail_free">Free</string>
+    <string name="event_detail_register">Register</string>
+    <string name="event_detail_full_title">Trip is full</string>
+    <string name="event_detail_full_note">We\'ll message you if a slot opens</string>
+    <string name="event_detail_waitlist_action">Join the waitlist</string>
+    <string name="event_detail_waitlisted_title">You\'re on the waitlist</string>
+    <string name="event_detail_closed_title">Registration closed</string>
+    <string name="event_detail_paid">Paid</string>
+    <string name="event_detail_not_paid">Not paid yet</string>
+    <string name="event_detail_open_my_trip">Open my trip</string>
+    <string name="event_detail_toast_register">Registration is coming in the next update.</string>
+    <string name="event_detail_toast_open_trip">My trip is coming in the next update.</string>
+    <string name="event_detail_toast_no_maps">No maps app found to open this location.</string>
+
     <string name="cd_loading_skeleton">Loading content</string>
 </resources>
