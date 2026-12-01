@@ -33,5 +33,28 @@
     <string name="auth_placeholder_title">Sign in to continue</string>
     <string name="auth_placeholder_body">Accounts are optional until you register for a trip.</string>
 
+    <string name="events_title">Events</string>
+    <string name="events_scope_upcoming">Upcoming</string>
+    <string name="events_scope_mine">My events</string>
+    <string name="events_scope_picker_label">Which events</string>
+    <string name="events_filter_all">All</string>
+    <string name="events_filter_trips">Mission trips</string>
+    <string name="events_filter_camps">Camps</string>
+    <string name="events_tag_trip">Mission trip</string>
+    <string name="events_tag_camp">Camp</string>
+    <string name="events_empty_title">No events yet.</string>
+    <string name="events_empty_body">The next one will show here.</string>
+    <string name="events_filtered_empty_title">Nothing here yet.</string>
+    <string name="events_filtered_empty_body">No events of this kind right now.</string>
+    <string name="events_mine_placeholder_title">No saved events yet</string>
+    <string name="events_mine_placeholder_body">Trips and camps you join will appear here so they open offline.</string>
+    <string name="events_see_open">See open events</string>
+    <string name="events_error_body">Check your connection, then try again.</string>
+    <string name="events_toast_dismiss">Dismiss</string>
+    <string name="events_toast_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="events_toast_server_error">Something went wrong on our side. Try again in a moment.</string>
+    <string name="events_toast_generic_error">Something went wrong. Try again.</string>
+    <string name="events_detail_coming_soon">Trip detail is coming in the next update.</string>
+
     <string name="cd_loading_skeleton">Loading content</string>
 </resources>

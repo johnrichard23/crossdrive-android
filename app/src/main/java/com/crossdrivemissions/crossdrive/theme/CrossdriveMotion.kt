@@ -1,8 +1,8 @@
 package com.crossdrivemissions.crossdrive.theme
 
 import android.provider.Settings
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -24,16 +24,16 @@ data class CrossdriveMotion(
     val exitMillis: Int,
     val settleMillis: Int,
 ) {
-    fun <T> pressSpec(): AnimationSpec<T> =
+    fun <T> pressSpec(): FiniteAnimationSpec<T> =
         if (reducedMotion) snap() else tween(durationMillis = pressMillis, easing = FastOutSlowInEasing)
 
-    fun <T> enterSpec(): AnimationSpec<T> =
+    fun <T> enterSpec(): FiniteAnimationSpec<T> =
         if (reducedMotion) snap() else tween(durationMillis = enterMillis, easing = FastOutSlowInEasing)
 
-    fun <T> exitSpec(): AnimationSpec<T> =
+    fun <T> exitSpec(): FiniteAnimationSpec<T> =
         if (reducedMotion) snap() else tween(durationMillis = exitMillis, easing = FastOutSlowInEasing)
 
-    fun <T> settleSpec(): AnimationSpec<T> =
+    fun <T> settleSpec(): FiniteAnimationSpec<T> =
         if (reducedMotion) {
             snap()
         } else {

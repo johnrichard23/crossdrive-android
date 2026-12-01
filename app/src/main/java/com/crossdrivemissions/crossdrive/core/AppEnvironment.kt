@@ -29,6 +29,14 @@ data class LaunchOverrides(
     val stubApi: Boolean? = null,
     val simulateOffline: Boolean? = null,
 ) {
+    val isEmpty: Boolean
+        get() =
+            authMode == null &&
+                onboarding == null &&
+                onboardingPlacement == null &&
+                stubApi == null &&
+                simulateOffline == null
+
     companion object {
         private const val EXTRA_AUTH_MODE = "feature_auth"
         private const val EXTRA_ONBOARDING = "feature_onboarding"
@@ -63,13 +71,15 @@ data class LaunchOverrides(
                 } else {
                     null
                 }
-            return LaunchOverrides(
-                authMode = auth,
-                onboarding = onboarding,
-                onboardingPlacement = placement,
-                stubApi = stubApi,
-                simulateOffline = offline,
-            )
+            val overrides =
+                LaunchOverrides(
+                    authMode = auth,
+                    onboarding = onboarding,
+                    onboardingPlacement = placement,
+                    stubApi = stubApi,
+                    simulateOffline = offline,
+                )
+            return overrides.takeUnless { it.isEmpty }
         }
     }
 }
