@@ -14,8 +14,14 @@ import com.crossdrivemissions.crossdrive.core.push.NotificationTapHandler
 import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.StubAuthSession
+import com.crossdrivemissions.crossdrive.networking.EventsApi
+import com.crossdrivemissions.crossdrive.networking.HttpClient
+import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
+import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 /**
  * Manual dependency container created once in Application.onCreate (Constitution §4).
@@ -27,6 +33,22 @@ class AppContainer(
     val dispatchers: DispatcherProvider = DefaultDispatcherProvider(),
 ) {
     private val appScope = CoroutineScope(SupervisorJob() + dispatchers.main)
+
+    private val okHttpClient: OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+
+    val httpClient: HttpClient =
+        HttpClientFactory.create(
+            environment = environment,
+            okHttpClient = okHttpClient,
+        )
+
+    val eventsApi: EventsApi = RemoteEventsApi(client = httpClient)
 
     val authSession: AuthSession = StubAuthSession()
     val onboardingStore: OnboardingStore = DataStoreOnboardingStore(appContext.applicationContext)
@@ -49,4 +71,8 @@ class AppContainer(
             dispatchers = dispatchers,
             scope = appScope,
         )
+
+    private companion object {
+        const val HTTP_TIMEOUT_SECONDS = 15L
+    }
 }

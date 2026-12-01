@@ -30,6 +30,7 @@ object AppLog {
         code: String,
         statusCode: Int? = null,
     ) {
-        Log.w(TAG, summary(domain = domain, code = code, statusCode = statusCode))
+        val line = summary(domain = domain, code = code, statusCode = statusCode)
+        runCatching { Log.w(TAG, line) }
     }
 }

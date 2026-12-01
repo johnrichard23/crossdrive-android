@@ -66,4 +66,11 @@ class AppEnvironmentTest {
 
         assertEquals("domain=auth code=invalid_credentials status=401", summary)
     }
+
+    @Test
+    fun `launch overrides isEmpty reflects whether any override field is set`() {
+        assertTrue(LaunchOverrides().isEmpty)
+        assertFalse(LaunchOverrides(stubApi = false).isEmpty)
+        assertFalse(LaunchOverrides(simulateOffline = true).isEmpty)
+    }
 }
