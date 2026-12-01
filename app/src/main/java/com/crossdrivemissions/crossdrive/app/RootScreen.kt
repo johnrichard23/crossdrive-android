@@ -15,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,19 +23,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDLanes
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.features.events.EventsScreen
+import com.crossdrivemissions.crossdrive.features.events.EventsToast
+import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 
 @Composable
 fun RootScreen(
-    coordinator: AppCoordinator,
+    container: AppContainer,
     modifier: Modifier = Modifier,
 ) {
-    val state by coordinator.uiState.collectAsStateWithLifecycle()
+    val state by container.coordinator.uiState.collectAsStateWithLifecycle()
 
     CrossdriveTheme {
         Surface(
@@ -45,7 +50,7 @@ fun RootScreen(
                 AppFlow.Launching -> CDStatePanel(state = DataStateUi.Loading)
                 AppFlow.Onboarding ->
                     OnboardingFoundationShell(
-                        onContinue = coordinator::completeOnboarding,
+                        onContinue = container.coordinator::completeOnboarding,
                     )
                 AppFlow.Auth ->
                     CDStatePanel(
@@ -55,17 +60,50 @@ fun RootScreen(
                                 body = stringResource(R.string.auth_placeholder_body),
                             ),
                     )
-                AppFlow.Main ->
-                    MainTabScreen(
-                        selectedTab = state.selectedTab,
-                        onSelectTab = coordinator::selectTab,
-                        isOffline = state.isOffline,
-                        resetToken = state.mainResetToken,
-                        tabPopRootCounter = state.tabPopRootCounter,
-                    )
+                AppFlow.Main -> MainFlowContent(container = container, state = state)
             }
         }
     }
+}
+
+@Composable
+private fun MainFlowContent(
+    container: AppContainer,
+    state: CoordinatorUiState,
+) {
+    val eventsViewModel: EventsViewModel =
+        viewModel(
+            key = "events_${state.mainResetToken}",
+            factory = EventsViewModel.factory(container.eventsApi, container.dispatchers),
+        )
+    val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
+
+    MainTabScreen(
+        selectedTab = state.selectedTab,
+        onSelectTab = container.coordinator::selectTab,
+        isOffline = state.isOffline,
+        resetToken = state.mainResetToken,
+        tabPopRootCounter = state.tabPopRootCounter,
+        eventsContent = {
+            LaunchedEffect(eventsViewModel) {
+                eventsViewModel.load()
+            }
+            LaunchedEffect(eventsViewModel, state.isOffline) {
+                if (!state.isOffline) {
+                    eventsViewModel.onConnectionRestored()
+                }
+            }
+            EventsScreen(
+                state = eventsState,
+                onSelectScope = eventsViewModel::selectScope,
+                onSelectKind = eventsViewModel::selectKind,
+                onRefresh = { eventsViewModel.load(forceReload = true) },
+                onRetry = { eventsViewModel.load(forceReload = true) },
+                onDismissToast = eventsViewModel::consumeToast,
+                onEventClick = { eventsViewModel.showToast(EventsToast.DetailComingSoon) },
+            )
+        },
+    )
 }
 
 @Composable

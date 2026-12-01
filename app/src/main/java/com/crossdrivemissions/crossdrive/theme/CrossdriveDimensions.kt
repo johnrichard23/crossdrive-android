@@ -9,8 +9,11 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class CrossdriveSpacing(
     val xxs: Dp = 4.dp,
+    val tight: Dp = 6.dp,
     val xs: Dp = 8.dp,
+    val tagHorizontal: Dp = 10.dp,
     val sm: Dp = 12.dp,
+    val cardTopPadding: Dp = 14.dp,
     val md: Dp = 16.dp,
     val lg: Dp = 20.dp,
     val xl: Dp = 24.dp,
@@ -20,10 +23,16 @@ data class CrossdriveSpacing(
     val cardPadding: Dp = 16.dp,
     val groupGap: Dp = 16.dp,
     val sectionGap: Dp = 32.dp,
+    val sectionSpacing: Dp = 14.dp,
+    val chipHorizontal: Dp = 16.dp,
     val stampVertical: Dp = 3.dp,
+    val campTagVertical: Dp = 2.dp,
     val lanesGap: Dp = 6.dp,
+    val metaIconGap: Dp = 8.dp,
     val hairline: Dp = 1.dp,
+    val borderEmphasis: Dp = 1.5.dp,
     val ruleThickness: Dp = 2.dp,
+    val progressBarHeight: Dp = 6.dp,
 )
 
 @Immutable
@@ -45,7 +54,9 @@ data class CrossdriveSizes(
     val iconMeta: Dp = 16.dp,
     val iconRow: Dp = 20.dp,
     val iconTab: Dp = 24.dp,
+    val metaIconColumn: Dp = 20.dp,
     val lanesWidth: Dp = 40.dp,
+    val eventCardImageHeight: Dp = 110.dp,
     val stateBodyMaxWidth: Dp = 290.dp,
     val skeletonTitleWidth: Dp = 180.dp,
     val skeletonLineHeight: Dp = 16.dp,

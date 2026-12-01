@@ -62,6 +62,7 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     resetToken: Int = 0,
     tabPopRootCounter: Int = 0,
+    eventsContent: @Composable () -> Unit = { DefaultTabEmptyPanel(MainTab.Events) },
 ) {
     key(resetToken) {
         val homeNav = rememberNavController()
@@ -104,32 +105,28 @@ fun MainTabScreen(
                         TabRootGraph(
                             navController = homeNav,
                             startRoute = HomeRootRoute,
-                            tab = MainTab.Home,
-                        )
+                        ) { DefaultTabEmptyPanel(MainTab.Home) }
                     MainTab.Events ->
                         TabRootGraph(
                             navController = eventsNav,
                             startRoute = EventsRootRoute,
-                            tab = MainTab.Events,
+                            content = eventsContent,
                         )
                     MainTab.Ministries ->
                         TabRootGraph(
                             navController = ministriesNav,
                             startRoute = MinistriesRootRoute,
-                            tab = MainTab.Ministries,
-                        )
+                        ) { DefaultTabEmptyPanel(MainTab.Ministries) }
                     MainTab.Pray ->
                         TabRootGraph(
                             navController = prayNav,
                             startRoute = PrayRootRoute,
-                            tab = MainTab.Pray,
-                        )
+                        ) { DefaultTabEmptyPanel(MainTab.Pray) }
                     MainTab.Profile ->
                         TabRootGraph(
                             navController = profileNav,
                             startRoute = ProfileRootRoute,
-                            tab = MainTab.Profile,
-                        )
+                        ) { DefaultTabEmptyPanel(MainTab.Profile) }
                 }
             }
         }
@@ -140,7 +137,7 @@ fun MainTabScreen(
 private inline fun <reified T : Any> TabRootGraph(
     navController: NavHostController,
     startRoute: T,
-    tab: MainTab,
+    crossinline content: @Composable () -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -148,15 +145,20 @@ private inline fun <reified T : Any> TabRootGraph(
         modifier = Modifier.fillMaxSize(),
     ) {
         composable<T> {
-            CDStatePanel(
-                state =
-                    DataStateUi.Empty(
-                        title = stringResource(tab.emptyTitleRes),
-                        body = stringResource(tab.emptyBodyRes),
-                    ),
-            )
+            content()
         }
     }
+}
+
+@Composable
+private fun DefaultTabEmptyPanel(tab: MainTab) {
+    CDStatePanel(
+        state =
+            DataStateUi.Empty(
+                title = stringResource(tab.emptyTitleRes),
+                body = stringResource(tab.emptyBodyRes),
+            ),
+    )
 }
 
 @Composable
