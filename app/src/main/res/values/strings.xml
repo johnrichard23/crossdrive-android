@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stage 0 foundation strings (sentence case, matching iOS String Catalog) -->
+    <string name="tab_home">Home</string>
+    <string name="tab_events">Events</string>
+    <string name="tab_ministries">Ministries</string>
+    <string name="tab_pray">Pray</string>
+    <string name="tab_profile">Profile</string>
+
+    <string name="state_empty_home_title">Welcome to Crossdrive</string>
+    <string name="state_empty_home_body">Upcoming mission trips, stories from the field, and daily prayer will appear here.</string>
+    <string name="state_empty_events_title">No events yet</string>
+    <string name="state_empty_events_body">Mission trips and camps across Bicol will appear here as soon as dates open.</string>
+    <string name="state_empty_ministries_title">Ministries coming soon</string>
+    <string name="state_empty_ministries_body">Local ministries, regular schedules, and ways to pray or support will show here.</string>
+    <string name="state_empty_pray_title">No prayer items yet</string>
+    <string name="state_empty_pray_body">Shared prayer points from the team and partner churches will appear here.</string>
+    <string name="state_empty_profile_title">Your profile</string>
+    <string name="state_empty_profile_body">You are browsing as a guest. Sign in when you are ready to join a trip.</string>
+
+    <string name="state_error_default_title">Something went wrong</string>
+    <string name="state_error_default_body">Check your connection and try again.</string>
+    <string name="state_error_retry">Try again</string>
+
+    <string name="state_offline_banner">You are offline. Saved trips still open; new changes wait for a connection.</string>
+    <string name="state_offline_title">No internet connection</string>
+    <string name="state_offline_body">Connect to mobile data or Wi-Fi to load this page.</string>
+
+    <string name="onboarding_placeholder_title">CrossDrive Missions</string>
+    <string name="onboarding_placeholder_body">Sharing the gospel, a meal, and stories across island and upland barangays.</string>
+    <string name="onboarding_continue">Continue</string>
+
+    <string name="auth_placeholder_title">Sign in to continue</string>
+    <string name="auth_placeholder_body">Accounts are optional until you register for a trip.</string>
+
+    <string name="cd_loading_skeleton">Loading content</string>
+</resources>

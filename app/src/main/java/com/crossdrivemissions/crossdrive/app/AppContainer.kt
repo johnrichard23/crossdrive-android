@@ -1,0 +1,52 @@
+package com.crossdrivemissions.crossdrive.app
+
+import android.content.Context
+import com.crossdrivemissions.crossdrive.core.AppEnvironment
+import com.crossdrivemissions.crossdrive.core.DefaultDispatcherProvider
+import com.crossdrivemissions.crossdrive.core.DispatcherProvider
+import com.crossdrivemissions.crossdrive.core.connectivity.ConnectivityObserver
+import com.crossdrivemissions.crossdrive.core.connectivity.SimulatedOfflineConnectivityObserver
+import com.crossdrivemissions.crossdrive.core.connectivity.SystemConnectivityObserver
+import com.crossdrivemissions.crossdrive.core.onboarding.DataStoreOnboardingStore
+import com.crossdrivemissions.crossdrive.core.onboarding.OnboardingStore
+import com.crossdrivemissions.crossdrive.core.push.NoOpPushRegistrar
+import com.crossdrivemissions.crossdrive.core.push.NotificationTapHandler
+import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
+import com.crossdrivemissions.crossdrive.core.session.AuthSession
+import com.crossdrivemissions.crossdrive.core.session.StubAuthSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+
+/**
+ * Manual dependency container created once in Application.onCreate (Constitution §4).
+ * Never holds an Activity context.
+ */
+class AppContainer(
+    appContext: Context,
+    val environment: AppEnvironment = AppEnvironment.fromBuildConfig(),
+    val dispatchers: DispatcherProvider = DefaultDispatcherProvider(),
+) {
+    private val appScope = CoroutineScope(SupervisorJob() + dispatchers.main)
+
+    val authSession: AuthSession = StubAuthSession()
+    val onboardingStore: OnboardingStore = DataStoreOnboardingStore(appContext.applicationContext)
+    val pushRegistrar: PushRegistrar = NoOpPushRegistrar()
+    val notificationTapHandler: NotificationTapHandler = NotificationTapHandler()
+    val connectivityObserver: ConnectivityObserver =
+        if (environment.simulateOffline) {
+            SimulatedOfflineConnectivityObserver()
+        } else {
+            SystemConnectivityObserver(appContext.applicationContext, appScope)
+        }
+
+    val coordinator: AppCoordinator =
+        AppCoordinator(
+            features = environment.features,
+            authSession = authSession,
+            onboardingStore = onboardingStore,
+            pushRegistrar = pushRegistrar,
+            connectivityObserver = connectivityObserver,
+            dispatchers = dispatchers,
+            scope = appScope,
+        )
+}
