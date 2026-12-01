@@ -26,6 +26,7 @@ enum class CDIcon(
     ChevronRight(R.drawable.ic_cd_chevron_right),
     Church(R.drawable.ic_cd_church),
     Close(R.drawable.ic_cd_close),
+    Document(R.drawable.ic_cd_document),
     Download(R.drawable.ic_cd_download),
     Give(R.drawable.ic_cd_give),
     Globe(R.drawable.ic_cd_globe),

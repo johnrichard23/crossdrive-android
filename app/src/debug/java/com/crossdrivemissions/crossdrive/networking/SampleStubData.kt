@@ -36,4 +36,155 @@ internal object SampleStubData {
           }
         ]
         """.trimIndent()
+
+    fun eventDetailJson(id: String): String? =
+        when (id) {
+            "behia" -> behiaDetailJson(id = id)
+            "behia-going" ->
+                behiaDetailJson(
+                    id = id,
+                    registrationJson = GOING_ME_JSON,
+                    meetupJson = BEHIA_MEETUP_JSON,
+                )
+            "behia-full" -> behiaDetailJson(id = id, status = "full", registered = 34)
+            "bulan" -> BULAN_DETAIL_JSON
+            "camp-feb" -> CAMP_DETAIL_JSON
+            else -> null
+        }
+
+    private fun behiaDetailJson(
+        id: String,
+        status: String = "open",
+        registered: Int = 22,
+        registrationJson: String = "",
+        meetupJson: String = "",
+    ): String =
+        """
+        {
+          "event": {
+            "id": "$id",
+            "kind": "trip",
+            "title": "Behia Mission Trip",
+            "place": "Bagatao Island",
+            "travelTime": "1 hr by boat",
+            "startsAt": "2026-12-11T22:00:00Z",
+            "endsAt": "2026-12-14T10:00:00Z",
+            "fee": {"amountMinor": 150000, "currency": "PHP"},
+            "capacity": 34,
+            "registeredCount": $registered,
+            "status": "$status",
+            "heroImageURL": "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=1200"
+          },
+          "summary": "Many families here have not heard the good news about Jesus yet.",
+          "background": "Most families fish for a living. Children walk to school, and we visit yearly since 2023.",
+          "people": 1200,
+          "location": {
+            "name": "Bagatao Island",
+            "area": "Magallanes, Sorsogon",
+            "latitude": 12.8075,
+            "longitude": 123.8761
+          },
+          "covers": [
+            {"id": "boat", "name": "Boat", "icon": "boat"},
+            {"id": "meals", "name": "Meals", "icon": "meals"},
+            {"id": "stay", "name": "Stay", "icon": "stay"}
+          ],
+          "notCovered": "fare to Magallanes and snacks",
+          "roles": [
+            {"id": "kids", "name": "Kids' camp", "summary": "Songs, stories and games", "icon": "kids", "slotsLeft": 3},
+            {"id": "cooking", "name": "Cooking", "summary": "Cook and eat with the families", "icon": "cooking", "slotsLeft": 4},
+            {"id": "film", "name": "Film crew", "summary": "Help local youth make a short film", "icon": "film", "slotsLeft": 2},
+            {"id": "logistics", "name": "Logistics", "summary": "Boat, bags and the head count", "icon": "logistics", "slotsLeft": 0}
+          ],
+          "bringList": ["Bible and notebook", "Water bottle", "Towel and slippers", "Light rain jacket"],
+          $WAIVER_AND_PAY_JSON
+          $registrationJson
+          $meetupJson
+          "photos": []
+        }
+        """.trimIndent()
+
+    private const val GOING_ME_JSON =
+        """"me": {"status": "going", "waiverSigned": false, "paid": false},"""
+
+    private const val BEHIA_MEETUP_JSON =
+        """"meetup": {"point": "Magallanes port", "time": "5:30 AM"},"""
+
+    private val WAIVER_AND_PAY_JSON =
+        """
+        "waiver": {
+          "text": "[Placeholder waiver text pending CrossDrive copy.]"
+        },
+        "pay": {
+          "gcash": "0917 000 0000"
+        },
+        """.trimIndent()
+
+    private val CAMP_DETAIL_JSON =
+        """
+        {
+          "event": {
+            "id": "camp-feb",
+            "kind": "camp",
+            "title": "Young Missionaries Camp",
+            "place": "Venue to be announced",
+            "startsAt": "2027-02-19T22:00:00Z",
+            "endsAt": "2027-02-22T04:00:00Z",
+            "fee": {"amountMinor": 100000, "currency": "PHP"},
+            "capacity": 30,
+            "registeredCount": 12,
+            "status": "open",
+            "heroImageURL": "https://images.pexels.com/photos/33714873/pexels-photo-33714873.jpeg?auto=compress&w=1200"
+          },
+          "summary": "Three days of training for young people who want to serve in missions.",
+          "background": "Sessions, worship and practice outreach, led by the CrossDrive team.",
+          "covers": [
+            {"id": "meals", "name": "Meals", "icon": "meals"},
+            {"id": "stay", "name": "Stay", "icon": "stay"}
+          ],
+          "bringList": ["Bible and notebook", "Water bottle", "Clothes for three days"],
+          $WAIVER_AND_PAY_JSON
+          "photos": []
+        }
+        """.trimIndent()
+
+    private val BULAN_DETAIL_JSON =
+        """
+        {
+          "event": {
+            "id": "bulan",
+            "kind": "trip",
+            "title": "Bulan Mission Trip",
+            "place": "Bulan, Sorsogon",
+            "travelTime": "2 hr by van",
+            "startsAt": "2027-01-15T22:00:00Z",
+            "endsAt": "2027-01-18T10:00:00Z",
+            "fee": {"amountMinor": 120000, "currency": "PHP"},
+            "capacity": 30,
+            "registeredCount": 22,
+            "status": "open"
+          },
+          "summary": "Many families here have not heard the good news about Jesus yet.",
+          "background": "Most families farm rice and coconut, and the team has visited twice before.",
+          "people": 800,
+          "location": {
+            "name": "Barangay Zone 5",
+            "area": "Bulan, Sorsogon",
+            "latitude": 12.6694,
+            "longitude": 123.8756
+          },
+          "covers": [
+            {"id": "van", "name": "Van", "icon": "van"},
+            {"id": "meals", "name": "Meals", "icon": "meals"},
+            {"id": "stay", "name": "Billeting", "icon": "stay"}
+          ],
+          "notCovered": "fare to Sorsogon City and snacks",
+          "roles": [
+            {"id": "kids", "name": "Kids' camp", "summary": "Songs, stories and games", "icon": "kids"},
+            {"id": "health", "name": "Health help", "summary": "Checkups and vitamins", "icon": "health"}
+          ],
+          "bringList": ["Bible and notebook", "Water bottle", "Sleeping mat and pillow", "Insect repellent"],
+          "photos": []
+        }
+        """.trimIndent()
 }

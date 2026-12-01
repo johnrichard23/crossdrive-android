@@ -3,6 +3,7 @@ package com.crossdrivemissions.crossdrive.features.events
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.models.Event
+import com.crossdrivemissions.crossdrive.models.EventDetail
 import com.crossdrivemissions.crossdrive.models.EventKind
 import com.crossdrivemissions.crossdrive.models.Money
 import com.crossdrivemissions.crossdrive.networking.EventsApi
@@ -258,6 +259,8 @@ class EventsViewModelTest {
             calls += 1
             return block()
         }
+
+        override suspend fun event(id: String): EventDetail = throw NetworkError.NotFound()
     }
 
     private class TestDispatchers(
