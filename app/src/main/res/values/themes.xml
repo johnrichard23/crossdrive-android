@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Crossdrive" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Crossdrive" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cd_pine_ground</item>
+    </style>
 </resources>

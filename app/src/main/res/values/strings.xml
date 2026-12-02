@@ -26,9 +26,17 @@
     <string name="state_offline_title">No internet connection</string>
     <string name="state_offline_body">Connect to mobile data or Wi-Fi to load this page.</string>
 
-    <string name="onboarding_placeholder_title">CrossDrive Missions</string>
-    <string name="onboarding_placeholder_body">Sharing the gospel, a meal, and stories across island and upland barangays.</string>
+    <string name="splash_logo_description">CrossDrive Missions</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_step_progress">%1$d of %2$d</string>
     <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_page_1_title">Sharing the gospel</string>
+    <string name="onboarding_page_1_body">Bringing the powerful message of the Gospel to the less reached and to the most vulnerable.</string>
+    <string name="onboarding_page_2_title">One trip at a time.</string>
+    <string name="onboarding_page_2_body">Every trip takes the Gospel to one more community.</string>
+    <string name="onboarding_page_3_title">All for Him</string>
+    <string name="onboarding_page_3_body">For the glory of God and His love to all the people.</string>
 
     <string name="auth_placeholder_title">Sign in to continue</string>
     <string name="auth_placeholder_body">Accounts are optional until you register for a trip.</string>

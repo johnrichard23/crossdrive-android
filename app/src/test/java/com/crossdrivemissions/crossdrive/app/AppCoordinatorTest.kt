@@ -7,6 +7,7 @@ import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.SessionState
 import com.crossdrivemissions.crossdrive.features.main.MainTab
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,6 +71,30 @@ class AppCoordinatorTest {
             assertFalse(coordinator.uiState.value.isSigningOut)
         }
 
+    @Test
+    fun `completeOnboarding ignores duplicate calls while saving and clears in-flight flag`() =
+        runTest {
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val gate = CompletableDeferred<Unit>()
+            val onboarding = FakeOnboardingStore(completed = false, markGate = gate)
+            val coordinator = makeCoordinator(testDispatcher, this, onboarding = onboarding)
+
+            coordinator.start()
+            runCurrent()
+            coordinator.completeOnboarding()
+            coordinator.completeOnboarding()
+            runCurrent()
+
+            assertTrue(coordinator.uiState.value.isCompletingOnboarding)
+            assertEquals(1, onboarding.markCompletedCalls)
+
+            gate.complete(Unit)
+            runCurrent()
+
+            assertFalse(coordinator.uiState.value.isCompletingOnboarding)
+            assertEquals(AppFlow.Main, coordinator.uiState.value.flow)
+        }
+
     private fun makeCoordinator(
         dispatcher: CoroutineDispatcher,
         scope: TestScope,
@@ -112,10 +137,15 @@ class AppCoordinatorTest {
 
     private class FakeOnboardingStore(
         private var completed: Boolean,
+        private val markGate: CompletableDeferred<Unit>? = null,
     ) : OnboardingStore {
+        var markCompletedCalls: Int = 0
+
         override suspend fun isCompleted(): Boolean = completed
 
         override suspend fun markCompleted() {
+            markCompletedCalls += 1
+            markGate?.await()
             completed = true
         }
     }
