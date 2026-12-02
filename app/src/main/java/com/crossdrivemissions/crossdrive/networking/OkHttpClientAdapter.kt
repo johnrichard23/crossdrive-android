@@ -101,6 +101,12 @@ class OkHttpClientAdapter(
 
     private fun parseResponse(response: Response): HttpResponse {
         val code = response.code
+        val retryAfterSeconds =
+            response
+                .header(HEADER_RETRY_AFTER)
+                ?.trim()
+                ?.toIntOrNull()
+                ?.takeIf { it >= 0 }
         val payload = response.body?.string().orEmpty()
         return when {
             code in HTTP_OK_START..HTTP_OK_END -> HttpResponse(statusCode = code, body = payload)
@@ -110,12 +116,13 @@ class OkHttpClientAdapter(
             }
             else -> {
                 AppLog.warn(domain = "http", code = "http_error", statusCode = code)
-                throw NetworkError.Http(statusCode = code)
+                throw NetworkError.Http(statusCode = code, retryAfterSeconds = retryAfterSeconds)
             }
         }
     }
 
     private companion object {
+        const val HEADER_RETRY_AFTER = "Retry-After"
         const val HTTP_OK_START = 200
         const val HTTP_OK_END = 299
         const val HTTP_NOT_FOUND = 404

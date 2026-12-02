@@ -5,7 +5,10 @@ import com.crossdrivemissions.crossdrive.core.connectivity.ConnectivityObserver
 import com.crossdrivemissions.crossdrive.core.onboarding.OnboardingStore
 import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
+import com.crossdrivemissions.crossdrive.core.session.AuthUser
 import com.crossdrivemissions.crossdrive.core.session.SessionState
+import com.crossdrivemissions.crossdrive.core.session.SignUpOutcome
+import com.crossdrivemissions.crossdrive.features.entry.GateTripContext
 import com.crossdrivemissions.crossdrive.features.main.MainTab
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,6 +21,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,7 +49,7 @@ class AppCoordinatorTest {
     fun `signOut unregisters push clears session bumps reset token and resets tab to home`() =
         runTest {
             val testDispatcher = StandardTestDispatcher(testScheduler)
-            val session = FakeAuthSession(initial = SessionState.SignedIn)
+            val session = FakeAuthSession(initial = SessionState.SignedIn(sampleUser()))
             val push = FakePushRegistrar()
             val onboarding = FakeOnboardingStore(completed = true)
             val coordinator =
@@ -95,6 +100,47 @@ class AppCoordinatorTest {
             assertEquals(AppFlow.Main, coordinator.uiState.value.flow)
         }
 
+    @Test
+    fun `requireAccount opens gate when signed out and runs pending action after auth`() =
+        runTest {
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val coordinator = makeCoordinator(testDispatcher, this)
+            var authorizedCalls = 0
+            val trip = GateTripContext("behia", "Behia Mission Trip", "Dec 12 to 14 · Bagatao Island")
+
+            coordinator.requireAccount(trip = trip) { authorizedCalls += 1 }
+            assertEquals(0, authorizedCalls)
+            assertNotNull(coordinator.uiState.value.accountGate)
+            assertEquals("behia", coordinator.uiState.value.accountGate?.trip?.eventId)
+
+            coordinator.onAccountAuthenticated()
+            assertNull(coordinator.uiState.value.accountGate)
+            assertEquals(1, authorizedCalls)
+
+            coordinator.requireAccount(trip = trip) { authorizedCalls += 1 }
+            coordinator.dismissAccountGate()
+            assertNull(coordinator.uiState.value.accountGate)
+            assertEquals(1, authorizedCalls)
+        }
+
+    @Test
+    fun `requireAccount invokes action immediately when already signed in`() =
+        runTest {
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val coordinator =
+                makeCoordinator(
+                    dispatcher = testDispatcher,
+                    scope = this,
+                    session = FakeAuthSession(SessionState.SignedIn(sampleUser())),
+                )
+            var authorizedCalls = 0
+
+            coordinator.requireAccount { authorizedCalls += 1 }
+
+            assertNull(coordinator.uiState.value.accountGate)
+            assertEquals(1, authorizedCalls)
+        }
+
     private fun makeCoordinator(
         dispatcher: CoroutineDispatcher,
         scope: TestScope,
@@ -122,6 +168,8 @@ class AppCoordinatorTest {
         override val default: CoroutineDispatcher = d
     }
 
+    private fun sampleUser(): AuthUser = AuthUser(id = "u1", email = "joy@example.com", name = "Joy")
+
     private class FakeAuthSession(
         initial: SessionState,
     ) : AuthSession {
@@ -129,6 +177,25 @@ class AppCoordinatorTest {
         override val state: StateFlow<SessionState> = _state
 
         override suspend fun restore() = Unit
+
+        override suspend fun refreshIfNeeded() = Unit
+
+        override suspend fun signIn(
+            email: String,
+            password: String,
+        ): Result<AuthUser> {
+            val user = AuthUser("u1", email, "Joy")
+            _state.value = SessionState.SignedIn(user)
+            return Result.success(user)
+        }
+
+        override suspend fun signUp(
+            name: String,
+            email: String,
+            password: String,
+        ): Result<SignUpOutcome> = Result.success(SignUpOutcome.VerificationRequired)
+
+        override suspend fun sendResetLink(email: String): Result<Unit> = Result.success(Unit)
 
         override suspend fun signOut() {
             _state.value = SessionState.SignedOut

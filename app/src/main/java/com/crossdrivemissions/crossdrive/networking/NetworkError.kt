@@ -15,6 +15,7 @@ sealed class NetworkError(
     class Http(
         val statusCode: Int,
         val detail: String? = null,
+        val retryAfterSeconds: Int? = null,
     ) : NetworkError("HTTP $statusCode")
 
     class Decoding(

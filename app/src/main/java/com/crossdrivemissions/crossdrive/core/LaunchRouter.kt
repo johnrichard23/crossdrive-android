@@ -19,7 +19,7 @@ object LaunchRouter {
         return when {
             features.authentication == AuthMode.None ||
                 features.authentication == AuthMode.Optional ||
-                session == SessionState.SignedIn -> {
+                session is SessionState.SignedIn -> {
                 if (needsOnboarding) AppFlow.Onboarding else AppFlow.Main
             }
 
