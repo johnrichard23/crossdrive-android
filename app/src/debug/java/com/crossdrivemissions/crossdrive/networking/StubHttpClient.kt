@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.networking
 
+import kotlinx.serialization.json.Json
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
@@ -8,6 +9,7 @@ import java.nio.charset.StandardCharsets
  */
 internal class StubHttpClient(
     private val simulateOffline: Boolean = false,
+    private val json: Json = Json { ignoreUnknownKeys = true },
 ) : HttpClient {
     override suspend fun send(request: HttpRequest): HttpResponse {
         if (simulateOffline) {
@@ -25,7 +27,37 @@ internal class StubHttpClient(
                 val body = SampleStubData.eventDetailJson(id) ?: throw NetworkError.NotFound()
                 HttpResponse(statusCode = 200, body = body)
             }
+            request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-in/email" ->
+                handleStubSignIn(request.body)
+            request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-up/email" ->
+                HttpResponse(statusCode = 200, body = """{"requiresVerification":true}""")
+            request.method == HttpMethod.POST && normalizedPath == "api/auth/forget-password" ->
+                HttpResponse(statusCode = 200, body = "{}")
+            request.method == HttpMethod.GET && normalizedPath == "api/auth/get-session" ->
+                HttpResponse(statusCode = 200, body = SampleStubData.sessionJson())
+            request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-out" ->
+                HttpResponse(statusCode = 200, body = "{}")
             else -> throw NetworkError.NotFound()
         }
+    }
+
+    private fun handleStubSignIn(body: String?): HttpResponse {
+        val dto =
+            runCatching { json.decodeFromString<SignInRequestDto>(body.orEmpty()) }.getOrNull()
+                ?: throw NetworkError.Http(statusCode = 400)
+        val email = dto.email.trim()
+        if (email.equals(LOCKED_EMAIL, ignoreCase = true)) {
+            throw NetworkError.Http(statusCode = 429, retryAfterSeconds = DEFAULT_LOCK_SECONDS)
+        }
+        if (dto.password == WRONG_PASSWORD) {
+            throw NetworkError.Http(statusCode = 401)
+        }
+        return HttpResponse(statusCode = 200, body = SampleStubData.signInSuccessJson(email))
+    }
+
+    private companion object {
+        const val LOCKED_EMAIL = "locked@example.com"
+        const val WRONG_PASSWORD = "wrong"
+        const val DEFAULT_LOCK_SECONDS = 900
     }
 }

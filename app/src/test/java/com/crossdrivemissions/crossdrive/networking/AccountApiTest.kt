@@ -1,0 +1,107 @@
+package com.crossdrivemissions.crossdrive.networking
+
+import com.crossdrivemissions.crossdrive.core.session.AuthError
+import com.crossdrivemissions.crossdrive.core.session.SignUpResult
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AccountApiTest {
+    @Test
+    fun `signIn posts credentials with Origin header and decodes token and user`() =
+        runTest {
+            var capturedRequest: HttpRequest? = null
+            val client =
+                FakeHttpClient { request ->
+                    capturedRequest = request
+                    HttpResponse(
+                        statusCode = 200,
+                        body = """{"token":"tok-1","user":{"id":"u1","email":"joy@example.com","name":"Joy"}}""",
+                    )
+                }
+            val api = RemoteAccountApi(client = client, origin = "https://api.example.com")
+
+            val result = api.signIn(" joy@example.com ", "passphrase123")
+
+            assertEquals(HttpMethod.POST, capturedRequest?.method)
+            assertEquals("api/auth/sign-in/email", capturedRequest?.path)
+            assertEquals("https://api.example.com", capturedRequest?.headers?.get("Origin"))
+            assertEquals("tok-1", result.token)
+            assertEquals("joy@example.com", result.user.email)
+        }
+
+    @Test
+    fun `signIn maps 401 to InvalidCredentials 429 to AccountLocked and offline to Offline`() =
+        runTest {
+            val badCredsApi =
+                RemoteAccountApi(
+                    client = FakeHttpClient { throw NetworkError.Http(statusCode = 401) },
+                    origin = "https://api.example.com",
+                )
+            val lockedApi =
+                RemoteAccountApi(
+                    client = FakeHttpClient { throw NetworkError.Http(statusCode = 429, retryAfterSeconds = 900) },
+                    origin = "https://api.example.com",
+                )
+            val offlineApi =
+                RemoteAccountApi(
+                    client = FakeHttpClient { throw NetworkError.Offline() },
+                    origin = "https://api.example.com",
+                )
+
+            val badCreds = runCatching { badCredsApi.signIn("joy@example.com", "wrong") }.exceptionOrNull()
+            val locked = runCatching { lockedApi.signIn("locked@example.com", "passphrase") }.exceptionOrNull()
+            val offline = runCatching { offlineApi.signIn("joy@example.com", "passphrase") }.exceptionOrNull()
+
+            assertTrue(badCreds is AuthError.InvalidCredentials)
+            assertTrue(locked is AuthError.AccountLocked)
+            assertEquals(15, (locked as AuthError.AccountLocked).minutes)
+            assertTrue(offline is AuthError.Offline)
+        }
+
+    @Test
+    fun `signUp treats 409 conflict identically to VerificationRequired`() =
+        runTest {
+            val api =
+                RemoteAccountApi(
+                    client = FakeHttpClient { throw NetworkError.Http(statusCode = 409) },
+                    origin = "https://api.example.com",
+                )
+
+            val result = api.signUp("Joy", "joy@example.com", "passphrase123")
+
+            assertEquals(SignUpResult.VerificationRequired, result)
+        }
+
+    @Test
+    fun `getSession sends bearer token and treats null or 401 as signed out`() =
+        runTest {
+            var capturedAuth: String? = null
+            val nullApi =
+                RemoteAccountApi(
+                    client =
+                        FakeHttpClient { req ->
+                            capturedAuth = req.headers["Authorization"]
+                            HttpResponse(statusCode = 200, body = "null")
+                        },
+                    origin = "https://api.example.com",
+                )
+            val unauthorizedApi =
+                RemoteAccountApi(
+                    client = FakeHttpClient { throw NetworkError.Http(statusCode = 401) },
+                    origin = "https://api.example.com",
+                )
+
+            assertNull(nullApi.getSession("tok-1"))
+            assertEquals("Bearer tok-1", capturedAuth)
+            assertNull(unauthorizedApi.getSession("tok-1"))
+        }
+
+    private class FakeHttpClient(
+        private val block: (HttpRequest) -> HttpResponse,
+    ) : HttpClient {
+        override suspend fun send(request: HttpRequest): HttpResponse = block(request)
+    }
+}

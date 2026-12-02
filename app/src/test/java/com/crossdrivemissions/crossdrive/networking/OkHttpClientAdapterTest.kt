@@ -72,6 +72,32 @@ class OkHttpClientAdapterTest {
         }
 
     @Test
+    fun `send populates retryAfterSeconds from numeric Retry-After header`() =
+        runTest {
+            val adapter =
+                adapterWithInterceptor("https://api.example.com") { chain ->
+                    Response
+                        .Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(429)
+                        .message("Too Many Requests")
+                        .header("Retry-After", "900")
+                        .body("{}".toResponseBody("application/json".toMediaType()))
+                        .build()
+                }
+
+            val error =
+                runCatching {
+                    adapter.send(HttpRequest(HttpMethod.POST, "api/auth/sign-in/email"))
+                }.exceptionOrNull()
+
+            assertTrue(error is NetworkError.Http)
+            assertEquals(429, (error as NetworkError.Http).statusCode)
+            assertEquals(900, error.retryAfterSeconds)
+        }
+
+    @Test
     fun `send throws NetworkError Offline when interceptor throws IOException`() =
         runTest {
             val adapter =

@@ -23,6 +23,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.features.entry.EntrySheet
+import com.crossdrivemissions.crossdrive.features.entry.EntryViewModel
+import com.crossdrivemissions.crossdrive.features.entry.toGateTripContext
 import com.crossdrivemissions.crossdrive.features.events.EventDetailScreen
 import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.features.events.EventDetailToast
@@ -74,6 +77,39 @@ fun RootScreen(
                         )
                     AppFlow.Main -> MainFlowContent(container = container, state = state)
                 }
+            }
+
+            val gate = state.accountGate
+            if (gate != null) {
+                val entryViewModel: EntryViewModel =
+                    viewModel(
+                        key = "entry_${gate.id}",
+                        factory =
+                            EntryViewModel.factory(
+                                authSession = container.authSession,
+                                dispatchers = container.dispatchers,
+                                onAuthenticated = { container.coordinator.onAccountAuthenticated() },
+                                initialOffline = state.isOffline,
+                            ),
+                    )
+                val entryState by entryViewModel.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(state.isOffline) {
+                    entryViewModel.setOffline(state.isOffline)
+                }
+                EntrySheet(
+                    state = entryState,
+                    trip = gate.trip,
+                    onDismiss = { container.coordinator.dismissAccountGate() },
+                    onEmailChanged = entryViewModel::onEmailChanged,
+                    onPasswordChanged = entryViewModel::onPasswordChanged,
+                    onTogglePasswordVisibility = entryViewModel::togglePasswordVisibility,
+                    onSubmitEmail = entryViewModel::submitEmail,
+                    onBackToEmail = entryViewModel::backToEmail,
+                    onSubmitPassword = entryViewModel::submitPassword,
+                    onCreateAccount = entryViewModel::onCreateAccount,
+                    onForgotPassword = entryViewModel::onForgotPassword,
+                    onDismissToast = entryViewModel::consumeToast,
+                )
             }
         }
     }
@@ -169,7 +205,13 @@ private fun MainFlowContent(
                         detailViewModel.showToast(EventDetailToast.NoMapsApp)
                     }
                 },
-                onRegister = { detailViewModel.showToast(EventDetailToast.RegisterComingSoon) },
+                onRegister = {
+                    container.coordinator.requireAccount(
+                        trip = detailState.loadState.valueOrNull?.toGateTripContext(),
+                    ) {
+                        detailViewModel.showToast(EventDetailToast.RegisterComingSoon)
+                    }
+                },
                 onOpenTrip = { detailViewModel.showToast(EventDetailToast.OpenTripComingSoon) },
                 onDismissToast = detailViewModel::consumeToast,
             )

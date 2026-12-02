@@ -6,6 +6,9 @@ import com.crossdrivemissions.crossdrive.core.connectivity.ConnectivityObserver
 import com.crossdrivemissions.crossdrive.core.onboarding.OnboardingStore
 import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
+import com.crossdrivemissions.crossdrive.core.session.SessionState
+import com.crossdrivemissions.crossdrive.features.entry.AccountGateRequest
+import com.crossdrivemissions.crossdrive.features.entry.GateTripContext
 import com.crossdrivemissions.crossdrive.features.main.MainTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +25,7 @@ data class CoordinatorUiState(
     val tabPopRootCounter: Int = 0,
     val isSigningOut: Boolean = false,
     val isCompletingOnboarding: Boolean = false,
+    val accountGate: AccountGateRequest? = null,
 )
 
 class AppCoordinator(
@@ -37,6 +41,8 @@ class AppCoordinator(
     val uiState: StateFlow<CoordinatorUiState> = _uiState.asStateFlow()
 
     private var started = false
+    private var gateCounter = 0L
+    private var pendingGateAction: (() -> Unit)? = null
 
     fun start() {
         if (started) return
@@ -94,6 +100,32 @@ class AppCoordinator(
         }
     }
 
+    fun requireAccount(
+        trip: GateTripContext? = null,
+        onAuthorized: () -> Unit,
+    ) {
+        if (authSession.state.value is SessionState.SignedIn) {
+            onAuthorized()
+            return
+        }
+        pendingGateAction = onAuthorized
+        gateCounter += 1L
+        val requestId = gateCounter
+        _uiState.update { it.copy(accountGate = AccountGateRequest(id = requestId, trip = trip)) }
+    }
+
+    fun onAccountAuthenticated() {
+        val action = pendingGateAction
+        pendingGateAction = null
+        _uiState.update { it.copy(accountGate = null) }
+        action?.invoke()
+    }
+
+    fun dismissAccountGate() {
+        pendingGateAction = null
+        _uiState.update { it.copy(accountGate = null) }
+    }
+
     /**
      * Sign-out routine (Constitution §7): sets in-flight flag before first suspend,
      * unregisters push, clears session/secrets, and resets UI state.
@@ -113,12 +145,14 @@ class AppCoordinator(
                         session = authSession.state.value,
                         onboardingDone = onboardingDone,
                     )
+                pendingGateAction = null
                 _uiState.update { current ->
                     current.copy(
                         flow = nextFlow,
                         selectedTab = MainTab.Home,
                         mainResetToken = current.mainResetToken + 1,
                         isSigningOut = false,
+                        accountGate = null,
                     )
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {

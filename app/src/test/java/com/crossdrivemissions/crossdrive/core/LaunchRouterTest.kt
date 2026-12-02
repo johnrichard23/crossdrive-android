@@ -4,6 +4,7 @@ import com.crossdrivemissions.crossdrive.app.AppFeatures
 import com.crossdrivemissions.crossdrive.app.AppFlow
 import com.crossdrivemissions.crossdrive.app.AuthMode
 import com.crossdrivemissions.crossdrive.app.OnboardingPlacement
+import com.crossdrivemissions.crossdrive.core.session.AuthUser
 import com.crossdrivemissions.crossdrive.core.session.SessionState
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -36,7 +37,7 @@ class LaunchRouterTest {
         val before = OnboardingPlacement.BeforeSignIn
         val after = OnboardingPlacement.AfterSignIn
         val out = SessionState.SignedOut
-        val signedIn = SessionState.SignedIn
+        val signedIn = SessionState.SignedIn(AuthUser("u1", "joy@example.com", "Joy"))
         val opt = AuthMode.Optional
         val req = AuthMode.Required
         val none = AuthMode.None

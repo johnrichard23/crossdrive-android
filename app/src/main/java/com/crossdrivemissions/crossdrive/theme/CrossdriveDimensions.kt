@@ -88,6 +88,16 @@ data class CrossdriveSizes(
     val onboardingMarkBackdropSize: Dp = 440.dp,
     val onboardingMarkOffsetX: Dp = 128.dp,
     val onboardingMarkOffsetY: Dp = 16.dp,
+    val fieldBorderFocused: Dp = 2.dp,
+    val entryFieldRadius: Dp = 8.dp,
+    val sheetCornerRadius: Dp = 22.dp,
+    val sheetGrabberWidth: Dp = 36.dp,
+    val sheetGrabberHeight: Dp = 5.dp,
+    val tripChipRadius: Dp = 14.dp,
+    val tripChipThumbSize: Dp = 40.dp,
+    val tripChipThumbRadius: Dp = 10.dp,
+    val entrySpinnerSize: Dp = 18.dp,
+    val entrySpinnerStroke: Dp = 2.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

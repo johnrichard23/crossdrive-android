@@ -100,4 +100,43 @@
     <string name="event_detail_toast_no_maps">No maps app found to open this location.</string>
 
     <string name="cd_loading_skeleton">Loading content</string>
+    <string name="cd_show">Show</string>
+    <string name="cd_hide">Hide</string>
+    <string name="cd_dismiss">Dismiss</string>
+    <string name="cd_back">Back</string>
+
+    <string name="entry_cancel">Cancel</string>
+    <string name="entry_back_email">Email</string>
+    <string name="entry_email_title">Sign in</string>
+    <string name="entry_email_subtitle_trip">One more step before you register for %1$s.</string>
+    <string name="entry_email_subtitle_generic">Sign in to register for a trip, post stories, or manage your giving.</string>
+    <string name="entry_email_label">Email</string>
+    <string name="entry_email_placeholder">you@example.com</string>
+    <string name="entry_email_error_empty">Enter your email address.</string>
+    <string name="entry_email_error_invalid">Enter a valid email address.</string>
+    <string name="entry_continue">Continue</string>
+    <string name="entry_or">or</string>
+    <string name="entry_create_account">Create an account</string>
+
+    <string name="entry_password_title">Welcome back</string>
+    <string name="entry_password_subtitle">Enter your password for %1$s.</string>
+    <string name="entry_password_label">Password</string>
+    <string name="entry_password_placeholder">••••••••••••</string>
+    <string name="entry_password_error_empty">Enter your password.</string>
+    <string name="entry_forgot_password">Forgot your password?</string>
+    <string name="entry_sign_in">Sign in</string>
+    <string name="entry_signing_in">Signing in…</string>
+    <string name="entry_invalid_credentials">That email or password doesn\'t match. Try again or reset your password.</string>
+    <string name="entry_reset_my_password">Reset my password</string>
+    <string name="entry_offline_title">You\'re offline</string>
+    <string name="entry_offline_body">Connect to the internet to sign in.</string>
+    <string name="entry_toast_create_account_soon">Creating a new account is coming in the next update.</string>
+    <string name="entry_toast_forgot_password_soon">Password reset is coming in the next update.</string>
+    <string name="entry_toast_server_error">Something went wrong on our side. Try again in a moment.</string>
+    <string name="entry_trip_chip_line">%1$s · %2$s</string>
+
+    <plurals name="entry_lockout_message">
+        <item quantity="one">Too many wrong passwords. Try again in %1$d minute.</item>
+        <item quantity="other">Too many wrong passwords. Try again in %1$d minutes.</item>
+    </plurals>
 </resources>

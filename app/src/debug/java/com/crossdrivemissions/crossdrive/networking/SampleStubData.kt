@@ -187,4 +187,27 @@ internal object SampleStubData {
           "photos": []
         }
         """.trimIndent()
+
+    fun signInSuccessJson(email: String): String =
+        """
+        {
+          "token": "stub-session-token",
+          "user": {
+            "id": "stub-user-1",
+            "email": "$email",
+            "name": "Joy Banares"
+          }
+        }
+        """.trimIndent()
+
+    fun sessionJson(email: String = "joy@example.com"): String =
+        """
+        {
+          "user": {
+            "id": "stub-user-1",
+            "email": "$email",
+            "name": "Joy Banares"
+          }
+        }
+        """.trimIndent()
 }

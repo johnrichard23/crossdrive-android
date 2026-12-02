@@ -13,10 +13,14 @@ import com.crossdrivemissions.crossdrive.core.push.NoOpPushRegistrar
 import com.crossdrivemissions.crossdrive.core.push.NotificationTapHandler
 import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
-import com.crossdrivemissions.crossdrive.core.session.StubAuthSession
+import com.crossdrivemissions.crossdrive.core.session.BetterAuthSession
+import com.crossdrivemissions.crossdrive.core.session.KeystoreSecretStore
+import com.crossdrivemissions.crossdrive.core.session.SecretStore
+import com.crossdrivemissions.crossdrive.networking.AccountApi
 import com.crossdrivemissions.crossdrive.networking.EventsApi
 import com.crossdrivemissions.crossdrive.networking.HttpClient
 import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
+import com.crossdrivemissions.crossdrive.networking.RemoteAccountApi
 import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +54,15 @@ class AppContainer(
 
     val eventsApi: EventsApi = RemoteEventsApi(client = httpClient)
 
-    val authSession: AuthSession = StubAuthSession()
+    val accountApi: AccountApi =
+        RemoteAccountApi(
+            client = httpClient,
+            origin = RemoteAccountApi.originFromBaseUrl(environment.apiBaseUrl),
+        )
+
+    private val secretStore: SecretStore = KeystoreSecretStore(appContext.applicationContext, dispatchers)
+
+    val authSession: AuthSession = BetterAuthSession(accountApi = accountApi, secretStore = secretStore)
     val onboardingStore: OnboardingStore = DataStoreOnboardingStore(appContext.applicationContext)
     val pushRegistrar: PushRegistrar = NoOpPushRegistrar()
     val notificationTapHandler: NotificationTapHandler = NotificationTapHandler()
