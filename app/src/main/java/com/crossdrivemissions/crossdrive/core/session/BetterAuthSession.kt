@@ -76,9 +76,18 @@ class BetterAuthSession(
         name: String,
         email: String,
         password: String,
+        hasAgreed: Boolean,
     ): Result<SignUpOutcome> =
         try {
-            when (val outcome = accountApi.signUp(name = name, email = email, password = password)) {
+            when (
+                val outcome =
+                    accountApi.signUp(
+                        name = name,
+                        email = email,
+                        password = password,
+                        hasAgreed = hasAgreed,
+                    )
+            ) {
                 is SignUpResult.SignedIn -> {
                     saveSession(token = outcome.result.token, user = outcome.result.user)
                     _state.value = SessionState.SignedIn(outcome.result.user)
@@ -86,6 +95,16 @@ class BetterAuthSession(
                 }
                 SignUpResult.VerificationRequired -> Result.success(SignUpOutcome.VerificationRequired)
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: AuthError) {
+            Result.failure(error)
+        }
+
+    override suspend fun sendVerificationLink(email: String): Result<Unit> =
+        try {
+            accountApi.sendVerificationLink(email = email)
+            Result.success(Unit)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: AuthError) {

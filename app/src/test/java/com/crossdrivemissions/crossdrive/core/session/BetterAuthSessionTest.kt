@@ -122,7 +122,10 @@ class BetterAuthSessionTest {
             name: String,
             email: String,
             password: String,
+            hasAgreed: Boolean,
         ): SignUpResult = SignUpResult.VerificationRequired
+
+        override suspend fun sendVerificationLink(email: String) = Unit
 
         override suspend fun sendResetLink(email: String) = Unit
 

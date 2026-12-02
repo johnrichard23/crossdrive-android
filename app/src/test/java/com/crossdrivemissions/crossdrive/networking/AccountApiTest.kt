@@ -62,17 +62,45 @@ class AccountApiTest {
         }
 
     @Test
-    fun `signUp treats 409 conflict identically to VerificationRequired`() =
+    fun `signUp posts hasAgreed and treats 409 conflict identically to VerificationRequired`() =
         runTest {
+            var capturedRequest: HttpRequest? = null
             val api =
                 RemoteAccountApi(
-                    client = FakeHttpClient { throw NetworkError.Http(statusCode = 409) },
+                    client =
+                        FakeHttpClient { request ->
+                            capturedRequest = request
+                            throw NetworkError.Http(statusCode = 409)
+                        },
                     origin = "https://api.example.com",
                 )
 
-            val result = api.signUp("Joy", "joy@example.com", "passphrase123")
+            val result = api.signUp("Joy", "joy@example.com", "passphrase123", hasAgreed = true)
 
             assertEquals(SignUpResult.VerificationRequired, result)
+            assertTrue(capturedRequest?.body?.contains("\"hasAgreed\":true") == true)
+        }
+
+    @Test
+    fun `sendVerificationLink posts trimmed email with Origin header`() =
+        runTest {
+            var capturedRequest: HttpRequest? = null
+            val api =
+                RemoteAccountApi(
+                    client =
+                        FakeHttpClient { request ->
+                            capturedRequest = request
+                            HttpResponse(statusCode = 200, body = "{}")
+                        },
+                    origin = "https://api.example.com",
+                )
+
+            api.sendVerificationLink(" joy@example.com ")
+
+            assertEquals(HttpMethod.POST, capturedRequest?.method)
+            assertEquals("api/auth/send-verification-email", capturedRequest?.path)
+            assertEquals("https://api.example.com", capturedRequest?.headers?.get("Origin"))
+            assertTrue(capturedRequest?.body?.contains("\"email\":\"joy@example.com\"") == true)
         }
 
     @Test
