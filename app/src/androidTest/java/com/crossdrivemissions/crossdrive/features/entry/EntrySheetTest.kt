@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsToggleable
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,7 +17,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -30,23 +32,13 @@ class EntrySheetTest {
                     state = EntryUiState(),
                     trip = sampleTrip(),
                     onDismiss = {},
-                    onEmailChanged = {},
-                    onPasswordChanged = {},
-                    onTogglePasswordVisibility = {},
-                    onSubmitEmail = {},
-                    onBackToEmail = {},
-                    onSubmitPassword = {},
-                    onCreateAccount = {},
-                    onForgotPassword = {},
-                    onDismissToast = {},
+                    onAction = {},
                 )
             }
         }
 
-        composeRule.onNodeWithText("Sign in").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in to join the trip").assertIsDisplayed()
         composeRule.onNodeWithText("Behia Mission Trip").assertIsDisplayed()
-        composeRule.onNodeWithText("One more step before you register for Behia Mission Trip.")
-            .assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithText("Create an account").assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp)
@@ -62,25 +54,22 @@ class EntrySheetTest {
                     state = state,
                     trip = null,
                     onDismiss = {},
-                    onEmailChanged = { state = state.copy(email = it, emailError = null) },
-                    onPasswordChanged = { state = state.copy(password = it) },
-                    onTogglePasswordVisibility = {
-                        state = state.copy(passwordVisible = !state.passwordVisible)
-                    },
-                    onSubmitEmail = {
-                        val error = EntryValidation.validateEmail(state.email)
-                        state =
-                            if (error != null) {
-                                state.copy(emailError = error)
-                            } else {
-                                state.copy(step = EntryStep.Password, emailError = null)
+                    onAction = { action ->
+                        when (action) {
+                            is EntryAction.EmailChanged ->
+                                state = state.copy(email = action.value, emailError = null)
+                            EntryAction.SubmitEmail -> {
+                                val error = EntryValidation.validateEmail(state.email)
+                                state =
+                                    if (error != null) {
+                                        state.copy(emailError = error)
+                                    } else {
+                                        state.copy(step = EntryStep.Password, emailError = null)
+                                    }
                             }
+                            else -> Unit
+                        }
                     },
-                    onBackToEmail = { state = state.copy(step = EntryStep.Email) },
-                    onSubmitPassword = {},
-                    onCreateAccount = {},
-                    onForgotPassword = {},
-                    onDismissToast = {},
                 )
             }
         }
@@ -91,13 +80,15 @@ class EntrySheetTest {
         composeRule.onNode(hasSetTextAction()).performTextInput("joshua@example.com")
         composeRule.onNodeWithText("Continue").performClick()
 
-        composeRule.onNodeWithText("Welcome back").assertIsDisplayed()
-        composeRule.onNodeWithText("Enter your password for joshua@example.com.").assertIsDisplayed()
+        composeRule.onNodeWithText("Enter your password").assertIsDisplayed()
+        composeRule.onNodeWithText("Enter the password for joshua@example.com to keep going.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in and continue").assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithContentDescription("Show").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
-    fun togglesPasswordVisibilityAndRendersInvalidCredentialsAndLockoutCallouts() {
+    fun togglesPasswordVisibilityAndRendersInvalidCredentialsAndLockoutErrorAndCta() {
         var state by mutableStateOf(
             EntryUiState(
                 step = EntryStep.Password,
@@ -112,25 +103,18 @@ class EntrySheetTest {
                     state = state,
                     trip = null,
                     onDismiss = {},
-                    onEmailChanged = {},
-                    onPasswordChanged = { state = state.copy(password = it) },
-                    onTogglePasswordVisibility = {
-                        state = state.copy(passwordVisible = !state.passwordVisible)
+                    onAction = { action ->
+                        if (action is EntryAction.TogglePasswordVisibility) {
+                            state = state.copy(passwordVisible = !state.passwordVisible)
+                        }
                     },
-                    onSubmitEmail = {},
-                    onBackToEmail = {},
-                    onSubmitPassword = {},
-                    onCreateAccount = {},
-                    onForgotPassword = {},
-                    onDismissToast = {},
                 )
             }
         }
 
         composeRule.onNodeWithText(
-            "That email or password doesn't match. Try again or reset your password.",
+            "That email or password doesn't match. Try again, or reset it.",
         ).assertIsDisplayed()
-        composeRule.onNodeWithText("Reset my password").assertHeightIsAtLeast(48.dp)
 
         composeRule.onNodeWithContentDescription("Show").performClick()
         composeRule.onNodeWithContentDescription("Hide").assertIsDisplayed()
@@ -138,38 +122,126 @@ class EntrySheetTest {
         composeRule.runOnUiThread {
             state = state.copy(showInvalidCredentials = false, lockedMinutes = 15)
         }
-        composeRule.onNodeWithText("Too many wrong passwords. Try again in 15 minutes.")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Too many tries, so sign-in is paused for 15 minutes. Reset your password to get back in now.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Reset my password").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
-    fun showsOfflineBannerAndDisablesContinueWhenOffline() {
-        var continueClicked = false
+    fun showsOfflineStatusLineAndDisablesSignInOnPasswordStep() {
+        var submitClicked = false
 
         composeRule.setContent {
             CrossdriveTheme {
                 EntrySheetContent(
-                    state = EntryUiState(isOffline = true),
+                    state =
+                        EntryUiState(
+                            step = EntryStep.Password,
+                            email = "joy@example.com",
+                            isOffline = true,
+                        ),
                     trip = null,
                     onDismiss = {},
-                    onEmailChanged = {},
-                    onPasswordChanged = {},
-                    onTogglePasswordVisibility = {},
-                    onSubmitEmail = { continueClicked = true },
-                    onBackToEmail = {},
-                    onSubmitPassword = {},
-                    onCreateAccount = {},
-                    onForgotPassword = {},
-                    onDismissToast = {},
+                    onAction = { action ->
+                        if (action is EntryAction.SubmitPassword) submitClicked = true
+                    },
                 )
             }
         }
 
-        composeRule.onNodeWithText("You're offline").assertIsDisplayed()
-        composeRule.onNodeWithText("Connect to the internet to sign in.").assertIsDisplayed()
-        composeRule.onNodeWithText("Continue").performClick()
-        assertFalse(continueClicked)
-        assertTrue(true)
+        composeRule.onNodeWithText("You're offline. Connect to the internet to sign in.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in and continue").performClick()
+        assertFalse(submitClicked)
+    }
+
+    @Test
+    fun rendersCreateAccountShortPasswordAndToggleablePrivacyCheckbox() {
+        var state by mutableStateOf(
+            EntryUiState(
+                step = EntryStep.CreateAccount,
+                email = "joy@example.com",
+                name = "Joy Bañares",
+                passwordError = PasswordValidationError.TooShort(5),
+                privacyError = true,
+            ),
+        )
+
+        composeRule.setContent {
+            CrossdriveTheme {
+                EntrySheetContent(
+                    state = state,
+                    trip = null,
+                    onDismiss = {},
+                    onAction = { action ->
+                        if (action is EntryAction.TogglePrivacyAgreement) {
+                            state =
+                                state.copy(
+                                    agreedToPrivacy = !state.agreedToPrivacy,
+                                    privacyError = false,
+                                )
+                        }
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Create your account").assertIsDisplayed()
+        composeRule.onNodeWithText("Use at least 8 characters. This one has 5.").assertIsDisplayed()
+        composeRule.onNodeWithText("Agree to continue.").assertIsDisplayed()
+
+        val checkboxNode =
+            composeRule.onNodeWithText(
+                "I agree that CrossDrive Missions keeps my details to run its trips.",
+            )
+        checkboxNode.assertIsToggleable().assertIsOff()
+        checkboxNode.performClick()
+        checkboxNode.assertIsOn()
+
+        composeRule.onNodeWithText("Read how we use them").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Create account and continue").assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun rendersCheckEmailAndInlineResetPasswordNotice() {
+        var state by mutableStateOf(
+            EntryUiState(
+                step = EntryStep.CheckEmail,
+                email = "joy@example.com",
+                resetEmail = "joy@example.com",
+            ),
+        )
+
+        var resumeDispatched = false
+        composeRule.setContent {
+            CrossdriveTheme {
+                EntrySheetContent(
+                    state = state,
+                    trip = null,
+                    onDismiss = {},
+                    onAction = { action ->
+                        if (action is EntryAction.ResumeAfterVerification) resumeDispatched = true
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Check your email").assertIsDisplayed()
+        assertFalse(resumeDispatched)
+        composeRule.onNodeWithText("Open Mail").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Send the link again").assertHeightIsAtLeast(48.dp)
+
+        composeRule.runOnUiThread {
+            state =
+                state.copy(
+                    step = EntryStep.ResetPassword,
+                    resetNoticeEmail = "joy@example.com",
+                )
+        }
+        composeRule.onNodeWithText("Reset your password").assertIsDisplayed()
+        composeRule.onNodeWithText("If joy@example.com has an account, a link is on its way.")
+            .assertIsDisplayed()
     }
 
     private fun sampleTrip(): GateTripContext =

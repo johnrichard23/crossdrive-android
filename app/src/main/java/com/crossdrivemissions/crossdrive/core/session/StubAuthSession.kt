@@ -30,11 +30,14 @@ class StubAuthSession(
         name: String,
         email: String,
         password: String,
+        hasAgreed: Boolean,
     ): Result<SignUpOutcome> {
         val user = AuthUser(id = "stub-user", email = email.trim(), name = name.trim())
         _state.value = SessionState.SignedIn(user)
         return Result.success(SignUpOutcome.SignedIn)
     }
+
+    override suspend fun sendVerificationLink(email: String): Result<Unit> = Result.success(Unit)
 
     override suspend fun sendResetLink(email: String): Result<Unit> = Result.success(Unit)
 

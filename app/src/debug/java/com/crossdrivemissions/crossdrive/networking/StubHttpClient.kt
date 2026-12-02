@@ -31,6 +31,8 @@ internal class StubHttpClient(
                 handleStubSignIn(request.body)
             request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-up/email" ->
                 HttpResponse(statusCode = 200, body = """{"requiresVerification":true}""")
+            request.method == HttpMethod.POST && normalizedPath == "api/auth/send-verification-email" ->
+                HttpResponse(statusCode = 200, body = "{}")
             request.method == HttpMethod.POST && normalizedPath == "api/auth/forget-password" ->
                 HttpResponse(statusCode = 200, body = "{}")
             request.method == HttpMethod.GET && normalizedPath == "api/auth/get-session" ->

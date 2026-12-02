@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -27,14 +28,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.window.SecureFlagPolicy
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDPasswordField
 import com.crossdrivemissions.crossdrive.components.CDTextField
@@ -47,26 +49,27 @@ fun EntrySheet(
     state: EntryUiState,
     trip: GateTripContext?,
     onDismiss: () -> Unit,
-    onEmailChanged: (String) -> Unit,
-    onPasswordChanged: (String) -> Unit,
-    onTogglePasswordVisibility: () -> Unit,
-    onSubmitEmail: () -> Unit,
-    onBackToEmail: () -> Unit,
-    onSubmitPassword: () -> Unit,
-    onCreateAccount: () -> Unit,
-    onForgotPassword: () -> Unit,
-    onDismissToast: () -> Unit,
+    onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SecureScreenEffect()
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState =
+        rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { !state.isSubmitting },
+        )
     val colors = CrossdriveTheme.colors
     val sizes = CrossdriveTheme.sizes
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!state.isSubmitting) onDismiss() },
         sheetState = sheetState,
+        properties =
+            ModalBottomSheetProperties(
+                securePolicy = SecureFlagPolicy.SecureOn,
+                shouldDismissOnBackPress = !state.isSubmitting,
+            ),
         shape = RoundedCornerShape(
             topStart = sizes.sheetCornerRadius,
             topEnd = sizes.sheetCornerRadius,
@@ -80,15 +83,7 @@ fun EntrySheet(
             state = state,
             trip = trip,
             onDismiss = onDismiss,
-            onEmailChanged = onEmailChanged,
-            onPasswordChanged = onPasswordChanged,
-            onTogglePasswordVisibility = onTogglePasswordVisibility,
-            onSubmitEmail = onSubmitEmail,
-            onBackToEmail = onBackToEmail,
-            onSubmitPassword = onSubmitPassword,
-            onCreateAccount = onCreateAccount,
-            onForgotPassword = onForgotPassword,
-            onDismissToast = onDismissToast,
+            onAction = onAction,
         )
     }
 }
@@ -98,91 +93,122 @@ internal fun EntrySheetContent(
     state: EntryUiState,
     trip: GateTripContext?,
     onDismiss: () -> Unit,
-    onEmailChanged: (String) -> Unit,
-    onPasswordChanged: (String) -> Unit,
-    onTogglePasswordVisibility: () -> Unit,
-    onSubmitEmail: () -> Unit,
-    onBackToEmail: () -> Unit,
-    onSubmitPassword: () -> Unit,
-    onCreateAccount: () -> Unit,
-    onForgotPassword: () -> Unit,
-    onDismissToast: () -> Unit,
+    onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CrossdriveTheme.spacing
-    val motion = CrossdriveTheme.motion
     val keyboard = LocalSoftwareKeyboardController.current
+    val backLabel =
+        when (state.step) {
+            EntryStep.Password, EntryStep.CreateAccount ->
+                stringResource(R.string.entry_back_email)
+            EntryStep.ResetPassword -> stringResource(R.string.entry_back_sign_in)
+            EntryStep.Email, EntryStep.CheckEmail -> null
+        }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(spacing.md),
         modifier =
             modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.screenMargin)
-                .padding(bottom = spacing.xl),
+                .padding(horizontal = spacing.screenMargin),
     ) {
         EntryTopBar(
-            showBack = state.step == EntryStep.Password,
+            backLabel = backLabel,
+            enabled = !state.isSubmitting,
             onBack = {
                 keyboard?.hide()
-                onBackToEmail()
+                val backAction =
+                    if (state.step == EntryStep.ResetPassword) {
+                        EntryAction.BackToSignIn
+                    } else {
+                        EntryAction.BackToEmail
+                    }
+                onAction(backAction)
             },
             onCancel = {
                 keyboard?.hide()
-                onDismiss()
+                if (!state.isSubmitting) onDismiss()
             },
         )
 
-        if (trip != null) {
-            EntryTripChip(trip = trip)
-        }
-
-        if (state.isOffline) {
-            EntryOfflineBanner()
-        }
-
-        if (state.toast != null) {
-            EntryToastBanner(
-                toast = state.toast,
-                onDismiss = onDismissToast,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = spacing.xl),
+        ) {
+            if (trip != null && state.step.showsTripChip()) {
+                EntryTripChip(trip = trip)
+            }
+            if (state.toast != null) {
+                EntryToastBanner(
+                    toast = state.toast,
+                    onDismiss = { onAction(EntryAction.ConsumeToast) },
+                )
+            }
+            EntryStepBody(
+                state = state,
+                hasTrip = trip != null,
+                onAction = onAction,
             )
         }
+    }
+}
 
-        Crossfade(
-            targetState = state.step,
-            animationSpec = motion.enterSpec(),
-            label = "entryStepCrossfade",
-        ) { step ->
-            when (step) {
-                EntryStep.Email -> {
-                    EntryEmailStep(
-                        state = state,
-                        tripTitle = trip?.title,
-                        onEmailChanged = onEmailChanged,
-                        onContinue = {
-                            keyboard?.hide()
-                            onSubmitEmail()
-                        },
-                        onCreateAccount = onCreateAccount,
-                    )
-                }
+@Composable
+private fun EntryStepBody(
+    state: EntryUiState,
+    hasTrip: Boolean,
+    onAction: (EntryAction) -> Unit,
+) {
+    val motion = CrossdriveTheme.motion
+    val keyboard = LocalSoftwareKeyboardController.current
+    val hideKeyboardAndAct: (EntryAction) -> Unit = { action ->
+        keyboard?.hide()
+        onAction(action)
+    }
 
-                EntryStep.Password -> {
-                    EntryPasswordStep(
-                        state = state,
-                        onPasswordChanged = onPasswordChanged,
-                        onTogglePasswordVisibility = onTogglePasswordVisibility,
-                        onSignIn = {
-                            keyboard?.hide()
-                            onSubmitPassword()
-                        },
-                        onForgotPassword = onForgotPassword,
-                    )
-                }
-            }
+    Crossfade(
+        targetState = state.step,
+        animationSpec = motion.enterSpec(),
+        label = "entryStepCrossfade",
+    ) { step ->
+        when (step) {
+            EntryStep.Email ->
+                EntryEmailStep(
+                    state = state,
+                    hasTrip = hasTrip,
+                    onAction = onAction,
+                    onSubmitAction = hideKeyboardAndAct,
+                )
+            EntryStep.Password ->
+                EntryPasswordStep(
+                    state = state,
+                    onAction = onAction,
+                    onSubmitAction = hideKeyboardAndAct,
+                )
+            EntryStep.CreateAccount ->
+                EntryCreateAccountStep(
+                    state = state,
+                    onAction = { action ->
+                        if (action is EntryAction.SubmitCreateAccount) keyboard?.hide()
+                        onAction(action)
+                    },
+                )
+            EntryStep.CheckEmail -> EntryCheckEmailStep(state = state, onAction = onAction)
+            EntryStep.ResetPassword ->
+                EntryResetPasswordStep(
+                    state = state,
+                    onAction = { action ->
+                        if (action is EntryAction.SubmitResetPassword) keyboard?.hide()
+                        onAction(action)
+                    },
+                )
         }
     }
 }
@@ -217,51 +243,49 @@ private fun EntryDragHandle() {
 @Composable
 private fun EntryEmailStep(
     state: EntryUiState,
-    tripTitle: String?,
-    onEmailChanged: (String) -> Unit,
-    onContinue: () -> Unit,
-    onCreateAccount: () -> Unit,
+    hasTrip: Boolean,
+    onAction: (EntryAction) -> Unit,
+    onSubmitAction: (EntryAction) -> Unit,
 ) {
+    val colors = CrossdriveTheme.colors
+    val typography = CrossdriveTheme.typography
     val spacing = CrossdriveTheme.spacing
-    val subtitle =
-        if (tripTitle != null) {
-            stringResource(R.string.entry_email_subtitle_trip, tripTitle)
-        } else {
-            stringResource(R.string.entry_email_subtitle_generic)
-        }
-    val emailErrorText =
-        when (state.emailError) {
-            EmailValidationError.Empty -> stringResource(R.string.entry_email_error_empty)
-            EmailValidationError.InvalidFormat -> stringResource(R.string.entry_email_error_invalid)
-            null -> null
-        }
+    val title =
+        stringResource(if (hasTrip) R.string.entry_email_title_trip else R.string.entry_email_title)
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         EntryHeader(
-            title = stringResource(R.string.entry_email_title),
-            subtitle = subtitle,
+            title = title,
+            subtitle = AnnotatedString(stringResource(R.string.entry_email_subtitle)),
         )
 
-        CDTextField(
-            label = stringResource(R.string.entry_email_label),
-            value = state.email,
-            onValueChange = onEmailChanged,
-            placeholder = stringResource(R.string.entry_email_placeholder),
-            errorMessage = emailErrorText,
-            enabled = !state.isSubmitting,
-            keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.Next,
-            onImeAction = onContinue,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            CDTextField(
+                label = stringResource(R.string.entry_email_label),
+                value = state.email,
+                onValueChange = { onAction(EntryAction.EmailChanged(it)) },
+                placeholder = stringResource(R.string.entry_email_placeholder),
+                errorMessage = emailErrorText(state.emailError),
+                enabled = !state.isSubmitting,
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+                onImeAction = { onSubmitAction(EntryAction.SubmitEmail) },
+            )
+            Text(
+                text = stringResource(R.string.entry_email_privacy_note),
+                style = typography.footnote,
+                color = colors.labelSecondary,
+            )
+        }
 
         Spacer(modifier = Modifier.height(spacing.xxs))
 
         EntryPrimaryButton(
             label = stringResource(R.string.entry_continue),
-            enabled = !state.isOffline,
+            enabled = true,
             isLoading = false,
             loadingLabel = stringResource(R.string.entry_continue),
-            onClick = onContinue,
+            onClick = { onSubmitAction(EntryAction.SubmitEmail) },
         )
 
         EntryOrDivider()
@@ -269,7 +293,7 @@ private fun EntryEmailStep(
         EntrySecondaryButton(
             label = stringResource(R.string.entry_create_account),
             enabled = !state.isSubmitting,
-            onClick = onCreateAccount,
+            onClick = { onSubmitAction(EntryAction.OpenCreateAccount) },
         )
     }
 }
@@ -277,60 +301,43 @@ private fun EntryEmailStep(
 @Composable
 private fun EntryPasswordStep(
     state: EntryUiState,
-    onPasswordChanged: (String) -> Unit,
-    onTogglePasswordVisibility: () -> Unit,
-    onSignIn: () -> Unit,
-    onForgotPassword: () -> Unit,
+    onAction: (EntryAction) -> Unit,
+    onSubmitAction: (EntryAction) -> Unit,
 ) {
     val colors = CrossdriveTheme.colors
     val typography = CrossdriveTheme.typography
     val spacing = CrossdriveTheme.spacing
     val sizes = CrossdriveTheme.sizes
     val radius = CrossdriveTheme.radius
-
-    val passwordErrorText =
-        when (state.passwordError) {
-            PasswordValidationError.Empty -> stringResource(R.string.entry_password_error_empty)
-            is PasswordValidationError.TooShort -> null
-            null -> null
-        }
+    val email = state.email.trim()
+    val isLocked = state.lockedMinutes != null
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         EntryHeader(
             title = stringResource(R.string.entry_password_title),
-            subtitle = stringResource(R.string.entry_password_subtitle, state.email.trim()),
+            subtitle =
+                highlightedEmailSubtitle(
+                    template = stringResource(R.string.entry_password_subtitle, email),
+                    email = email,
+                ),
         )
-
-        if (state.lockedMinutes != null) {
-            EntryErrorCallout(
-                message =
-                    pluralStringResource(
-                        R.plurals.entry_lockout_message,
-                        state.lockedMinutes,
-                        state.lockedMinutes,
-                    ),
-                actionLabel = stringResource(R.string.entry_reset_my_password),
-                onAction = onForgotPassword,
-            )
-        } else if (state.showInvalidCredentials) {
-            EntryErrorCallout(
-                message = stringResource(R.string.entry_invalid_credentials),
-                actionLabel = stringResource(R.string.entry_reset_my_password),
-                onAction = onForgotPassword,
-            )
-        }
 
         CDPasswordField(
             label = stringResource(R.string.entry_password_label),
             value = state.password,
-            onValueChange = onPasswordChanged,
+            onValueChange = { onAction(EntryAction.PasswordChanged(it)) },
             placeholder = stringResource(R.string.entry_password_placeholder),
             passwordVisible = state.passwordVisible,
-            onToggleVisibility = onTogglePasswordVisibility,
-            errorMessage = passwordErrorText,
+            onToggleVisibility = { onAction(EntryAction.TogglePasswordVisibility) },
+            errorMessage =
+                passwordErrorText(
+                    error = state.passwordError,
+                    lockedMinutes = state.lockedMinutes,
+                    showInvalidCredentials = state.showInvalidCredentials,
+                ),
             enabled = !state.isSubmitting,
             imeAction = ImeAction.Done,
-            onImeAction = onSignIn,
+            onImeAction = { onSubmitAction(EntryAction.SubmitPassword) },
         )
 
         Box(
@@ -342,7 +349,7 @@ private fun EntryPasswordStep(
                     .clickable(
                         enabled = !state.isSubmitting,
                         role = Role.Button,
-                        onClick = onForgotPassword,
+                        onClick = { onSubmitAction(EntryAction.OpenForgotPassword) },
                     ),
         ) {
             Text(
@@ -352,12 +359,21 @@ private fun EntryPasswordStep(
             )
         }
 
+        if (state.isOffline) {
+            EntryStatusLine(
+                iconRes = R.drawable.ic_cd_globe,
+                text = stringResource(R.string.entry_offline_line),
+            )
+        }
+
+        val primaryLabel =
+            stringResource(if (isLocked) R.string.entry_reset_my_password else R.string.entry_sign_in)
         EntryPrimaryButton(
-            label = stringResource(R.string.entry_sign_in),
-            enabled = !state.isOffline,
-            isLoading = state.isSubmitting,
+            label = primaryLabel,
+            enabled = isLocked || !state.isOffline,
+            isLoading = !isLocked && state.isSubmitting,
             loadingLabel = stringResource(R.string.entry_signing_in),
-            onClick = onSignIn,
+            onClick = { onSubmitAction(EntryAction.SubmitPassword) },
         )
     }
 }
@@ -376,10 +392,11 @@ private fun EntryToastBanner(
 
     val message =
         when (toast) {
-            EntryToast.CreateAccountComingSoon ->
-                stringResource(R.string.entry_toast_create_account_soon)
-            EntryToast.ResetPasswordComingSoon ->
-                stringResource(R.string.entry_toast_forgot_password_soon)
+            EntryToast.PrivacyInfo -> stringResource(R.string.entry_toast_privacy_info)
+            EntryToast.NoMailApp -> stringResource(R.string.entry_toast_no_mail_app)
+            EntryToast.VerificationResent ->
+                stringResource(R.string.entry_toast_verification_resent)
+            EntryToast.ServerError -> stringResource(R.string.entry_toast_server_error)
         }
 
     Row(
@@ -422,3 +439,6 @@ private fun EntryToastBanner(
         }
     }
 }
+
+private fun EntryStep.showsTripChip(): Boolean =
+    this == EntryStep.Email || this == EntryStep.Password

@@ -5,6 +5,10 @@ enum class EmailValidationError {
     InvalidFormat,
 }
 
+enum class NameValidationError {
+    Empty,
+}
+
 sealed interface PasswordValidationError {
     data object Empty : PasswordValidationError
 
@@ -38,6 +42,9 @@ object EntryValidation {
             }
         }
     }
+
+    fun validateName(raw: String): NameValidationError? =
+        if (raw.trim().isEmpty()) NameValidationError.Empty else null
 
     fun validatePassword(
         raw: String,

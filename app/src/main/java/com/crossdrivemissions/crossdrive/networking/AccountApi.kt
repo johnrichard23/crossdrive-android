@@ -26,7 +26,13 @@ interface AccountApi {
         name: String,
         email: String,
         password: String,
+        hasAgreed: Boolean,
     ): SignUpResult
+
+    /**
+     * `POST api/auth/send-verification-email`: sends the verification link again.
+     */
+    suspend fun sendVerificationLink(email: String)
 
     /**
      * `POST api/auth/forget-password`: triggers a password reset email.
@@ -61,7 +67,7 @@ class RemoteAccountApi(
                         method = HttpMethod.POST,
                         path = PATH_SIGN_IN,
                         body = payload,
-                        headers = originHeaders(),
+                        headers = originHeaders(origin),
                     ),
                 )
             }
@@ -73,10 +79,16 @@ class RemoteAccountApi(
         name: String,
         email: String,
         password: String,
+        hasAgreed: Boolean,
     ): SignUpResult {
         val payload =
             json.encodeToString(
-                SignUpRequestDto(name = name.trim(), email = email.trim(), password = password),
+                SignUpRequestDto(
+                    name = name.trim(),
+                    email = email.trim(),
+                    password = password,
+                    hasAgreed = hasAgreed,
+                ),
             )
         var conflict = false
         val response =
@@ -86,7 +98,7 @@ class RemoteAccountApi(
                         method = HttpMethod.POST,
                         path = PATH_SIGN_UP,
                         body = payload,
-                        headers = originHeaders(),
+                        headers = originHeaders(origin),
                     ),
                 )
             } catch (error: NetworkError.Http) {
@@ -108,6 +120,20 @@ class RemoteAccountApi(
         }
     }
 
+    override suspend fun sendVerificationLink(email: String) {
+        val payload = json.encodeToString(SendVerificationRequestDto(email = email.trim()))
+        sendAuth {
+            client.send(
+                HttpRequest(
+                    method = HttpMethod.POST,
+                    path = PATH_SEND_VERIFICATION,
+                    body = payload,
+                    headers = originHeaders(origin),
+                ),
+            )
+        }
+    }
+
     override suspend fun sendResetLink(email: String) {
         val payload = json.encodeToString(ForgetPasswordRequestDto(email = email.trim()))
         sendAuth {
@@ -116,7 +142,7 @@ class RemoteAccountApi(
                     method = HttpMethod.POST,
                     path = PATH_FORGET_PASSWORD,
                     body = payload,
-                    headers = originHeaders(),
+                    headers = originHeaders(origin),
                 ),
             )
         }
@@ -129,7 +155,7 @@ class RemoteAccountApi(
                     HttpRequest(
                         method = HttpMethod.GET,
                         path = PATH_GET_SESSION,
-                        headers = bearerHeaders(token),
+                        headers = bearerHeaders(origin, token),
                     ),
                 )
             } catch (error: NetworkError.Http) {
@@ -155,7 +181,7 @@ class RemoteAccountApi(
                 HttpRequest(
                     method = HttpMethod.POST,
                     path = PATH_SIGN_OUT,
-                    headers = bearerHeaders(token),
+                    headers = bearerHeaders(origin, token),
                 ),
             )
         }
@@ -177,15 +203,10 @@ class RemoteAccountApi(
             throw AuthError.ServerError(cause = error)
         }
 
-    private fun originHeaders(): Map<String, String> =
-        if (origin.isNotBlank()) mapOf("Origin" to origin) else emptyMap()
-
-    private fun bearerHeaders(token: String): Map<String, String> =
-        originHeaders() + ("Authorization" to "Bearer $token")
-
     companion object {
         private const val PATH_SIGN_IN = "api/auth/sign-in/email"
         private const val PATH_SIGN_UP = "api/auth/sign-up/email"
+        private const val PATH_SEND_VERIFICATION = "api/auth/send-verification-email"
         private const val PATH_FORGET_PASSWORD = "api/auth/forget-password"
         private const val PATH_GET_SESSION = "api/auth/get-session"
         private const val PATH_SIGN_OUT = "api/auth/sign-out"
@@ -209,6 +230,14 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
 
 private const val SECONDS_PER_MINUTE = 60
 private const val DEFAULT_LOCK_MINUTES = 15
+
+private fun originHeaders(origin: String): Map<String, String> =
+    if (origin.isNotBlank()) mapOf("Origin" to origin) else emptyMap()
+
+private fun bearerHeaders(
+    origin: String,
+    token: String,
+): Map<String, String> = originHeaders(origin) + ("Authorization" to "Bearer $token")
 
 private fun mapError(error: NetworkError): AuthError =
     when (error) {

@@ -56,4 +56,11 @@ class EntryValidationTest {
             )
         }
     }
+
+    @Test
+    fun `validateName requires non-blank name`() {
+        assertEquals(NameValidationError.Empty, EntryValidation.validateName(""))
+        assertEquals(NameValidationError.Empty, EntryValidation.validateName("   "))
+        assertNull(EntryValidation.validateName("Joy Bañares"))
+    }
 }

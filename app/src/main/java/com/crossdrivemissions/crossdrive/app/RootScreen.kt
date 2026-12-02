@@ -100,15 +100,7 @@ fun RootScreen(
                     state = entryState,
                     trip = gate.trip,
                     onDismiss = { container.coordinator.dismissAccountGate() },
-                    onEmailChanged = entryViewModel::onEmailChanged,
-                    onPasswordChanged = entryViewModel::onPasswordChanged,
-                    onTogglePasswordVisibility = entryViewModel::togglePasswordVisibility,
-                    onSubmitEmail = entryViewModel::submitEmail,
-                    onBackToEmail = entryViewModel::backToEmail,
-                    onSubmitPassword = entryViewModel::submitPassword,
-                    onCreateAccount = entryViewModel::onCreateAccount,
-                    onForgotPassword = entryViewModel::onForgotPassword,
-                    onDismissToast = entryViewModel::consumeToast,
+                    onAction = entryViewModel::onAction,
                 )
             }
         }

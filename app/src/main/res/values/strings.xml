@@ -108,35 +108,64 @@
     <string name="entry_cancel">Cancel</string>
     <string name="entry_back_email">Email</string>
     <string name="entry_email_title">Sign in</string>
-    <string name="entry_email_subtitle_trip">One more step before you register for %1$s.</string>
-    <string name="entry_email_subtitle_generic">Sign in to register for a trip, post stories, or manage your giving.</string>
+    <string name="entry_email_title_trip">Sign in to join the trip</string>
+    <string name="entry_email_subtitle">Enter your email to sign in or create an account.</string>
+    <string name="entry_email_privacy_note">CrossDrive Missions keeps your details only to run its trips.</string>
     <string name="entry_email_label">Email</string>
     <string name="entry_email_placeholder">you@example.com</string>
     <string name="entry_email_error_empty">Enter your email address.</string>
-    <string name="entry_email_error_invalid">Enter a valid email address.</string>
+    <string name="entry_email_error_invalid">Enter an email like name@example.com.</string>
     <string name="entry_continue">Continue</string>
     <string name="entry_or">or</string>
     <string name="entry_create_account">Create an account</string>
 
-    <string name="entry_password_title">Welcome back</string>
-    <string name="entry_password_subtitle">Enter your password for %1$s.</string>
+    <string name="entry_password_title">Enter your password</string>
+    <string name="entry_password_subtitle">Enter the password for %1$s to keep going.</string>
     <string name="entry_password_label">Password</string>
     <string name="entry_password_placeholder">••••••••••••</string>
     <string name="entry_password_error_empty">Enter your password.</string>
     <string name="entry_forgot_password">Forgot your password?</string>
-    <string name="entry_sign_in">Sign in</string>
+    <string name="entry_sign_in">Sign in and continue</string>
     <string name="entry_signing_in">Signing in…</string>
-    <string name="entry_invalid_credentials">That email or password doesn\'t match. Try again or reset your password.</string>
+    <string name="entry_invalid_credentials">That email or password doesn\'t match. Try again, or reset it.</string>
     <string name="entry_reset_my_password">Reset my password</string>
-    <string name="entry_offline_title">You\'re offline</string>
-    <string name="entry_offline_body">Connect to the internet to sign in.</string>
-    <string name="entry_toast_create_account_soon">Creating a new account is coming in the next update.</string>
-    <string name="entry_toast_forgot_password_soon">Password reset is coming in the next update.</string>
+    <string name="entry_offline_line">You\'re offline. Connect to the internet to sign in.</string>
     <string name="entry_toast_server_error">Something went wrong on our side. Try again in a moment.</string>
-    <string name="entry_trip_chip_line">%1$s · %2$s</string>
+
+    <string name="entry_create_title">Create your account</string>
+    <string name="entry_create_subtitle">We\'ll make an account for %1$s. Two more things, then you\'re back to joining the trip.</string>
+    <string name="entry_name_label">Your name</string>
+    <string name="entry_name_placeholder">Joy Bañares</string>
+    <string name="entry_name_error_empty">Enter your name.</string>
+    <string name="entry_create_password_label">Create a password</string>
+    <string name="entry_password_help">At least 8 characters.</string>
+    <string name="entry_password_too_short">Use at least 8 characters. This one has %1$d.</string>
+    <string name="entry_privacy_agreement">I agree that CrossDrive Missions keeps my details to run its trips.</string>
+    <string name="entry_privacy_link">Read how we use them</string>
+    <string name="entry_privacy_error">Agree to continue.</string>
+    <string name="entry_agreed">Agreed</string>
+    <string name="entry_not_agreed">Not agreed</string>
+    <string name="entry_create_continue">Create account and continue</string>
+    <string name="entry_creating_account">Creating your account…</string>
+    <string name="entry_toast_privacy_info">We only keep your name, email, and trip details to coordinate your trip and keep you updated.</string>
+
+    <string name="entry_check_email_title">Check your email</string>
+    <string name="entry_check_email_subtitle">We sent a link to %1$s. Open it on this phone to finish, then you\'re back to joining the trip.</string>
+    <string name="entry_open_mail">Open Mail</string>
+    <string name="entry_send_again">Send the link again</string>
+    <string name="entry_toast_verification_resent">Sent another link to your email.</string>
+    <string name="entry_toast_no_mail_app">No email app found on this device.</string>
+
+    <string name="entry_back_sign_in">Sign in</string>
+    <string name="entry_reset_title">Reset your password</string>
+    <string name="entry_reset_subtitle">Enter the email you signed up with. We\'ll send you a link to set a new password.</string>
+    <string name="entry_send_reset_link">Send the reset link</string>
+    <string name="entry_sending_reset_link">Sending…</string>
+    <string name="entry_reset_notice">If %1$s has an account, a link is on its way.</string>
+    <string name="entry_reset_spam_hint">No email after a few minutes? Check your spam folder.</string>
 
     <plurals name="entry_lockout_message">
-        <item quantity="one">Too many wrong passwords. Try again in %1$d minute.</item>
-        <item quantity="other">Too many wrong passwords. Try again in %1$d minutes.</item>
+        <item quantity="one">Too many tries, so sign-in is paused for %1$d minute. Reset your password to get back in now.</item>
+        <item quantity="other">Too many tries, so sign-in is paused for %1$d minutes. Reset your password to get back in now.</item>
     </plurals>
 </resources>

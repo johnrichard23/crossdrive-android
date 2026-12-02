@@ -28,7 +28,10 @@ interface AuthSession {
         name: String,
         email: String,
         password: String,
+        hasAgreed: Boolean,
     ): Result<SignUpOutcome>
+
+    suspend fun sendVerificationLink(email: String): Result<Unit>
 
     suspend fun sendResetLink(email: String): Result<Unit>
 

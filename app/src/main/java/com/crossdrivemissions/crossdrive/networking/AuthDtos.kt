@@ -13,10 +13,16 @@ internal data class SignUpRequestDto(
     val name: String,
     val email: String,
     val password: String,
+    val hasAgreed: Boolean,
 )
 
 @Serializable
 internal data class ForgetPasswordRequestDto(
+    val email: String,
+)
+
+@Serializable
+internal data class SendVerificationRequestDto(
     val email: String,
 )
 
