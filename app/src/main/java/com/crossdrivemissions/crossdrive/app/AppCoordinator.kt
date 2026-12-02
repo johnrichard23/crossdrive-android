@@ -21,6 +21,7 @@ data class CoordinatorUiState(
     val mainResetToken: Int = 0,
     val tabPopRootCounter: Int = 0,
     val isSigningOut: Boolean = false,
+    val isCompletingOnboarding: Boolean = false,
 )
 
 class AppCoordinator(
@@ -61,15 +62,25 @@ class AppCoordinator(
     }
 
     fun completeOnboarding() {
+        val snapshot = _uiState.value
+        if (snapshot.isCompletingOnboarding || snapshot.flow != AppFlow.Onboarding) return
+        _uiState.update { it.copy(isCompletingOnboarding = true) }
+
         scope.launch(dispatchers.main) {
-            onboardingStore.markCompleted()
-            val nextFlow =
-                LaunchRouter.flow(
-                    features = features,
-                    session = authSession.state.value,
-                    onboardingDone = true,
-                )
-            _uiState.update { it.copy(flow = nextFlow) }
+            try {
+                onboardingStore.markCompleted()
+                val nextFlow =
+                    LaunchRouter.flow(
+                        features = features,
+                        session = authSession.state.value,
+                        onboardingDone = true,
+                    )
+                _uiState.update { it.copy(flow = nextFlow, isCompletingOnboarding = false) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                _uiState.update { it.copy(isCompletingOnboarding = false) }
+            }
         }
     }
 

@@ -39,6 +39,8 @@ data class CrossdriveSpacing(
     val ruleThickness: Dp = 2.dp,
     val quoteBarWidth: Dp = 3.dp,
     val progressBarHeight: Dp = 6.dp,
+    val onboardingProgressHeight: Dp = 4.dp,
+    val onboardingStepGap: Dp = 10.dp,
 )
 
 @Immutable
@@ -77,6 +79,15 @@ data class CrossdriveSizes(
     val skeletonTitleWidth: Dp = 180.dp,
     val skeletonLineHeight: Dp = 16.dp,
     val skeletonHeroHeight: Dp = 160.dp,
+    val splashLockupWidth: Dp = 208.dp,
+    val onboardingHeaderLogoHeight: Dp = 34.dp,
+    val onboardingHeroHeight: Dp = 460.dp,
+    val onboardingTopFadeHeight: Dp = 120.dp,
+    val onboardingBottomFadeHeight: Dp = 250.dp,
+    val onboardingCopyOverlap: Dp = 12.dp,
+    val onboardingMarkBackdropSize: Dp = 440.dp,
+    val onboardingMarkOffsetX: Dp = 128.dp,
+    val onboardingMarkOffsetY: Dp = 16.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =
