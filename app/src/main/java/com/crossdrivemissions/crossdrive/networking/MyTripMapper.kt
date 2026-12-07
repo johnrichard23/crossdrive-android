@@ -80,15 +80,14 @@ private fun mapEvent(
 ): TripSummary? {
     val name = nonEmpty(dto.name)
     val startsAt = parseInstant(dto.startsAt)
-    val endsAt = parseInstant(dto.endsAt)
-    return if (name != null && startsAt != null && endsAt != null) {
+    return if (name != null && startsAt != null) {
         TripSummary(
             kind = EventKind.fromApi(dto.kind),
             name = name,
             place = nonEmpty(dto.place),
             heroImageUrl = eventMapper.httpsUrlOrNull(dto.heroImageURL),
             startsAt = startsAt,
-            endsAt = endsAt,
+            endsAt = parseInstant(dto.endsAt),
             fee = dto.fee?.let(::mapMoney),
             payBy = parseInstant(dto.payBy),
         )

@@ -37,7 +37,7 @@ data class TripSummary(
     val place: String?,
     val heroImageUrl: String?,
     val startsAt: Instant,
-    val endsAt: Instant,
+    val endsAt: Instant?,
     val fee: Money?,
     val payBy: Instant?,
 )
@@ -133,7 +133,7 @@ data class MyTrip(
     val packedCount: Int
         get() = bring.count { it.id in packed }
 
-    fun hasEnded(now: Instant): Boolean = !now.isBefore(event.endsAt)
+    fun hasEnded(now: Instant): Boolean = event.endsAt?.let { !now.isBefore(it) } ?: false
 
     fun daysUntilStart(now: Instant): Long {
         val nowDay = now.atZone(MANILA_ZONE).toLocalDate()

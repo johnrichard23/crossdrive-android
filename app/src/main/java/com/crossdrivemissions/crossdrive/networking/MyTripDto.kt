@@ -123,7 +123,7 @@ internal fun MyTrip.toDto(): MyTripDto =
                 place = event.place,
                 heroImageURL = event.heroImageUrl,
                 startsAt = event.startsAt.toString(),
-                endsAt = event.endsAt.toString(),
+                endsAt = event.endsAt?.toString(),
                 fee = event.fee?.let { MoneyDto(amountMinor = it.amountMinor, currency = it.currency) },
                 payBy = event.payBy?.toString(),
             ),

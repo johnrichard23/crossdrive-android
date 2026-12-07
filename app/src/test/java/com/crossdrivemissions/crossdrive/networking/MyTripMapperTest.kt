@@ -134,6 +134,25 @@ class MyTripMapperTest {
         assertEquals(123.841, items[1].longitude)
     }
 
+    @Test
+    fun `mapper retains trip when endsAt is missing or unparsable`() {
+        val missingEnd =
+            validDto(id = "missing-end", startsAt = "2026-12-12T00:00:00Z", status = "going").let {
+                it.copy(event = it.event?.copy(endsAt = null))
+            }
+        val badEnd =
+            validDto(id = "bad-end", startsAt = "2026-12-13T00:00:00Z", status = "going").let {
+                it.copy(event = it.event?.copy(endsAt = "not-a-date"))
+            }
+
+        val trips = mapper.trips(listOf(missingEnd, badEnd))
+
+        assertEquals(listOf("missing-end", "bad-end"), trips.map { it.id })
+        assertNull(trips[0].event.endsAt)
+        assertNull(trips[1].event.endsAt)
+        assertFalse(trips[0].hasEnded(Instant.parse("2027-01-01T00:00:00Z")))
+    }
+
     private fun validDto(
         id: String,
         startsAt: String,
