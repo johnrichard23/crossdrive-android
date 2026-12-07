@@ -131,13 +131,10 @@ private fun LatestStoryCard(
 ) {
     val shape = RoundedCornerShape(CrossdriveTheme.radius.card)
     val pineGround = CrossdriveTheme.extras.pineGround
-    val cardA11y = stringResource(R.string.home_story_latest_a11y, story.title)
     val cardModifier =
         Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {
-                contentDescription = cardA11y
-            }
+            .semantics(mergeDescendants = true) {}
     if (onClick != null) {
         Surface(
             onClick = onClick,
@@ -285,7 +282,9 @@ private fun EarlierStoryCover(
     val pineGround = CrossdriveTheme.extras.pineGround
     val coverModifier =
         if (isLargeText) {
-            Modifier.fillMaxWidth()
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = CrossdriveTheme.sizes.homeStoryCoverHeight)
         } else {
             Modifier.width(CrossdriveTheme.sizes.homeStoryCoverWidth).height(CrossdriveTheme.sizes.homeStoryCoverHeight)
         }.semantics(mergeDescendants = true) {}

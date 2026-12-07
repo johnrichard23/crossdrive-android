@@ -37,6 +37,7 @@ import com.crossdrivemissions.crossdrive.components.CDIconView
 import com.crossdrivemissions.crossdrive.components.CDOfflineBanner
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import kotlinx.serialization.Serializable
 
@@ -87,9 +88,10 @@ fun MainTabScreen(
     ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Events) },
     eventDetailContent: @Composable (
         eventId: String,
+        source: EventDetailSource,
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
-    ) -> Unit = { _, _, _ -> },
+    ) -> Unit = { _, _, _, _ -> },
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
 ) {
     key(resetToken) {
@@ -196,6 +198,7 @@ private fun HomeTabGraph(
     homeContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit,
     eventDetailContent: @Composable (
         eventId: String,
+        source: EventDetailSource,
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit,
@@ -223,6 +226,7 @@ private fun HomeTabGraph(
             val route = backStackEntry.toRoute<EventDetailRoute>()
             eventDetailContent(
                 route.eventId,
+                EventDetailSource.Home,
                 { tripId -> navController.navigate(MyTripRoute(tripId)) },
                 {
                     if (navController.currentBackStackEntry?.id == backStackEntry.id) {
@@ -252,6 +256,7 @@ private fun EventsTabGraph(
     ) -> Unit,
     eventDetailContent: @Composable (
         eventId: String,
+        source: EventDetailSource,
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit,
@@ -290,6 +295,7 @@ private fun EventsTabGraph(
             val route = backStackEntry.toRoute<EventDetailRoute>()
             eventDetailContent(
                 route.eventId,
+                EventDetailSource.Events,
                 { tripId -> navController.navigate(MyTripRoute(tripId)) },
                 {
                     if (navController.currentBackStackEntry?.id == backStackEntry.id) {

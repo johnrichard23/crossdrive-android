@@ -237,7 +237,7 @@ private fun MainFlowContent(
                 },
             )
         },
-        eventDetailContent = { eventId, onOpenMyTrip, onBack ->
+        eventDetailContent = { eventId, detailSource, onOpenMyTrip, onBack ->
             val detailViewModel: EventDetailViewModel =
                 viewModel(
                     factory =
@@ -259,7 +259,7 @@ private fun MainFlowContent(
             }
             EventDetailScreen(
                 state = detailState,
-                source = EventDetailSource.Events,
+                source = detailSource,
                 onBack = onBack,
                 onRetry = { detailViewModel.load(forceReload = true) },
                 onShare = { event -> shareEvent(context, event) },
