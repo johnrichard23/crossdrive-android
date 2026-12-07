@@ -179,7 +179,7 @@ class MyTripViewModel(
                 packingInFlight -= itemId
             }
             if (isSignedIn()) {
-                persistTrip(repository, _uiState.value.loadState.valueOrNull)
+                persistTrip(repository, _uiState.value.loadState.valueOrNull, isSignedIn)
             }
         }
     }
@@ -211,7 +211,7 @@ class MyTripViewModel(
                     pendingReminderState = null
                 }
                 if (isSignedIn()) {
-                    persistTrip(repository, _uiState.value.loadState.valueOrNull)
+                    persistTrip(repository, _uiState.value.loadState.valueOrNull, isSignedIn)
                 }
             }
         }
@@ -344,8 +344,9 @@ private fun mergeInFlightSaves(
 private suspend fun persistTrip(
     repository: MyTripsRepository,
     updated: MyTrip?,
+    isSignedIn: () -> Boolean,
 ) {
-    if (updated == null) return
+    if (updated == null || !isSignedIn()) return
     val currentCached = repository.cachedTrips().orEmpty()
     val replaced =
         if (currentCached.any { it.id == updated.id }) {
@@ -353,5 +354,7 @@ private suspend fun persistTrip(
         } else {
             currentCached + updated
         }
-    repository.saveTrips(replaced)
+    if (isSignedIn()) {
+        repository.saveTrips(replaced)
+    }
 }

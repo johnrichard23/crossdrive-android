@@ -265,14 +265,19 @@ class MyTripsViewModelTest {
     fun `togglePacking after sign-out does not write previous user trip back to cache`() =
         runTest(testDispatcher) {
             val trip = sampleTrip(id = "behia", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
-            val repo = FakeMyTripsRepository(initialCache = listOf(trip), onRefresh = { listOf(trip) })
-            val gate = CompletableDeferred<Unit>()
+            val cacheGate = CompletableDeferred<Unit>()
             var signedIn = true
+            val repo =
+                FakeMyTripsRepository(
+                    initialCache = listOf(trip),
+                    onRefresh = { listOf(trip) },
+                    onCachedTrips = { cacheGate.await() },
+                )
             val vm =
                 MyTripViewModel(
                     tripId = "behia",
                     repository = repo,
-                    api = FakeMyTripsApi(onSetPacked = { _, _, _ -> gate.await() }),
+                    api = FakeMyTripsApi(),
                     dispatchers = dispatchers,
                     isSignedIn = { signedIn },
                 )
@@ -283,7 +288,7 @@ class MyTripsViewModelTest {
             runCurrent()
             signedIn = false
             repo.clear()
-            gate.complete(Unit)
+            cacheGate.complete(Unit)
             advanceUntilIdle()
 
             assertNull(repo.cachedTrips())
@@ -401,10 +406,14 @@ private fun sampleTrip(
 private class FakeMyTripsRepository(
     initialCache: List<MyTrip>? = null,
     private val onRefresh: suspend () -> List<MyTrip>,
+    private val onCachedTrips: suspend () -> Unit = {},
 ) : MyTripsRepository {
     private var cache: List<MyTrip>? = initialCache
 
-    override suspend fun cachedTrips(): List<MyTrip>? = cache
+    override suspend fun cachedTrips(): List<MyTrip>? {
+        onCachedTrips()
+        return cache
+    }
 
     override suspend fun cachedTrip(eventId: String): MyTrip? =
         cache?.firstOrNull { it.id == eventId }
