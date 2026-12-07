@@ -116,6 +116,7 @@ fun OnboardingScreen(
             )
         }
         OnboardingHeader(
+            showSkip = !isLastPage,
             isCompleting = isCompleting,
             onSkip = onComplete,
             modifier =
@@ -128,6 +129,7 @@ fun OnboardingScreen(
 
 @Composable
 private fun OnboardingHeader(
+    showSkip: Boolean,
     isCompleting: Boolean,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
@@ -138,6 +140,7 @@ private fun OnboardingHeader(
         modifier =
             modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = CrossdriveTheme.sizes.minTouchTarget)
                 .padding(
                     start = CrossdriveTheme.spacing.xl,
                     end = CrossdriveTheme.spacing.md,
@@ -155,20 +158,22 @@ private fun OnboardingHeader(
                     .padding(end = CrossdriveTheme.spacing.xs)
                     .height(CrossdriveTheme.sizes.onboardingHeaderLogoHeight),
         )
-        TextButton(
-            onClick = onSkip,
-            enabled = !isCompleting,
-            modifier =
-                Modifier.defaultMinSize(
-                    minWidth = CrossdriveTheme.sizes.minTouchTarget,
-                    minHeight = CrossdriveTheme.sizes.minTouchTarget,
-                ),
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_skip),
-                style = CrossdriveTheme.typography.bodyEmphasized,
-                color = CrossdriveTheme.extras.onPine,
-            )
+        if (showSkip) {
+            TextButton(
+                onClick = onSkip,
+                enabled = !isCompleting,
+                modifier =
+                    Modifier.defaultMinSize(
+                        minWidth = CrossdriveTheme.sizes.minTouchTarget,
+                        minHeight = CrossdriveTheme.sizes.minTouchTarget,
+                    ),
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_skip),
+                    style = CrossdriveTheme.typography.bodyEmphasized,
+                    color = CrossdriveTheme.extras.onPine,
+                )
+            }
         }
     }
 }
@@ -352,7 +357,7 @@ private fun OnboardingFooter(
         }
         val label =
             stringResource(
-                if (isLastPage) R.string.onboarding_get_started else R.string.onboarding_continue,
+                if (isLastPage) R.string.onboarding_show_trips else R.string.onboarding_continue,
             )
         OnboardingPrimaryButton(
             label = label,
