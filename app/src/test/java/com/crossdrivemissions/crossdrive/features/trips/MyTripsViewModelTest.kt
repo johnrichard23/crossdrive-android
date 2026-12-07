@@ -262,11 +262,11 @@ class MyTripsViewModelTest {
         }
 
     @Test
-    fun `togglePacking after sign-out does not write previous user trip back to cache`() =
+    fun `togglePacking after account switch does not write previous user trip back to cache`() =
         runTest(testDispatcher) {
             val trip = sampleTrip(id = "behia", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
             val cacheGate = CompletableDeferred<Unit>()
-            var signedIn = true
+            var activeUserId: String? = "user-a"
             val repo =
                 FakeMyTripsRepository(
                     initialCache = listOf(trip),
@@ -279,15 +279,15 @@ class MyTripsViewModelTest {
                     repository = repo,
                     api = FakeMyTripsApi(),
                     dispatchers = dispatchers,
-                    isSignedIn = { signedIn },
+                    currentUserId = { activeUserId },
                 )
 
             vm.load()
             advanceUntilIdle()
             vm.togglePacking("b1")
             runCurrent()
-            signedIn = false
             repo.clear()
+            activeUserId = "user-b"
             cacheGate.complete(Unit)
             advanceUntilIdle()
 

@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.core.session.SessionState
 import com.crossdrivemissions.crossdrive.features.entry.EntrySheet
 import com.crossdrivemissions.crossdrive.features.entry.EntryViewModel
 import com.crossdrivemissions.crossdrive.features.entry.toGateTripContext
@@ -33,6 +37,7 @@ import com.crossdrivemissions.crossdrive.features.events.EventDetailScreen
 import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.features.events.EventDetailToast
 import com.crossdrivemissions.crossdrive.features.events.EventDetailViewModel
+import com.crossdrivemissions.crossdrive.features.events.EventsScope
 import com.crossdrivemissions.crossdrive.features.events.EventsScreen
 import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
@@ -41,10 +46,17 @@ import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
+import com.crossdrivemissions.crossdrive.features.trips.MyEventsList
+import com.crossdrivemissions.crossdrive.features.trips.MyTripScreen
+import com.crossdrivemissions.crossdrive.features.trips.MyTripViewModel
+import com.crossdrivemissions.crossdrive.features.trips.MyTripsViewModel
 import com.crossdrivemissions.crossdrive.models.Event
 import com.crossdrivemissions.crossdrive.models.EventDetail
 import com.crossdrivemissions.crossdrive.models.EventLocation
+import com.crossdrivemissions.crossdrive.models.MyTripLead
+import com.crossdrivemissions.crossdrive.models.MyTripMeetup
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
+import java.time.Instant
 
 @Composable
 fun RootScreen(
@@ -146,7 +158,19 @@ private fun MainFlowContent(
             key = "events_${state.mainResetToken}",
             factory = EventsViewModel.factory(container.eventsApi, container.dispatchers),
         )
+    val myTripsViewModel: MyTripsViewModel =
+        viewModel(
+            key = "my_trips_${state.mainResetToken}",
+            factory =
+                MyTripsViewModel.factory(
+                    repository = container.myTripsRepository,
+                    isSignedIn = { container.authSession.state.value is SessionState.SignedIn },
+                    dispatchers = container.dispatchers,
+                ),
+        )
+    val sessionState by container.authSession.state.collectAsStateWithLifecycle()
     val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
+    val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     MainTabScreen(
@@ -155,13 +179,17 @@ private fun MainFlowContent(
         isOffline = state.isOffline,
         resetToken = state.mainResetToken,
         tabPopRootCounter = state.tabPopRootCounter,
-        eventsContent = { onOpenEvent ->
+        eventsContent = { onOpenEvent, onOpenMyTrip ->
             LaunchedEffect(eventsViewModel) {
                 eventsViewModel.load()
             }
-            LaunchedEffect(eventsViewModel, state.isOffline) {
+            LaunchedEffect(myTripsViewModel, sessionState) {
+                myTripsViewModel.load(forceReload = true)
+            }
+            LaunchedEffect(eventsViewModel, myTripsViewModel, state.isOffline) {
                 if (!state.isOffline) {
                     eventsViewModel.onConnectionRestored()
+                    myTripsViewModel.onConnectionRestored()
                 }
             }
             EventsScreen(
@@ -172,9 +200,23 @@ private fun MainFlowContent(
                 onRetry = { eventsViewModel.load(forceReload = true) },
                 onDismissToast = eventsViewModel::consumeToast,
                 onEventClick = { event -> onOpenEvent(event.id) },
+                myEventsContent = {
+                    MyEventsList(
+                        state = myTripsState,
+                        onRefresh = { myTripsViewModel.load(forceReload = true) },
+                        onRetry = { myTripsViewModel.load(forceReload = true) },
+                        onSeeOpenEvents = { eventsViewModel.selectScope(EventsScope.Upcoming) },
+                        onSignIn = {
+                            container.coordinator.requireAccount {
+                                myTripsViewModel.load(forceReload = true)
+                            }
+                        },
+                        onTripClick = { trip -> onOpenMyTrip(trip.id) },
+                    )
+                },
             )
         },
-        eventDetailContent = { eventId, onBack ->
+        eventDetailContent = { eventId, onOpenMyTrip, onBack ->
             val detailViewModel: EventDetailViewModel =
                 viewModel(
                     factory =
@@ -211,7 +253,7 @@ private fun MainFlowContent(
                         activeRegistration = detail
                     }
                 },
-                onOpenTrip = { detailViewModel.showToast(EventDetailToast.OpenTripComingSoon) },
+                onOpenTrip = { onOpenMyTrip(eventId) },
                 onDismissToast = detailViewModel::consumeToast,
             )
 
@@ -268,7 +310,83 @@ private fun MainFlowContent(
                 )
             }
         },
+        myTripContent = { tripId, onBack ->
+            val tripViewModel: MyTripViewModel =
+                viewModel(
+                    key = "my_trip_${state.mainResetToken}_$tripId",
+                    factory =
+                        MyTripViewModel.factory(
+                            tripId = tripId,
+                            repository = container.myTripsRepository,
+                            api = container.myTripsApi,
+                            dispatchers = container.dispatchers,
+                            currentUserId = {
+                                (container.authSession.state.value as? SessionState.SignedIn)?.user?.id
+                            },
+                            hasNotificationPermission = {
+                                NotificationManagerCompat.from(context).areNotificationsEnabled()
+                            },
+                            initialOnline = !state.isOffline,
+                        ),
+                )
+            val tripState by tripViewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(tripViewModel) {
+                tripViewModel.load()
+            }
+            LaunchedEffect(tripViewModel, state.isOffline) {
+                tripViewModel.setOnline(!state.isOffline)
+            }
+            MyTripScreen(
+                state = tripState,
+                now = Instant.now(),
+                onBack = onBack,
+                onRetry = { tripViewModel.load(forceReload = true) },
+                onRefresh = { tripViewModel.load(forceReload = true) },
+                onSelectTab = tripViewModel::selectTab,
+                onOpenToDos = { tripViewModel.setToDosVisible(true) },
+                onDismissToDos = { tripViewModel.setToDosVisible(false) },
+                onPayFee = { tripViewModel.setToDosVisible(false) },
+                onOpenDirections = { meetup -> openMeetupDirections(context, meetup) },
+                onCallLead = { lead -> openDialer(context, lead) },
+                onOpenSchedule = {},
+                onTogglePacking = tripViewModel::togglePacking,
+                onToggleReminder = tripViewModel::setReminder,
+                onOpenNotificationSettings = { openNotificationSettings(context) },
+                onDismissToast = tripViewModel::consumeToast,
+            )
+        },
     )
+}
+
+private fun openMeetupDirections(
+    context: Context,
+    meetup: MyTripMeetup,
+) {
+    val lat = meetup.latitude
+    val lng = meetup.longitude
+    if (lat != null && lng != null) {
+        val label = Uri.encode(meetup.point)
+        val uri = "geo:$lat,$lng?q=$lat,$lng($label)".toUri()
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+    }
+}
+
+private fun openDialer(
+    context: Context,
+    lead: MyTripLead,
+) {
+    val digits = lead.phone?.filter { it.isDigit() || it == '+' }.orEmpty()
+    if (digits.isNotEmpty()) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$digits".toUri())) }
+    }
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+    runCatching { context.startActivity(intent) }
 }
 
 private fun shareEvent(

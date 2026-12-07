@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -51,6 +52,11 @@ data class EventDetailRoute(
 )
 
 @Serializable
+data class MyTripRoute(
+    val tripId: String,
+)
+
+@Serializable
 data object MinistriesRootRoute
 
 @Serializable
@@ -74,8 +80,16 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     resetToken: Int = 0,
     tabPopRootCounter: Int = 0,
-    eventsContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Events) },
-    eventDetailContent: @Composable (eventId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
+    eventsContent: @Composable (
+        onOpenEvent: (String) -> Unit,
+        onOpenMyTrip: (String) -> Unit,
+    ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Events) },
+    eventDetailContent: @Composable (
+        eventId: String,
+        onOpenMyTrip: (String) -> Unit,
+        onBack: () -> Unit,
+    ) -> Unit = { _, _, _ -> },
+    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
 ) {
     key(resetToken) {
         val homeNav = rememberNavController()
@@ -85,8 +99,7 @@ fun MainTabScreen(
         val profileNav = rememberNavController()
         val eventsEntry by eventsNav.currentBackStackEntryAsState()
         val showingEventDetail =
-            selectedTab == MainTab.Events &&
-                eventsEntry?.destination?.hasRoute<EventDetailRoute>() == true
+            selectedTab == MainTab.Events && isEventsDetailDestination(eventsEntry?.destination)
 
         LaunchedEffect(tabPopRootCounter) {
             if (tabPopRootCounter > 0) {
@@ -127,6 +140,7 @@ fun MainTabScreen(
                             innerPadding = innerPadding,
                             eventsContent = eventsContent,
                             eventDetailContent = eventDetailContent,
+                            myTripContent = myTripContent,
                         )
                     MainTab.Ministries ->
                         TabRootGraph(
@@ -152,12 +166,24 @@ fun MainTabScreen(
     }
 }
 
+private fun isEventsDetailDestination(destination: NavDestination?): Boolean =
+    destination?.hasRoute<EventDetailRoute>() == true ||
+        destination?.hasRoute<MyTripRoute>() == true
+
 @Composable
 private fun EventsTabGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,
-    eventsContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit,
-    eventDetailContent: @Composable (eventId: String, onBack: () -> Unit) -> Unit,
+    eventsContent: @Composable (
+        onOpenEvent: (String) -> Unit,
+        onOpenMyTrip: (String) -> Unit,
+    ) -> Unit,
+    eventDetailContent: @Composable (
+        eventId: String,
+        onOpenMyTrip: (String) -> Unit,
+        onBack: () -> Unit,
+    ) -> Unit,
+    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -166,20 +192,43 @@ private fun EventsTabGraph(
     ) {
         composable<EventsRootRoute> {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                eventsContent { eventId ->
-                    val onRoot =
-                        navController.currentBackStackEntry
-                            ?.destination
-                            ?.hasRoute<EventsRootRoute>() == true
-                    if (onRoot) {
-                        navController.navigate(EventDetailRoute(eventId))
-                    }
-                }
+                eventsContent(
+                    { eventId ->
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<EventsRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(EventDetailRoute(eventId))
+                        }
+                    },
+                    { tripId ->
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<EventsRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(MyTripRoute(tripId))
+                        }
+                    },
+                )
             }
         }
         composable<EventDetailRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<EventDetailRoute>()
-            eventDetailContent(route.eventId) {
+            eventDetailContent(
+                route.eventId,
+                { tripId -> navController.navigate(MyTripRoute(tripId)) },
+                {
+                    if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                        navController.popBackStack()
+                    }
+                },
+            )
+        }
+        composable<MyTripRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<MyTripRoute>()
+            myTripContent(route.tripId) {
                 if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                     navController.popBackStack()
                 }

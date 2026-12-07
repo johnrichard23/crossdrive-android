@@ -71,7 +71,7 @@ class MyTripsRepositoryTest {
         }
 
     @Test
-    fun `refreshTrips retains existing cache when non-empty response has no readable trips`() =
+    fun `refreshTrips retains existing cache when response has any unreadable trip`() =
         runTest(testDispatcher) {
             val store = FakeSecretStore()
             var body = tripResponseJson(id = "behia")
@@ -83,7 +83,16 @@ class MyTripsRepositoryTest {
                 )
             repo.refreshTrips()
 
-            body = """[{"registration":{"id":"reg-bad","status":"unknown"},"event":{"id":"x"}}]"""
+            body =
+                """
+                [
+                  {
+                    "registration": {"id": "reg-ok", "status": "going"},
+                    "event": {"id": "ok", "kind": "trip", "name": "Ok", "startsAt": "2026-12-12T00:00:00Z"}
+                  },
+                  {"registration": {"id": "reg-bad", "status": "unknown"}, "event": {"id": "x"}}
+                ]
+                """.trimIndent()
             val failed = runCatching { repo.refreshTrips() }
 
             assertTrue(failed.exceptionOrNull() is NetworkError.Decoding)

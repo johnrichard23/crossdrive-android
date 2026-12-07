@@ -60,7 +60,7 @@ class MyTripViewModel(
     private val repository: MyTripsRepository,
     private val api: MyTripsApi,
     private val dispatchers: DispatcherProvider,
-    private val isSignedIn: () -> Boolean = { true },
+    private val currentUserId: () -> String? = { null },
     private val hasNotificationPermission: () -> Boolean = { true },
     private val now: () -> Instant = Instant::now,
     initialOnline: Boolean = true,
@@ -153,6 +153,7 @@ class MyTripViewModel(
         val trip = state.loadState.valueOrNull ?: return
         if (!state.isOnline || itemId in packingInFlight) return
 
+        val ownerId = currentUserId()
         packingInFlight += itemId
         val nextPacked = itemId !in trip.packed
         mutateTrip { current ->
@@ -178,8 +179,8 @@ class MyTripViewModel(
             } finally {
                 packingInFlight -= itemId
             }
-            if (isSignedIn()) {
-                persistTrip(repository, _uiState.value.loadState.valueOrNull, isSignedIn)
+            if (ownerId != null && currentUserId() == ownerId) {
+                persistTrip(repository, _uiState.value.loadState.valueOrNull, ownerId, currentUserId)
             }
         }
     }
@@ -193,6 +194,7 @@ class MyTripViewModel(
         if (isOn && !hasNotificationPermission()) {
             _uiState.update { it.copy(reminderNeedsSettings = true) }
         } else {
+            val ownerId = currentUserId()
             isSavingReminder = true
             pendingReminderState = isOn
             _uiState.update { it.copy(reminderNeedsSettings = false) }
@@ -210,8 +212,8 @@ class MyTripViewModel(
                     isSavingReminder = false
                     pendingReminderState = null
                 }
-                if (isSignedIn()) {
-                    persistTrip(repository, _uiState.value.loadState.valueOrNull, isSignedIn)
+                if (ownerId != null && currentUserId() == ownerId) {
+                    persistTrip(repository, _uiState.value.loadState.valueOrNull, ownerId, currentUserId)
                 }
             }
         }
@@ -300,7 +302,7 @@ class MyTripViewModel(
             repository: MyTripsRepository,
             api: MyTripsApi,
             dispatchers: DispatcherProvider,
-            isSignedIn: () -> Boolean,
+            currentUserId: () -> String?,
             hasNotificationPermission: () -> Boolean,
             initialOnline: Boolean,
         ): ViewModelProvider.Factory =
@@ -313,7 +315,7 @@ class MyTripViewModel(
                                 repository = repository,
                                 api = api,
                                 dispatchers = dispatchers,
-                                isSignedIn = isSignedIn,
+                                currentUserId = currentUserId,
                                 hasNotificationPermission = hasNotificationPermission,
                                 initialOnline = initialOnline,
                             ),
@@ -344,9 +346,10 @@ private fun mergeInFlightSaves(
 private suspend fun persistTrip(
     repository: MyTripsRepository,
     updated: MyTrip?,
-    isSignedIn: () -> Boolean,
+    ownerId: String,
+    currentUserId: () -> String?,
 ) {
-    if (updated == null || !isSignedIn()) return
+    if (updated == null || currentUserId() != ownerId) return
     val currentCached = repository.cachedTrips().orEmpty()
     val replaced =
         if (currentCached.any { it.id == updated.id }) {
@@ -354,7 +357,7 @@ private suspend fun persistTrip(
         } else {
             currentCached + updated
         }
-    if (isSignedIn()) {
+    if (currentUserId() == ownerId) {
         repository.saveTrips(replaced)
     }
 }
