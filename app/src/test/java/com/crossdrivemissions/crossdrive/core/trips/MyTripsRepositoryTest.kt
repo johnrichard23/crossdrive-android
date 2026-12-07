@@ -128,6 +128,26 @@ class MyTripsRepositoryTest {
         }
 
     @Test
+    fun `updateCachedTrip with pre-clear epoch does not repopulate cache after clear`() =
+        runTest(testDispatcher) {
+            val store = FakeSecretStore()
+            val repo =
+                EncryptedMyTripsRepository(
+                    api = RemoteMyTripsApi(FakeHttpClient { HttpResponse(200, "[]") }),
+                    secretStore = store,
+                    dispatchers = dispatchers,
+                )
+            val trip = sampleTrip(packed = setOf("b1"))
+            repo.saveTrips(listOf(trip))
+            val preSignOutEpoch = repo.currentClearEpoch()
+
+            repo.clear()
+            repo.updateCachedTrip(trip = trip.copy(remindNightBefore = true), expectedClearEpoch = preSignOutEpoch)
+
+            assertNull(repo.cachedTrips())
+        }
+
+    @Test
     fun `older overlapping refresh does not overwrite newer refresh`() =
         runTest(testDispatcher) {
             val store = FakeSecretStore()

@@ -154,6 +154,7 @@ class MyTripViewModel(
         if (!state.isOnline || itemId in packingInFlight) return
 
         val ownerId = currentUserId()
+        val clearEpoch = repository.currentClearEpoch()
         packingInFlight += itemId
         val nextPacked = itemId !in trip.packed
         mutateTrip { current ->
@@ -179,8 +180,9 @@ class MyTripViewModel(
             } finally {
                 packingInFlight -= itemId
             }
-            if (ownerId != null && currentUserId() == ownerId) {
-                persistTrip(repository, _uiState.value.loadState.valueOrNull, ownerId, currentUserId)
+            val updated = _uiState.value.loadState.valueOrNull
+            if (updated != null && (ownerId == null || currentUserId() == ownerId)) {
+                repository.updateCachedTrip(trip = updated, expectedClearEpoch = clearEpoch)
             }
         }
     }
@@ -195,6 +197,7 @@ class MyTripViewModel(
             _uiState.update { it.copy(reminderNeedsSettings = true) }
         } else {
             val ownerId = currentUserId()
+            val clearEpoch = repository.currentClearEpoch()
             isSavingReminder = true
             pendingReminderState = isOn
             _uiState.update { it.copy(reminderNeedsSettings = false) }
@@ -212,8 +215,9 @@ class MyTripViewModel(
                     isSavingReminder = false
                     pendingReminderState = null
                 }
-                if (ownerId != null && currentUserId() == ownerId) {
-                    persistTrip(repository, _uiState.value.loadState.valueOrNull, ownerId, currentUserId)
+                val updated = _uiState.value.loadState.valueOrNull
+                if (updated != null && (ownerId == null || currentUserId() == ownerId)) {
+                    repository.updateCachedTrip(trip = updated, expectedClearEpoch = clearEpoch)
                 }
             }
         }
@@ -341,23 +345,4 @@ private fun mergeInFlightSaves(
         merged = merged.copy(remindNightBefore = pendingReminderState)
     }
     return merged
-}
-
-private suspend fun persistTrip(
-    repository: MyTripsRepository,
-    updated: MyTrip?,
-    ownerId: String,
-    currentUserId: () -> String?,
-) {
-    if (updated == null || currentUserId() != ownerId) return
-    val currentCached = repository.cachedTrips().orEmpty()
-    val replaced =
-        if (currentCached.any { it.id == updated.id }) {
-            currentCached.map { if (it.id == updated.id) updated else it }
-        } else {
-            currentCached + updated
-        }
-    if (currentUserId() == ownerId) {
-        repository.saveTrips(replaced)
-    }
 }
