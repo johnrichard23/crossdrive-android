@@ -71,7 +71,7 @@ class MyTripsRepositoryTest {
         }
 
     @Test
-    fun `refreshTrips retains existing cache when non-empty response has no readable trips`() =
+    fun `refreshTrips retains existing cache when response has any unreadable trip`() =
         runTest(testDispatcher) {
             val store = FakeSecretStore()
             var body = tripResponseJson(id = "behia")
@@ -83,7 +83,16 @@ class MyTripsRepositoryTest {
                 )
             repo.refreshTrips()
 
-            body = """[{"registration":{"id":"reg-bad","status":"unknown"},"event":{"id":"x"}}]"""
+            body =
+                """
+                [
+                  {
+                    "registration": {"id": "reg-ok", "status": "going"},
+                    "event": {"id": "ok", "kind": "trip", "name": "Ok", "startsAt": "2026-12-12T00:00:00Z"}
+                  },
+                  {"registration": {"id": "reg-bad", "status": "unknown"}, "event": {"id": "x"}}
+                ]
+                """.trimIndent()
             val failed = runCatching { repo.refreshTrips() }
 
             assertTrue(failed.exceptionOrNull() is NetworkError.Decoding)
@@ -115,6 +124,26 @@ class MyTripsRepositoryTest {
             val returned = refresh.await()
 
             assertTrue(returned.isEmpty())
+            assertNull(repo.cachedTrips())
+        }
+
+    @Test
+    fun `updateCachedTrip with pre-clear epoch does not repopulate cache after clear`() =
+        runTest(testDispatcher) {
+            val store = FakeSecretStore()
+            val repo =
+                EncryptedMyTripsRepository(
+                    api = RemoteMyTripsApi(FakeHttpClient { HttpResponse(200, "[]") }),
+                    secretStore = store,
+                    dispatchers = dispatchers,
+                )
+            val trip = sampleTrip(packed = setOf("b1"))
+            repo.saveTrips(listOf(trip))
+            val preSignOutEpoch = repo.currentClearEpoch()
+
+            repo.clear()
+            repo.updateCachedTrip(trip = trip.copy(remindNightBefore = true), expectedClearEpoch = preSignOutEpoch)
+
             assertNull(repo.cachedTrips())
         }
 

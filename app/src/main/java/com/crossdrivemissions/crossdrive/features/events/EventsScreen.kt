@@ -66,6 +66,7 @@ fun EventsScreen(
     onDismissToast: () -> Unit,
     onEventClick: (Event) -> Unit,
     modifier: Modifier = Modifier,
+    myEventsContent: (@Composable () -> Unit)? = null,
 ) {
     val motion = CrossdriveTheme.motion
     var displayedToast by remember { mutableStateOf(state.toast) }
@@ -115,6 +116,10 @@ fun EventsScreen(
                     onEventClick = onEventClick,
                     modifier = Modifier.weight(1f),
                 )
+            } else if (myEventsContent != null) {
+                Box(modifier = Modifier.weight(1f)) {
+                    myEventsContent()
+                }
             } else {
                 CDStatePanel(
                     state =

@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.app
 
+import com.crossdrivemissions.crossdrive.core.AppLog
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LaunchRouter
 import com.crossdrivemissions.crossdrive.core.connectivity.ConnectivityObserver
@@ -7,6 +8,7 @@ import com.crossdrivemissions.crossdrive.core.onboarding.OnboardingStore
 import com.crossdrivemissions.crossdrive.core.push.PushRegistrar
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.SessionState
+import com.crossdrivemissions.crossdrive.core.trips.MyTripsRepository
 import com.crossdrivemissions.crossdrive.features.entry.AccountGateRequest
 import com.crossdrivemissions.crossdrive.features.entry.GateTripContext
 import com.crossdrivemissions.crossdrive.features.main.MainTab
@@ -36,6 +38,7 @@ class AppCoordinator(
     private val connectivityObserver: ConnectivityObserver,
     private val dispatchers: DispatcherProvider,
     private val scope: CoroutineScope,
+    private val myTripsRepository: MyTripsRepository? = null,
 ) {
     private val _uiState = MutableStateFlow(CoordinatorUiState())
     val uiState: StateFlow<CoordinatorUiState> = _uiState.asStateFlow()
@@ -138,6 +141,13 @@ class AppCoordinator(
             try {
                 pushRegistrar.unregister()
                 authSession.signOut()
+                try {
+                    myTripsRepository?.clear()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    AppLog.warn(domain = "auth", code = "trips_clear_failed")
+                }
                 val onboardingDone = onboardingStore.isCompleted()
                 val nextFlow =
                     LaunchRouter.flow(

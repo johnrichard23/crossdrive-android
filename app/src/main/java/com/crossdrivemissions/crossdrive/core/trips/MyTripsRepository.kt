@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Encrypted offline store for joined trips (docs/spec-my-trips.md).
@@ -21,6 +22,8 @@ import kotlinx.serialization.json.Json
  * `cachedTrips()` returns null when no usable offline copy is available (never synced, cleared, or unreadable).
  */
 interface MyTripsRepository {
+    fun currentClearEpoch(): Long = 0L
+
     suspend fun cachedTrips(): List<MyTrip>?
 
     suspend fun cachedTrip(eventId: String): MyTrip?
@@ -28,6 +31,21 @@ interface MyTripsRepository {
     suspend fun refreshTrips(): List<MyTrip>
 
     suspend fun saveTrips(trips: List<MyTrip>)
+
+    suspend fun updateCachedTrip(
+        trip: MyTrip,
+        expectedClearEpoch: Long,
+    ) {
+        if (currentClearEpoch() != expectedClearEpoch) return
+        val current = cachedTrips().orEmpty()
+        val replaced =
+            if (current.any { it.id == trip.id }) {
+                current.map { if (it.id == trip.id) trip else it }
+            } else {
+                current + trip
+            }
+        saveTrips(replaced)
+    }
 
     suspend fun clear()
 }
@@ -40,9 +58,12 @@ class EncryptedMyTripsRepository(
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) : MyTripsRepository {
     private val mutex = Mutex()
+    private val clearEpoch = AtomicLong(0L)
     private var mutationVersion = 0L
     private var refreshSequence = 0L
     private var lastAppliedRefreshSeq = 0L
+
+    override fun currentClearEpoch(): Long = clearEpoch.get()
 
     override suspend fun cachedTrips(): List<MyTrip>? =
         withContext(dispatchers.io) {
@@ -86,9 +107,31 @@ class EncryptedMyTripsRepository(
         }
     }
 
+    override suspend fun updateCachedTrip(
+        trip: MyTrip,
+        expectedClearEpoch: Long,
+    ) {
+        withContext(dispatchers.io) {
+            mutex.withLock {
+                if (clearEpoch.get() != expectedClearEpoch) return@withLock
+                mutationVersion += 1L
+                val current = readLocked().orEmpty()
+                val replaced =
+                    if (current.any { it.id == trip.id }) {
+                        current.map { if (it.id == trip.id) trip else it }
+                    } else {
+                        current + trip
+                    }
+                val encoded = json.encodeToString(replaced.map { it.toDto() })
+                secretStore.put(CACHE_KEY, encoded)
+            }
+        }
+    }
+
     override suspend fun clear() {
         withContext(dispatchers.io) {
             mutex.withLock {
+                clearEpoch.incrementAndGet()
                 mutationVersion += 1L
                 secretStore.remove(CACHE_KEY)
             }

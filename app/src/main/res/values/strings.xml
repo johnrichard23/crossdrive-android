@@ -284,4 +284,60 @@
     <string name="pay_toast_copied">Copied to clipboard.</string>
     <string name="pay_toast_send_failed">Couldn\'t mark payment as sent. Try again.</string>
     <string name="pay_toast_offline">You\'re offline. Connect to the internet to mark payment sent.</string>
+
+    <!-- My events & My trip (matching iOS MyTrips) -->
+    <string name="my_events_empty_title">You haven\'t joined a trip yet.</string>
+    <string name="my_events_empty_body">Register for one and your checklist and meeting point show here.</string>
+    <string name="my_events_sign_in">Sign in</string>
+    <string name="my_events_error_title">Couldn\'t load your trips</string>
+    <string name="my_events_status_going">You\'re going</string>
+    <string name="my_events_status_going_compact">Going</string>
+    <string name="my_events_status_pending">Waiting for a coordinator</string>
+    <string name="my_events_status_pending_compact">Pending</string>
+    <string name="my_events_status_waitlisted">On the waiting list</string>
+    <string name="my_events_status_waitlisted_compact">Waitlisted</string>
+    <string name="my_events_meet_line">Meet %1$s · %2$s, %3$s</string>
+    <string name="my_events_fee_paid">Paid</string>
+    <string name="my_events_fee_not_paid">%1$s · not paid yet</string>
+
+    <string name="my_trip_error_title">Couldn\'t load your trip</string>
+    <string name="my_trip_offline_note">You\'re offline. Your checklist and meeting point are saved on this phone.</string>
+    <string name="my_trip_countdown_today">Today</string>
+    <string name="my_trip_countdown_tomorrow">Starts tomorrow</string>
+    <string name="my_trip_countdown_days">In %1$d days</string>
+    <string name="my_trip_tab_trip">Trip</string>
+    <string name="my_trip_tab_packing">Packing</string>
+    <string name="my_trip_tabs_label">My trip sections</string>
+    <string name="my_trip_saved_offline">Saved on this phone, so it opens with no signal</string>
+    <string name="my_trip_up_next">Up next</string>
+    <string name="my_trip_see_schedule">See the full schedule</string>
+    <string name="my_trip_meet_at">Meet at</string>
+    <string name="my_trip_directions">Directions</string>
+    <string name="my_trip_call_lead">Call %1$s</string>
+
+    <string name="my_trip_todo_one">1 thing to do before you go</string>
+    <string name="my_trip_todo_many">%1$d things to do before you go</string>
+    <string name="my_trip_todo_short_fee">trip fee</string>
+    <string name="my_trip_todo_short_permit">guardian permit</string>
+    <string name="my_trip_todo_short_waiver">waiver</string>
+    <string name="my_trip_todo_sheet_title">Before you go</string>
+    <string name="my_trip_todo_done">Done</string>
+    <string name="my_trip_todo_fee_title">Trip fee not paid yet</string>
+    <string name="my_trip_todo_fee_detail_due">%1$s before %2$s</string>
+    <string name="my_trip_todo_permit_title">Guardian permit waiting</string>
+    <string name="my_trip_todo_permit_detail">%1$s hasn\'t signed yet</string>
+    <string name="my_trip_todo_waiver_title">Waiver not signed yet</string>
+    <string name="my_trip_todo_waiver_detail">Signing happens during registration.</string>
+    <string name="my_trip_todo_waiver_signed">Waiver signed</string>
+
+    <string name="my_trip_packing_title">What to bring</string>
+    <string name="my_trip_packing_count">%1$d of %2$d packed</string>
+    <string name="my_trip_packing_connect">Connect to tick items.</string>
+    <string name="my_trip_packing_a11y_packed">Packed</string>
+    <string name="my_trip_packing_a11y_not_packed">Not packed</string>
+    <string name="my_trip_reminder_title">Remind me the night before</string>
+    <string name="my_trip_reminder_body">A note the evening before, with where and when to meet.</string>
+    <string name="my_trip_reminder_settings">Turn on notifications for CrossDrive in Settings</string>
+    <string name="my_trip_save_failed">Couldn\'t save. Try again.</string>
+    <string name="my_trip_toast_no_dialer">No phone app found to place this call.</string>
 </resources>

@@ -48,7 +48,7 @@ class RemoteMyTripsApi(
             )
         val dtos = decode<List<MyTripDto>>(response.body)
         val mapped = mapper.trips(dtos)
-        if (dtos.isNotEmpty() && mapped.isEmpty()) {
+        if (mapped.size != dtos.size) {
             throw NetworkError.Decoding()
         }
         return mapped
