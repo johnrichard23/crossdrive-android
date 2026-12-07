@@ -20,14 +20,14 @@ class OnboardingPageTest {
         assertEquals(3, pages.map { it.bodyRes }.toSet().size)
 
         assertEquals(OnboardingHero.Photo(R.drawable.img_onboarding_1), pages[0].hero)
+        assertEquals(OnboardingHero.Photo(R.drawable.img_onboarding_2), pages[1].hero)
         assertEquals(
             OnboardingHero.MarkWithCutout(
                 markRes = R.drawable.img_cd_mark_purple,
                 foregroundRes = R.drawable.img_onboarding_2_truck,
             ),
-            pages[1].hero,
+            pages[2].hero,
         )
-        assertEquals(OnboardingHero.Photo(R.drawable.img_onboarding_3), pages[2].hero)
     }
 
     @Test

@@ -38,16 +38,16 @@ object OnboardingCatalog {
             OnboardingPage(
                 titleRes = R.string.onboarding_page_2_title,
                 bodyRes = R.string.onboarding_page_2_body,
+                hero = OnboardingHero.Photo(R.drawable.img_onboarding_2),
+            ),
+            OnboardingPage(
+                titleRes = R.string.onboarding_page_3_title,
+                bodyRes = R.string.onboarding_page_3_body,
                 hero =
                     OnboardingHero.MarkWithCutout(
                         markRes = R.drawable.img_cd_mark_purple,
                         foregroundRes = R.drawable.img_onboarding_2_truck,
                     ),
-            ),
-            OnboardingPage(
-                titleRes = R.string.onboarding_page_3_title,
-                bodyRes = R.string.onboarding_page_3_body,
-                hero = OnboardingHero.Photo(R.drawable.img_onboarding_3),
             ),
         )
 

@@ -38,7 +38,7 @@ class OnboardingScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Sharing the gospel").assertIsDisplayed()
+        composeRule.onNodeWithText("Bringing the gospel").assertIsDisplayed()
         composeRule.onNodeWithText("1 of 3").assertIsDisplayed()
         composeRule
             .onNodeWithText("Skip")
@@ -50,7 +50,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun onboardingAdvancesThroughThreePagesAndCompletesOnGetStarted() {
+    fun onboardingAdvancesThroughThreePagesAndCompletesOnFinalCta() {
         var completedCount = 0
 
         composeRule.setContent {
@@ -61,16 +61,19 @@ class OnboardingScreenTest {
 
         composeRule.onNodeWithText("Continue").performClick()
         composeRule.waitForIdle()
+        assertEquals(0, completedCount)
         composeRule.onNodeWithText("2 of 3").assertIsDisplayed()
-        composeRule.onNodeWithText("One trip at a time.").assertIsDisplayed()
+        composeRule.onNodeWithText("Where the need is deepest").assertIsDisplayed()
 
         composeRule.onNodeWithText("Continue").performClick()
         composeRule.waitForIdle()
+        assertEquals(0, completedCount)
         composeRule.onNodeWithText("3 of 3").assertIsDisplayed()
-        composeRule.onNodeWithText("All for Him").assertIsDisplayed()
+        composeRule.onNodeWithText("One trip at a time.").assertIsDisplayed()
+        composeRule.onNodeWithText("Skip").assertDoesNotExist()
 
         composeRule
-            .onNodeWithText("Get started")
+            .onNodeWithText("Show me the trips")
             .assertHeightIsAtLeast(48.dp)
             .performClick()
 
