@@ -206,6 +206,15 @@ class EventDetailViewModelTest {
             calls += 1
             return block(id)
         }
+
+        override suspend fun register(
+            eventId: String,
+            submission: com.crossdrivemissions.crossdrive.models.RegistrationSubmission,
+            idempotencyKey: String,
+        ): com.crossdrivemissions.crossdrive.models.RegistrationResult =
+            throw NetworkError.NotFound()
+
+        override suspend fun markPaymentSent(registrationId: String) = Unit
     }
 
     private class TestDispatchers(

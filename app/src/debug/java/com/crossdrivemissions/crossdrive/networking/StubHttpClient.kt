@@ -27,6 +27,14 @@ internal class StubHttpClient(
                 val body = SampleStubData.eventDetailJson(id) ?: throw NetworkError.NotFound()
                 HttpResponse(statusCode = 200, body = body)
             }
+            request.method == HttpMethod.POST &&
+                normalizedPath.startsWith("events/") &&
+                normalizedPath.endsWith("/registrations") ->
+                handleStubRegister(request.body)
+            request.method == HttpMethod.POST &&
+                normalizedPath.startsWith("me/registrations/") &&
+                normalizedPath.endsWith("/payment-sent") ->
+                HttpResponse(statusCode = 200, body = "{}")
             request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-in/email" ->
                 handleStubSignIn(request.body)
             request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-up/email" ->
@@ -55,6 +63,18 @@ internal class StubHttpClient(
             throw NetworkError.Http(statusCode = 401)
         }
         return HttpResponse(statusCode = 200, body = SampleStubData.signInSuccessJson(email))
+    }
+
+    private fun handleStubRegister(body: String?): HttpResponse {
+        val raw = body.orEmpty()
+        if (raw.contains("trigger409", ignoreCase = true)) {
+            throw NetworkError.Http(statusCode = 409)
+        }
+        val status = if (raw.contains("\"waitlist\":true")) "waitlisted" else "going"
+        return HttpResponse(
+            statusCode = 201,
+            body = """{"id":"reg-stub-1","status":"$status","reference":"BEHIA-4821","permit":false}""",
+        )
     }
 
     private companion object {

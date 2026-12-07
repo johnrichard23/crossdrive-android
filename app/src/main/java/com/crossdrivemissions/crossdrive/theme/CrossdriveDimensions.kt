@@ -41,6 +41,8 @@ data class CrossdriveSpacing(
     val progressBarHeight: Dp = 6.dp,
     val onboardingProgressHeight: Dp = 4.dp,
     val onboardingStepGap: Dp = 10.dp,
+    val stepLineThickness: Dp = 2.dp,
+    val stepDotBorder: Dp = 1.5.dp,
 )
 
 @Immutable
@@ -98,6 +100,15 @@ data class CrossdriveSizes(
     val tripChipThumbRadius: Dp = 10.dp,
     val entrySpinnerSize: Dp = 18.dp,
     val entrySpinnerStroke: Dp = 2.dp,
+    val waiverBoxHeight: Dp = 220.dp,
+    val signatureFieldMinHeight: Dp = 56.dp,
+    val doneTripHeroHeight: Dp = 92.dp,
+    val chipMinHeight: Dp = 30.dp,
+    val qrCodeSize: Dp = 118.dp,
+    val radioIndicatorSize: Dp = 22.dp,
+    val stepDotSize: Dp = 26.dp,
+    val roleIconSize: Dp = 36.dp,
+    val roleCardMinHeight: Dp = 120.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =
@@ -106,5 +117,5 @@ internal fun CrossdriveRadius.toMaterialShapes(): Shapes =
         small = RoundedCornerShape(control),
         medium = RoundedCornerShape(button),
         large = RoundedCornerShape(card),
-        extraLarge = RoundedCornerShape(pill),
+        extraLarge = RoundedCornerShape(card),
     )
