@@ -35,6 +35,12 @@ internal class StubHttpClient(
                 normalizedPath.startsWith("me/registrations/") &&
                 normalizedPath.endsWith("/payment-sent") ->
                 HttpResponse(statusCode = 200, body = "{}")
+            request.method == HttpMethod.GET && normalizedPath == "me/trips" ->
+                HttpResponse(statusCode = 200, body = MY_TRIPS_JSON)
+            request.method == HttpMethod.PUT &&
+                normalizedPath.startsWith("me/registrations/") &&
+                (normalizedPath.contains("/packed/") || normalizedPath.endsWith("/reminder")) ->
+                HttpResponse(statusCode = 204, body = "")
             request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-in/email" ->
                 handleStubSignIn(request.body)
             request.method == HttpMethod.POST && normalizedPath == "api/auth/sign-up/email" ->
@@ -81,5 +87,54 @@ internal class StubHttpClient(
         const val LOCKED_EMAIL = "locked@example.com"
         const val WRONG_PASSWORD = "wrong"
         const val DEFAULT_LOCK_SECONDS = 900
+        val MY_TRIPS_JSON =
+            """
+            [
+              {
+                "registration": {
+                  "id": "reg-behia-1",
+                  "status": "going",
+                  "waiverSigned": true,
+                  "paid": false
+                },
+                "event": {
+                  "id": "behia",
+                  "kind": "trip",
+                  "name": "Behia Mission Trip",
+                  "place": "Bagatao Island",
+                  "startsAt": "2026-12-11T22:00:00Z",
+                  "endsAt": "2026-12-14T10:00:00Z",
+                  "fee": {"amountMinor": 150000, "currency": "PHP"},
+                  "payBy": "2026-12-11T22:00:00Z"
+                },
+                "meetup": {
+                  "point": "Magallanes port",
+                  "startsAt": "2026-12-11T21:30:00Z",
+                  "latitude": 12.828,
+                  "longitude": 123.833
+                },
+                "lead": {"name": "Pastor Marco", "phone": "09171234567"},
+                "team": {"id": "kids", "name": "Kids' camp"},
+                "schedule": {
+                  "published": true,
+                  "updatedAt": "2026-12-11T22:10:00Z",
+                  "items": [
+                    {
+                      "id": "s1",
+                      "startsAt": "2026-12-11T21:30:00Z",
+                      "title": "Meet at Magallanes port",
+                      "place": "Magallanes port"
+                    }
+                  ]
+                },
+                "bring": [
+                  {"id": "b1", "title": "Flashlight"},
+                  {"id": "b2", "title": "Bible"}
+                ],
+                "packed": ["b1"],
+                "remindNightBefore": false
+              }
+            ]
+            """.trimIndent()
     }
 }

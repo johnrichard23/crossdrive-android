@@ -67,6 +67,7 @@ class OkHttpClientAdapter(
         when (request.method) {
             HttpMethod.GET -> builder.get()
             HttpMethod.POST -> builder.post(body ?: "".toRequestBody(mediaType))
+            HttpMethod.PUT -> builder.put(body ?: "".toRequestBody(mediaType))
             HttpMethod.PATCH -> builder.patch(body ?: "".toRequestBody(mediaType))
             HttpMethod.DELETE -> if (body != null) builder.delete(body) else builder.delete()
         }
