@@ -16,12 +16,16 @@ import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.BetterAuthSession
 import com.crossdrivemissions.crossdrive.core.session.KeystoreSecretStore
 import com.crossdrivemissions.crossdrive.core.session.SecretStore
+import com.crossdrivemissions.crossdrive.core.trips.EncryptedMyTripsRepository
+import com.crossdrivemissions.crossdrive.core.trips.MyTripsRepository
 import com.crossdrivemissions.crossdrive.networking.AccountApi
 import com.crossdrivemissions.crossdrive.networking.EventsApi
 import com.crossdrivemissions.crossdrive.networking.HttpClient
 import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
+import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.RemoteAccountApi
 import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
+import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
@@ -63,6 +67,20 @@ class AppContainer(
     private val secretStore: SecretStore = KeystoreSecretStore(appContext.applicationContext, dispatchers)
 
     val authSession: AuthSession = BetterAuthSession(accountApi = accountApi, secretStore = secretStore)
+
+    val myTripsApi: MyTripsApi =
+        RemoteMyTripsApi(
+            client = httpClient,
+            tokenProvider = authSession::accessToken,
+        )
+
+    val myTripsRepository: MyTripsRepository =
+        EncryptedMyTripsRepository(
+            api = myTripsApi,
+            secretStore = secretStore,
+            dispatchers = dispatchers,
+        )
+
     val onboardingStore: OnboardingStore = DataStoreOnboardingStore(appContext.applicationContext)
     val pushRegistrar: PushRegistrar = NoOpPushRegistrar()
     val notificationTapHandler: NotificationTapHandler = NotificationTapHandler()
@@ -82,6 +100,7 @@ class AppContainer(
             connectivityObserver = connectivityObserver,
             dispatchers = dispatchers,
             scope = appScope,
+            myTripsRepository = myTripsRepository,
         )
 
     private companion object {

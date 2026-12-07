@@ -36,4 +36,6 @@ interface AuthSession {
     suspend fun sendResetLink(email: String): Result<Unit>
 
     suspend fun signOut()
+
+    suspend fun accessToken(): String? = null
 }

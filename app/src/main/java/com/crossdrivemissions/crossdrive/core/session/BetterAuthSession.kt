@@ -136,6 +136,9 @@ class BetterAuthSession(
         _state.value = SessionState.SignedOut
     }
 
+    override suspend fun accessToken(): String? =
+        secretStore.get(KEY_TOKEN)?.trim()?.takeIf { it.isNotEmpty() }
+
     private suspend fun saveSession(
         token: String,
         user: AuthUser,
