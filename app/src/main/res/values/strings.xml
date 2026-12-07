@@ -340,4 +340,17 @@
     <string name="my_trip_reminder_settings">Turn on notifications for CrossDrive in Settings</string>
     <string name="my_trip_save_failed">Couldn\'t save. Try again.</string>
     <string name="my_trip_toast_no_dialer">No phone app found to place this call.</string>
+
+    <!-- Home (guest UI, matching iOS HomeView, HomeTripCard, HomeStories) -->
+    <string name="home_next_event">Next event</string>
+    <string name="home_details">Details</string>
+    <string name="home_no_trip_title">No trip planned yet.</string>
+    <string name="home_no_trip_body">When the team sets the dates, the next trip shows up here.</string>
+    <string name="home_mission_stories">Mission stories</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_see_all_stories_a11y">See all stories</string>
+    <string name="home_story_latest">Latest</string>
+    <string name="home_story_watch_film">Watch the film</string>
+    <string name="home_story_latest_a11y">%1$s, the latest mission trip story</string>
+    <string name="home_error_title">Couldn\'t load Home</string>
 </resources>
