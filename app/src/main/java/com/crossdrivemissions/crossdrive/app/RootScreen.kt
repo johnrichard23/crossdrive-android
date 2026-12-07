@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.core.session.SessionState
 import com.crossdrivemissions.crossdrive.features.entry.EntrySheet
 import com.crossdrivemissions.crossdrive.features.entry.EntryViewModel
@@ -40,6 +41,9 @@ import com.crossdrivemissions.crossdrive.features.events.EventDetailViewModel
 import com.crossdrivemissions.crossdrive.features.events.EventsScope
 import com.crossdrivemissions.crossdrive.features.events.EventsScreen
 import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
+import com.crossdrivemissions.crossdrive.features.home.HomeSampleData
+import com.crossdrivemissions.crossdrive.features.home.HomeScreen
+import com.crossdrivemissions.crossdrive.features.home.HomeUiState
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
@@ -179,6 +183,23 @@ private fun MainFlowContent(
         isOffline = state.isOffline,
         resetToken = state.mainResetToken,
         tabPopRootCounter = state.tabPopRootCounter,
+        homeContent = { onOpenEvent ->
+            HomeScreen(
+                state =
+                    HomeUiState(
+                        loadState =
+                            if (state.isOffline) {
+                                LoadState.Offline
+                            } else {
+                                LoadState.Loaded(HomeSampleData.guestFeed)
+                            },
+                    ),
+                onRefresh = {},
+                onRetry = {},
+                onOpenTrip = onOpenEvent,
+                onOpenStory = null,
+            )
+        },
         eventsContent = { onOpenEvent, onOpenMyTrip ->
             LaunchedEffect(eventsViewModel) {
                 eventsViewModel.load()
@@ -216,7 +237,7 @@ private fun MainFlowContent(
                 },
             )
         },
-        eventDetailContent = { eventId, onOpenMyTrip, onBack ->
+        eventDetailContent = { eventId, detailSource, onOpenMyTrip, onBack ->
             val detailViewModel: EventDetailViewModel =
                 viewModel(
                     factory =
@@ -238,7 +259,7 @@ private fun MainFlowContent(
             }
             EventDetailScreen(
                 state = detailState,
-                source = EventDetailSource.Events,
+                source = detailSource,
                 onBack = onBack,
                 onRetry = { detailViewModel.load(forceReload = true) },
                 onShare = { event -> shareEvent(context, event) },

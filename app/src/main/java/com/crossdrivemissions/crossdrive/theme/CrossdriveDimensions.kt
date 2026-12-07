@@ -109,6 +109,13 @@ data class CrossdriveSizes(
     val stepDotSize: Dp = 26.dp,
     val roleIconSize: Dp = 36.dp,
     val roleCardMinHeight: Dp = 120.dp,
+    val homeDateTileMinSize: Dp = 52.dp,
+    val homeTripPhotoHeight: Dp = 236.dp,
+    val homeLatestStoryHeight: Dp = 300.dp,
+    val homeStoryCoverWidth: Dp = 160.dp,
+    val homeStoryCoverHeight: Dp = 220.dp,
+    val homeSkeletonTripHeight: Dp = 280.dp,
+    val homeSkeletonStoryHeight: Dp = 240.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

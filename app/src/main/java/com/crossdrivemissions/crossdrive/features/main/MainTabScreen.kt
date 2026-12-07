@@ -37,6 +37,7 @@ import com.crossdrivemissions.crossdrive.components.CDIconView
 import com.crossdrivemissions.crossdrive.components.CDOfflineBanner
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import kotlinx.serialization.Serializable
 
@@ -80,15 +81,17 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     resetToken: Int = 0,
     tabPopRootCounter: Int = 0,
+    homeContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Home) },
     eventsContent: @Composable (
         onOpenEvent: (String) -> Unit,
         onOpenMyTrip: (String) -> Unit,
     ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Events) },
     eventDetailContent: @Composable (
         eventId: String,
+        source: EventDetailSource,
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
-    ) -> Unit = { _, _, _ -> },
+    ) -> Unit = { _, _, _, _ -> },
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
 ) {
     key(resetToken) {
@@ -97,9 +100,14 @@ fun MainTabScreen(
         val ministriesNav = rememberNavController()
         val prayNav = rememberNavController()
         val profileNav = rememberNavController()
+        val homeEntry by homeNav.currentBackStackEntryAsState()
         val eventsEntry by eventsNav.currentBackStackEntryAsState()
-        val showingEventDetail =
-            selectedTab == MainTab.Events && isEventsDetailDestination(eventsEntry?.destination)
+        val showingDetail =
+            isDetailDestination(
+                selectedTab = selectedTab,
+                homeDestination = homeEntry?.destination,
+                eventsDestination = eventsEntry?.destination,
+            )
 
         LaunchedEffect(tabPopRootCounter) {
             if (tabPopRootCounter > 0) {
@@ -116,7 +124,7 @@ fun MainTabScreen(
         Scaffold(
             containerColor = CrossdriveTheme.colors.background,
             bottomBar = {
-                if (!showingEventDetail) {
+                if (!showingDetail) {
                     MainBottomBar(
                         selectedTab = selectedTab,
                         onSelectTab = onSelectTab,
@@ -129,11 +137,13 @@ fun MainTabScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 when (selectedTab) {
                     MainTab.Home ->
-                        TabRootGraph(
+                        HomeTabGraph(
                             navController = homeNav,
-                            startRoute = HomeRootRoute,
-                            modifier = Modifier.padding(innerPadding),
-                        ) { DefaultTabEmptyPanel(MainTab.Home) }
+                            innerPadding = innerPadding,
+                            homeContent = homeContent,
+                            eventDetailContent = eventDetailContent,
+                            myTripContent = myTripContent,
+                        )
                     MainTab.Events ->
                         EventsTabGraph(
                             navController = eventsNav,
@@ -166,9 +176,75 @@ fun MainTabScreen(
     }
 }
 
-private fun isEventsDetailDestination(destination: NavDestination?): Boolean =
-    destination?.hasRoute<EventDetailRoute>() == true ||
-        destination?.hasRoute<MyTripRoute>() == true
+private fun isDetailDestination(
+    selectedTab: MainTab,
+    homeDestination: NavDestination?,
+    eventsDestination: NavDestination?,
+): Boolean =
+    when (selectedTab) {
+        MainTab.Home ->
+            homeDestination?.hasRoute<EventDetailRoute>() == true ||
+                homeDestination?.hasRoute<MyTripRoute>() == true
+        MainTab.Events ->
+            eventsDestination?.hasRoute<EventDetailRoute>() == true ||
+                eventsDestination?.hasRoute<MyTripRoute>() == true
+        else -> false
+    }
+
+@Composable
+private fun HomeTabGraph(
+    navController: NavHostController,
+    innerPadding: PaddingValues,
+    homeContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit,
+    eventDetailContent: @Composable (
+        eventId: String,
+        source: EventDetailSource,
+        onOpenMyTrip: (String) -> Unit,
+        onBack: () -> Unit,
+    ) -> Unit,
+    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = HomeRootRoute,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable<HomeRootRoute> {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                homeContent { eventId ->
+                    val onRoot =
+                        navController.currentBackStackEntry
+                            ?.destination
+                            ?.hasRoute<HomeRootRoute>() == true
+                    if (onRoot) {
+                        navController.navigate(EventDetailRoute(eventId))
+                    }
+                }
+            }
+        }
+        composable<EventDetailRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<EventDetailRoute>()
+            eventDetailContent(
+                route.eventId,
+                EventDetailSource.Home,
+                { tripId -> navController.navigate(MyTripRoute(tripId)) },
+                {
+                    if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                        navController.popBackStack()
+                    }
+                },
+            )
+        }
+        composable<MyTripRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<MyTripRoute>()
+            myTripContent(route.tripId) {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun EventsTabGraph(
@@ -180,6 +256,7 @@ private fun EventsTabGraph(
     ) -> Unit,
     eventDetailContent: @Composable (
         eventId: String,
+        source: EventDetailSource,
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit,
@@ -218,6 +295,7 @@ private fun EventsTabGraph(
             val route = backStackEntry.toRoute<EventDetailRoute>()
             eventDetailContent(
                 route.eventId,
+                EventDetailSource.Events,
                 { tripId -> navController.navigate(MyTripRoute(tripId)) },
                 {
                     if (navController.currentBackStackEntry?.id == backStackEntry.id) {
