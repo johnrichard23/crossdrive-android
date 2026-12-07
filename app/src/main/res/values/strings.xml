@@ -339,4 +339,5 @@
     <string name="my_trip_reminder_body">A note the evening before, with where and when to meet.</string>
     <string name="my_trip_reminder_settings">Turn on notifications for CrossDrive in Settings</string>
     <string name="my_trip_save_failed">Couldn\'t save. Try again.</string>
+    <string name="my_trip_toast_no_dialer">No phone app found to place this call.</string>
 </resources>

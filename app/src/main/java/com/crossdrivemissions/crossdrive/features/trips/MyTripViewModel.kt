@@ -60,6 +60,7 @@ class MyTripViewModel(
     private val repository: MyTripsRepository,
     private val api: MyTripsApi,
     private val dispatchers: DispatcherProvider,
+    private val isSignedIn: () -> Boolean = { true },
     private val hasNotificationPermission: () -> Boolean = { true },
     private val now: () -> Instant = Instant::now,
     initialOnline: Boolean = true,
@@ -69,6 +70,7 @@ class MyTripViewModel(
 
     private var loadToken = 0
     private var loadJob: Job? = null
+    private var loadedFromCache = false
     private val packingInFlight = mutableSetOf<String>()
     private var isSavingReminder = false
     private var pendingReminderState: Boolean? = null
@@ -78,7 +80,7 @@ class MyTripViewModel(
         _uiState.update { it.copy(isOnline = online) }
         if (wasOffline && online) {
             val loadState = _uiState.value.loadState
-            if (loadState is LoadState.Offline || loadState is LoadState.Failed) {
+            if (loadState is LoadState.Offline || loadState is LoadState.Failed || loadedFromCache) {
                 load(forceReload = true)
             }
         }
@@ -113,6 +115,7 @@ class MyTripViewModel(
                 if (token != loadToken) return@launch
                 result
                     .onSuccess { fresh ->
+                        loadedFromCache = false
                         _uiState.update { state ->
                             state.copy(
                                 loadState =
@@ -175,7 +178,9 @@ class MyTripViewModel(
             } finally {
                 packingInFlight -= itemId
             }
-            persistTrip(repository, _uiState.value.loadState.valueOrNull)
+            if (isSignedIn()) {
+                persistTrip(repository, _uiState.value.loadState.valueOrNull)
+            }
         }
     }
 
@@ -205,7 +210,9 @@ class MyTripViewModel(
                     isSavingReminder = false
                     pendingReminderState = null
                 }
-                persistTrip(repository, _uiState.value.loadState.valueOrNull)
+                if (isSignedIn()) {
+                    persistTrip(repository, _uiState.value.loadState.valueOrNull)
+                }
             }
         }
     }
@@ -233,32 +240,34 @@ class MyTripViewModel(
         throwable: Throwable,
         hadContent: Boolean,
     ) {
-        val networkError = throwable as? NetworkError ?: NetworkError.Unknown(cause = throwable)
-        when (networkError) {
+        val error = throwable as? NetworkError ?: NetworkError.Unknown(cause = throwable)
+        when (error) {
             is NetworkError.Decoding -> AppLog.warn(domain = "my_trip", code = "decode_failed")
             is NetworkError.Unknown -> AppLog.warn(domain = "my_trip", code = "unexpected_error")
             else -> Unit
         }
+        if (error is NetworkError.NotFound) {
+            loadedFromCache = false
+            _uiState.update { it.copy(loadState = LoadState.Failed(error.message.orEmpty()), isRefreshing = false) }
+            return
+        }
         val cached = if (hadContent) null else repository.cachedTrip(tripId)
         if (cached != null) {
+            loadedFromCache = true
             _uiState.update { state ->
-                state.copy(
-                    loadState =
-                        LoadState.Loaded(
-                            mergeInFlightSaves(
-                                shown = state.loadState.valueOrNull,
-                                fresh = cached,
-                                packingInFlight = packingInFlight,
-                                pendingReminderState = pendingReminderState,
-                            ),
-                        ),
-                    isRefreshing = false,
-                )
+                val merged =
+                    mergeInFlightSaves(
+                        state.loadState.valueOrNull,
+                        cached,
+                        packingInFlight,
+                        pendingReminderState,
+                    )
+                state.copy(loadState = LoadState.Loaded(merged), isRefreshing = false)
             }
             return
         }
         val toast =
-            when (networkError) {
+            when (error) {
                 is NetworkError.Offline -> MyTripToast.Offline
                 is NetworkError.Http -> MyTripToast.ServerError
                 else -> MyTripToast.GenericError
@@ -267,13 +276,13 @@ class MyTripViewModel(
             if (hadContent) {
                 state.copy(isRefreshing = false, toast = toast)
             } else {
-                val failureState =
-                    if (networkError is NetworkError.Offline) {
+                val failure =
+                    if (error is NetworkError.Offline) {
                         LoadState.Offline
                     } else {
-                        LoadState.Failed(networkError.message.orEmpty())
+                        LoadState.Failed(error.message.orEmpty())
                     }
-                state.copy(loadState = failureState, isRefreshing = false)
+                state.copy(loadState = failure, isRefreshing = false)
             }
         }
     }
@@ -291,6 +300,7 @@ class MyTripViewModel(
             repository: MyTripsRepository,
             api: MyTripsApi,
             dispatchers: DispatcherProvider,
+            isSignedIn: () -> Boolean,
             hasNotificationPermission: () -> Boolean,
             initialOnline: Boolean,
         ): ViewModelProvider.Factory =
@@ -303,6 +313,7 @@ class MyTripViewModel(
                                 repository = repository,
                                 api = api,
                                 dispatchers = dispatchers,
+                                isSignedIn = isSignedIn,
                                 hasNotificationPermission = hasNotificationPermission,
                                 initialOnline = initialOnline,
                             ),

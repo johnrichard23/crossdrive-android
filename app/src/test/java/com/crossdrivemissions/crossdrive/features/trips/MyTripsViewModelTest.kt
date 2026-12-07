@@ -16,15 +16,20 @@ import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.NetworkError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.time.Instant
 
@@ -37,6 +42,16 @@ class MyTripsViewModelTest {
             override val default: CoroutineDispatcher = testDispatcher
             override val main: CoroutineDispatcher = testDispatcher
         }
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `guest MyTripsViewModel loads empty list without calling repository`() =
@@ -246,84 +261,187 @@ class MyTripsViewModelTest {
             assertNull(pendingState.upNext(now))
         }
 
-    private fun sampleTrip(
-        id: String,
-        status: MyTripStatus = MyTripStatus.Going,
-        endsAt: Instant,
-        schedule: MyTripSchedule? = null,
-    ): MyTrip =
-        MyTrip(
-            id = id,
-            registrationId = "reg-$id",
-            status = status,
-            waiverSigned = true,
-            paid = false,
-            permit = null,
-            event =
-                TripSummary(
-                    kind = EventKind.Trip,
-                    name = "Trip $id",
-                    place = "Bagatao Island",
-                    heroImageUrl = null,
-                    startsAt = Instant.parse("2026-12-12T00:00:00Z"),
-                    endsAt = endsAt,
-                    fee = Money(150_000, "PHP"),
-                    payBy = Instant.parse("2026-12-12T00:00:00Z"),
-                ),
-            meetup = null,
-            lead = null,
-            team = null,
-            schedule = schedule,
-            bring = listOf(BringItem("b1", "Bible")),
-            packed = emptySet(),
-            remindNightBefore = false,
-        )
+    @Test
+    fun `togglePacking after sign-out does not write previous user trip back to cache`() =
+        runTest(testDispatcher) {
+            val trip = sampleTrip(id = "behia", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
+            val repo = FakeMyTripsRepository(initialCache = listOf(trip), onRefresh = { listOf(trip) })
+            val gate = CompletableDeferred<Unit>()
+            var signedIn = true
+            val vm =
+                MyTripViewModel(
+                    tripId = "behia",
+                    repository = repo,
+                    api = FakeMyTripsApi(onSetPacked = { _, _, _ -> gate.await() }),
+                    dispatchers = dispatchers,
+                    isSignedIn = { signedIn },
+                )
 
-    private class FakeMyTripsRepository(
-        initialCache: List<MyTrip>? = null,
-        private val onRefresh: suspend () -> List<MyTrip>,
-    ) : MyTripsRepository {
-        private var cache: List<MyTrip>? = initialCache
+            vm.load()
+            advanceUntilIdle()
+            vm.togglePacking("b1")
+            runCurrent()
+            signedIn = false
+            repo.clear()
+            gate.complete(Unit)
+            advanceUntilIdle()
 
-        override suspend fun cachedTrips(): List<MyTrip>? = cache
-
-        override suspend fun cachedTrip(eventId: String): MyTrip? =
-            cache?.firstOrNull { it.id == eventId }
-
-        override suspend fun refreshTrips(): List<MyTrip> {
-            val fresh = onRefresh()
-            cache = fresh
-            return fresh
+            assertNull(repo.cachedTrips())
         }
 
-        override suspend fun saveTrips(trips: List<MyTrip>) {
-            cache = trips
+    @Test
+    fun `MyTripViewModel clears content when refresh reports trip removed`() =
+        runTest(testDispatcher) {
+            val trip = sampleTrip(id = "behia", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
+            var trips = listOf(trip)
+            val repo = FakeMyTripsRepository(initialCache = trips, onRefresh = { trips })
+            val vm =
+                MyTripViewModel(
+                    tripId = "behia",
+                    repository = repo,
+                    api = FakeMyTripsApi(),
+                    dispatchers = dispatchers,
+                )
+
+            vm.load()
+            advanceUntilIdle()
+            trips = emptyList()
+            vm.load(forceReload = true)
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.loadState is LoadState.Failed)
         }
 
-        override suspend fun clear() {
-            cache = null
+    @Test
+    fun `MyTripsViewModel refreshes cached trips on reconnect and reloads empty list`() =
+        runTest(testDispatcher) {
+            val now = Instant.parse("2026-12-10T00:00:00Z")
+            val cached = sampleTrip(id = "cached", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
+            val fresh = sampleTrip(id = "fresh", endsAt = Instant.parse("2026-12-15T00:00:00Z"))
+            var offline = true
+            val repo =
+                FakeMyTripsRepository(
+                    initialCache = listOf(cached),
+                    onRefresh = {
+                        if (offline) throw NetworkError.Offline()
+                        listOf(fresh)
+                    },
+                )
+            val vm =
+                MyTripsViewModel(
+                    repository = repo,
+                    isSignedIn = { true },
+                    dispatchers = dispatchers,
+                    now = { now },
+                )
+
+            vm.load()
+            advanceUntilIdle()
+            assertEquals(listOf("cached"), vm.uiState.value.loadState.valueOrNull?.map { it.id })
+
+            offline = false
+            vm.onConnectionRestored()
+            advanceUntilIdle()
+            assertEquals(listOf("fresh"), vm.uiState.value.loadState.valueOrNull?.map { it.id })
         }
+
+    @Test
+    fun `MyTripsViewModel drops trip without endsAt once its start day has passed`() =
+        runTest(testDispatcher) {
+            val pastNoEnd = sampleTrip(id = "past", endsAt = null)
+            val repo = FakeMyTripsRepository(onRefresh = { listOf(pastNoEnd) })
+            val vm =
+                MyTripsViewModel(
+                    repository = repo,
+                    isSignedIn = { true },
+                    dispatchers = dispatchers,
+                    now = { Instant.parse("2026-12-14T00:00:00Z") },
+                )
+
+            vm.load()
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.loadState.valueOrNull.orEmpty().isEmpty())
+        }
+}
+
+private fun sampleTrip(
+    id: String,
+    status: MyTripStatus = MyTripStatus.Going,
+    endsAt: Instant?,
+    schedule: MyTripSchedule? = null,
+): MyTrip =
+    MyTrip(
+        id = id,
+        registrationId = "reg-$id",
+        status = status,
+        waiverSigned = true,
+        paid = false,
+        permit = null,
+        event =
+            TripSummary(
+                kind = EventKind.Trip,
+                name = "Trip $id",
+                place = "Bagatao Island",
+                heroImageUrl = null,
+                startsAt = Instant.parse("2026-12-12T00:00:00Z"),
+                endsAt = endsAt,
+                fee = Money(150_000, "PHP"),
+                payBy = Instant.parse("2026-12-12T00:00:00Z"),
+            ),
+        meetup = null,
+        lead = null,
+        team = null,
+        schedule = schedule,
+        bring = listOf(BringItem("b1", "Bible")),
+        packed = emptySet(),
+        remindNightBefore = false,
+    )
+
+private class FakeMyTripsRepository(
+    initialCache: List<MyTrip>? = null,
+    private val onRefresh: suspend () -> List<MyTrip>,
+) : MyTripsRepository {
+    private var cache: List<MyTrip>? = initialCache
+
+    override suspend fun cachedTrips(): List<MyTrip>? = cache
+
+    override suspend fun cachedTrip(eventId: String): MyTrip? =
+        cache?.firstOrNull { it.id == eventId }
+
+    override suspend fun refreshTrips(): List<MyTrip> {
+        val fresh = onRefresh()
+        cache = fresh
+        return fresh
     }
 
-    private class FakeMyTripsApi(
-        private val onSetPacked: suspend (Boolean, String, String) -> Unit = { _, _, _ -> },
-        private val onSetReminder: suspend (Boolean, String) -> Unit = { _, _ -> },
-    ) : MyTripsApi {
-        override suspend fun trips(): List<MyTrip> = emptyList()
+    override suspend fun saveTrips(trips: List<MyTrip>) {
+        cache = trips
+    }
 
-        override suspend fun setPacked(
-            packed: Boolean,
-            itemId: String,
-            registrationId: String,
-        ) {
-            onSetPacked(packed, itemId, registrationId)
-        }
+    override suspend fun clear() {
+        cache = null
+    }
+}
 
-        override suspend fun setReminder(
-            isOn: Boolean,
-            registrationId: String,
-        ) {
-            onSetReminder(isOn, registrationId)
-        }
+private class FakeMyTripsApi(
+    private val onSetPacked: suspend (Boolean, String, String) -> Unit = { _, _, _ -> },
+    private val onSetReminder: suspend (Boolean, String) -> Unit = { _, _ -> },
+) : MyTripsApi {
+    override suspend fun trips(): List<MyTrip> = emptyList()
+
+    override suspend fun setPacked(
+        packed: Boolean,
+        itemId: String,
+        registrationId: String,
+    ) {
+        onSetPacked(packed, itemId, registrationId)
+    }
+
+    override suspend fun setReminder(
+        isOn: Boolean,
+        registrationId: String,
+    ) {
+        onSetReminder(isOn, registrationId)
     }
 }

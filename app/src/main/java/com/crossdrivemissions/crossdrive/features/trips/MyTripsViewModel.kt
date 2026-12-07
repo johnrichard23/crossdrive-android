@@ -38,6 +38,7 @@ class MyTripsViewModel(
 
     private var loadToken = 0
     private var loadJob: Job? = null
+    private var loadedFromCache = false
 
     fun status(eventId: String): MyTripStatus? =
         _uiState.value.loadState.valueOrNull?.firstOrNull { it.id == eventId }?.status
@@ -48,6 +49,7 @@ class MyTripsViewModel(
         if (!signedIn) {
             loadJob?.cancel()
             loadToken += 1
+            loadedFromCache = false
             _uiState.value =
                 MyTripsUiState(
                     loadState = LoadState.Loaded(emptyList()),
@@ -56,7 +58,9 @@ class MyTripsViewModel(
                 )
             return
         }
-        if (current.loadState is LoadState.Loaded && !current.isGuest && !forceReload) return
+        val keepExisting =
+            current.loadState.valueOrNull.orEmpty().isNotEmpty() && !current.isGuest && !loadedFromCache
+        if (keepExisting && !forceReload) return
 
         loadJob?.cancel()
         loadToken += 1
@@ -77,6 +81,7 @@ class MyTripsViewModel(
                 if (token != loadToken) return@launch
                 result
                     .onSuccess { trips ->
+                        loadedFromCache = false
                         _uiState.update {
                             it.copy(
                                 loadState = LoadState.Loaded(upcomingTrips(trips)),
@@ -95,9 +100,9 @@ class MyTripsViewModel(
     }
 
     fun onConnectionRestored() {
-        when (_uiState.value.loadState) {
-            is LoadState.Offline, is LoadState.Failed -> load()
-            is LoadState.Loading, is LoadState.Loaded -> Unit
+        val state = _uiState.value.loadState
+        if (state is LoadState.Offline || state is LoadState.Failed || loadedFromCache) {
+            load(forceReload = true)
         }
     }
 
@@ -113,6 +118,7 @@ class MyTripsViewModel(
         }
         val cached = if (hadContent) null else repository.cachedTrips()
         if (cached != null) {
+            loadedFromCache = true
             _uiState.update {
                 it.copy(
                     loadState = LoadState.Loaded(upcomingTrips(cached)),
@@ -140,7 +146,14 @@ class MyTripsViewModel(
 
     private fun upcomingTrips(trips: List<MyTrip>): List<MyTrip> {
         val current = now()
-        return trips.filter { !it.hasEnded(current) }.sortedBy { it.event.startsAt }
+        return trips
+            .filter { trip ->
+                if (trip.event.endsAt != null) {
+                    !trip.hasEnded(current)
+                } else {
+                    trip.daysUntilStart(current) >= 0L
+                }
+            }.sortedBy { it.event.startsAt }
     }
 
     private fun toastFor(error: NetworkError): EventsToast =

@@ -1216,7 +1216,7 @@ private fun MyTripToastOverlay(
                     MyTripToast.ServerError -> stringResource(R.string.events_toast_server_error)
                     MyTripToast.GenericError -> stringResource(R.string.events_toast_generic_error)
                     MyTripToast.NoMapsApp -> stringResource(R.string.event_detail_toast_no_maps)
-                    MyTripToast.NoDialerApp -> stringResource(R.string.my_trip_save_failed)
+                    MyTripToast.NoDialerApp -> stringResource(R.string.my_trip_toast_no_dialer)
                 }
             Surface(
                 shape = RoundedCornerShape(CrossdriveTheme.radius.button),

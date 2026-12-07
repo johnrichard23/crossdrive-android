@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -96,40 +99,43 @@ fun MyEventsList(
             )
         is LoadState.Loaded -> {
             val trips = loadState.value
-            if (trips.isEmpty()) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = modifier.fillMaxSize(),
-                ) {
-                    CDStatePanel(
-                        state =
-                            DataStateUi.Empty(
-                                title = stringResource(R.string.my_events_empty_title),
-                                body = stringResource(R.string.my_events_empty_body),
-                                actionLabel = stringResource(R.string.events_see_open),
-                                onAction = onSeeOpenEvents,
-                            ),
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (state.isGuest) {
-                        androidx.compose.material3.TextButton(
-                            onClick = onSignIn,
-                            modifier = Modifier.padding(bottom = CrossdriveTheme.spacing.lg),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.my_events_sign_in),
-                                style = CrossdriveTheme.typography.buttonLabel,
-                                color = CrossdriveTheme.colors.accent,
-                            )
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = modifier.fillMaxSize(),
+            ) {
+                if (trips.isEmpty()) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                    ) {
+                        CDStatePanel(
+                            state =
+                                DataStateUi.Empty(
+                                    title = stringResource(R.string.my_events_empty_title),
+                                    body = stringResource(R.string.my_events_empty_body),
+                                    actionLabel = stringResource(R.string.events_see_open),
+                                    onAction = onSeeOpenEvents,
+                                ),
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (state.isGuest) {
+                            TextButton(
+                                onClick = onSignIn,
+                                modifier = Modifier.padding(bottom = CrossdriveTheme.spacing.lg),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.my_events_sign_in),
+                                    style = CrossdriveTheme.typography.buttonLabel,
+                                    color = CrossdriveTheme.colors.accent,
+                                )
+                            }
                         }
                     }
-                }
-            } else {
-                PullToRefreshBox(
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = onRefresh,
-                    modifier = modifier.fillMaxSize(),
-                ) {
+                } else {
                     LazyColumn(
                         contentPadding =
                             PaddingValues(

@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.app
 
+import com.crossdrivemissions.crossdrive.core.AppLog
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LaunchRouter
 import com.crossdrivemissions.crossdrive.core.connectivity.ConnectivityObserver
@@ -139,8 +140,14 @@ class AppCoordinator(
         scope.launch(dispatchers.main) {
             try {
                 pushRegistrar.unregister()
-                myTripsRepository?.clear()
                 authSession.signOut()
+                try {
+                    myTripsRepository?.clear()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    AppLog.warn(domain = "auth", code = "trips_clear_failed")
+                }
                 val onboardingDone = onboardingStore.isCompleted()
                 val nextFlow =
                     LaunchRouter.flow(
