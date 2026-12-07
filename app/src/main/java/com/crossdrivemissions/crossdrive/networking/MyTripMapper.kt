@@ -17,6 +17,10 @@ import java.util.Currency
 import java.util.Locale
 
 private const val DEFAULT_CURRENCY = "PHP"
+private const val MIN_LATITUDE = -90.0
+private const val MAX_LATITUDE = 90.0
+private const val MIN_LONGITUDE = -180.0
+private const val MAX_LONGITUDE = 180.0
 
 /**
  * Maps MyTripDto into MyTrip domain models (matching iOS MyTripMapper.swift).
@@ -62,6 +66,12 @@ class MyTripMapper(
             null
         }
     }
+
+    private fun mapBringItem(dto: MyTripDto.BringDto): BringItem? {
+        val id = nonEmpty(dto.id)
+        val title = nonEmpty(dto.title)
+        return if (id != null && title != null) BringItem(id = id, title = title) else null
+    }
 }
 
 private fun mapEvent(
@@ -90,12 +100,13 @@ private fun mapEvent(
 private fun mapMeetup(dto: MyTripDto.MeetupDto): MyTripMeetup? {
     val point = nonEmpty(dto.point)
     val startsAt = parseInstant(dto.startsAt)
+    val (lat, lng) = validCoordinates(dto.latitude, dto.longitude)
     return if (point != null && startsAt != null) {
         MyTripMeetup(
             point = point,
             startsAt = startsAt,
-            latitude = dto.latitude,
-            longitude = dto.longitude,
+            latitude = lat,
+            longitude = lng,
         )
     } else {
         null
@@ -113,10 +124,14 @@ private fun mapTeam(dto: MyTripDto.TeamDto): MyTripTeam? {
     return if (id != null && name != null) MyTripTeam(id = id, name = name) else null
 }
 
-private fun mapBringItem(dto: MyTripDto.BringDto): BringItem? {
-    val id = nonEmpty(dto.id)
-    val title = nonEmpty(dto.title)
-    return if (id != null && title != null) BringItem(id = id, title = title) else null
+private fun validCoordinates(
+    latitude: Double?,
+    longitude: Double?,
+): Pair<Double?, Double?> {
+    val latValid = latitude != null && latitude.isFinite() && latitude in MIN_LATITUDE..MAX_LATITUDE
+    val lngValid =
+        longitude != null && longitude.isFinite() && longitude in MIN_LONGITUDE..MAX_LONGITUDE
+    return if (latValid && lngValid) latitude to longitude else null to null
 }
 
 private fun mapSchedule(dto: MyTripDto.ScheduleDto): MyTripSchedule =
@@ -130,6 +145,7 @@ private fun mapScheduleItem(dto: MyTripDto.ItemDto): ScheduleItem? {
     val id = nonEmpty(dto.id)
     val title = nonEmpty(dto.title)
     val startsAt = parseInstant(dto.startsAt)
+    val (lat, lng) = validCoordinates(dto.latitude, dto.longitude)
     return if (id != null && title != null && startsAt != null) {
         ScheduleItem(
             id = id,
@@ -138,8 +154,8 @@ private fun mapScheduleItem(dto: MyTripDto.ItemDto): ScheduleItem? {
             title = title,
             summary = nonEmpty(dto.summary),
             place = nonEmpty(dto.place),
-            latitude = dto.latitude,
-            longitude = dto.longitude,
+            latitude = lat,
+            longitude = lng,
             team = dto.team?.let(::mapTeam),
             bring = nonEmpty(dto.bring),
             ask = dto.ask?.let(::mapPerson),

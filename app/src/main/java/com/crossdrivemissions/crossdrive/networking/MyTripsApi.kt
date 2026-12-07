@@ -33,13 +33,25 @@ interface MyTripsApi {
 
 class RemoteMyTripsApi(
     private val client: HttpClient,
+    private val tokenProvider: suspend () -> String? = { null },
     private val mapper: MyTripMapper = MyTripMapper(),
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) : MyTripsApi {
     override suspend fun trips(): List<MyTrip> {
-        val response = client.send(HttpRequest(method = HttpMethod.GET, path = "me/trips"))
+        val response =
+            client.send(
+                HttpRequest(
+                    method = HttpMethod.GET,
+                    path = "me/trips",
+                    headers = authHeaders(),
+                ),
+            )
         val dtos = decode<List<MyTripDto>>(response.body)
-        return mapper.trips(dtos)
+        val mapped = mapper.trips(dtos)
+        if (dtos.isNotEmpty() && mapped.isEmpty()) {
+            throw NetworkError.Decoding()
+        }
+        return mapped
     }
 
     override suspend fun setPacked(
@@ -55,6 +67,7 @@ class RemoteMyTripsApi(
                 method = HttpMethod.PUT,
                 path = "me/registrations/$safeRegistration/packed/$safeItem",
                 body = payload,
+                headers = authHeaders(),
             ),
         )
     }
@@ -70,8 +83,14 @@ class RemoteMyTripsApi(
                 method = HttpMethod.PUT,
                 path = "me/registrations/$safeRegistration/reminder",
                 body = payload,
+                headers = authHeaders(),
             ),
         )
+    }
+
+    private suspend fun authHeaders(): Map<String, String> {
+        val token = tokenProvider()?.trim()?.takeIf { it.isNotEmpty() }
+        return if (token != null) mapOf("Authorization" to "Bearer $token") else emptyMap()
     }
 
     private fun requireValidSegment(raw: String): String {

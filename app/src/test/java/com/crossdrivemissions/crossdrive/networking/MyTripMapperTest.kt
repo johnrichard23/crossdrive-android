@@ -89,6 +89,51 @@ class MyTripMapperTest {
         assertEquals(1L, trip.daysUntilStart(Instant.parse("2026-12-11T10:00:00Z")))
     }
 
+    @Test
+    fun `mapper drops out-of-range coordinates on meetup and schedule items`() {
+        val dto =
+            validDto(id = "behia", startsAt = "2026-12-12T00:00:00Z", status = "going").copy(
+                meetup =
+                    MyTripDto.MeetupDto(
+                        point = "Pier",
+                        startsAt = "2026-12-11T21:30:00Z",
+                        latitude = 95.0,
+                        longitude = 123.8,
+                    ),
+                schedule =
+                    MyTripDto.ScheduleDto(
+                        published = true,
+                        items =
+                            listOf(
+                                MyTripDto.ItemDto(
+                                    id = "bad-coords",
+                                    startsAt = "2026-12-12T01:00:00Z",
+                                    title = "Bad",
+                                    latitude = 12.8,
+                                    longitude = -181.0,
+                                ),
+                                MyTripDto.ItemDto(
+                                    id = "good-coords",
+                                    startsAt = "2026-12-12T02:00:00Z",
+                                    title = "Good",
+                                    latitude = 12.835,
+                                    longitude = 123.841,
+                                ),
+                            ),
+                    ),
+            )
+
+        val trip = mapper.trips(listOf(dto)).single()
+        val items = trip.schedule?.items.orEmpty()
+
+        assertNull(trip.meetup?.latitude)
+        assertNull(trip.meetup?.longitude)
+        assertNull(items[0].latitude)
+        assertNull(items[0].longitude)
+        assertEquals(12.835, items[1].latitude)
+        assertEquals(123.841, items[1].longitude)
+    }
+
     private fun validDto(
         id: String,
         startsAt: String,

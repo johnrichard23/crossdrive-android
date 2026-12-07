@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.core.trips
 
+import com.crossdrivemissions.crossdrive.core.AppLog
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.session.SecretStore
 import com.crossdrivemissions.crossdrive.models.MyTrip
@@ -7,6 +8,7 @@ import com.crossdrivemissions.crossdrive.networking.MyTripDto
 import com.crossdrivemissions.crossdrive.networking.MyTripMapper
 import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.toDto
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -16,9 +18,10 @@ import kotlinx.serialization.json.Json
 /**
  * Encrypted offline store for joined trips (docs/spec-my-trips.md).
  * Saved copy is only replaced on a successful load or explicit local update, and cleared on sign-out.
+ * `cachedTrips()` returns null when no usable offline copy is available (never synced, cleared, or unreadable).
  */
 interface MyTripsRepository {
-    suspend fun cachedTrips(): List<MyTrip>
+    suspend fun cachedTrips(): List<MyTrip>?
 
     suspend fun cachedTrip(eventId: String): MyTrip?
 
@@ -37,8 +40,11 @@ class EncryptedMyTripsRepository(
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) : MyTripsRepository {
     private val mutex = Mutex()
+    private var mutationVersion = 0L
+    private var refreshSequence = 0L
+    private var lastAppliedRefreshSeq = 0L
 
-    override suspend fun cachedTrips(): List<MyTrip> =
+    override suspend fun cachedTrips(): List<MyTrip>? =
         withContext(dispatchers.io) {
             mutex.withLock {
                 readLocked()
@@ -46,17 +52,34 @@ class EncryptedMyTripsRepository(
         }
 
     override suspend fun cachedTrip(eventId: String): MyTrip? =
-        cachedTrips().firstOrNull { it.id == eventId }
+        cachedTrips()?.firstOrNull { it.id == eventId }
 
     override suspend fun refreshTrips(): List<MyTrip> {
+        val (startedVersion, requestSeq) =
+            mutex.withLock {
+                refreshSequence += 1L
+                mutationVersion to refreshSequence
+            }
         val fresh = api.trips()
-        saveTrips(fresh)
-        return fresh
+        return withContext(dispatchers.io) {
+            mutex.withLock {
+                val isStale =
+                    startedVersion != mutationVersion || requestSeq < lastAppliedRefreshSeq
+                if (isStale) {
+                    readLocked().orEmpty()
+                } else {
+                    lastAppliedRefreshSeq = requestSeq
+                    writeLockedSafely(fresh)
+                    fresh
+                }
+            }
+        }
     }
 
     override suspend fun saveTrips(trips: List<MyTrip>) {
         withContext(dispatchers.io) {
             mutex.withLock {
+                mutationVersion += 1L
                 val encoded = json.encodeToString(trips.map { it.toDto() })
                 secretStore.put(CACHE_KEY, encoded)
             }
@@ -66,17 +89,40 @@ class EncryptedMyTripsRepository(
     override suspend fun clear() {
         withContext(dispatchers.io) {
             mutex.withLock {
+                mutationVersion += 1L
                 secretStore.remove(CACHE_KEY)
             }
         }
     }
 
-    private suspend fun readLocked(): List<MyTrip> {
-        val raw = secretStore.get(CACHE_KEY) ?: return emptyList()
-        return runCatching {
+    private suspend fun writeLockedSafely(trips: List<MyTrip>) {
+        try {
+            val encoded = json.encodeToString(trips.map { it.toDto() })
+            secretStore.put(CACHE_KEY, encoded)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) {
+            AppLog.warn(domain = "my_trips", code = "cache_write_failed")
+        }
+    }
+
+    private suspend fun readLocked(): List<MyTrip>? {
+        val raw = secretStore.get(CACHE_KEY) ?: return null
+        return try {
             val dtos = json.decodeFromString<List<MyTripDto>>(raw)
-            mapper.trips(dtos)
-        }.getOrElse { emptyList() }
+            val mapped = mapper.trips(dtos)
+            if (dtos.isNotEmpty() && mapped.isEmpty()) {
+                AppLog.warn(domain = "my_trips", code = "cache_decode_failed")
+                null
+            } else {
+                mapped
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) {
+            AppLog.warn(domain = "my_trips", code = "cache_decode_failed")
+            null
+        }
     }
 
     private companion object {

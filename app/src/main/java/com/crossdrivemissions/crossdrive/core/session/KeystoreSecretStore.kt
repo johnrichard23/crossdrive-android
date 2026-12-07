@@ -11,6 +11,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -107,8 +111,36 @@ class KeystoreSecretStore(
         val iv = cipher.iv
         val payload = json.encodeToString(values).encodeToByteArray()
         val encrypted = cipher.doFinal(payload)
-        storeFile.parentFile?.mkdirs()
-        storeFile.writeBytes(iv + encrypted)
+        val parent = storeFile.parentFile
+        parent?.mkdirs()
+        val tempFile = File(parent, "$STORE_FILE_NAME.tmp")
+        var moved = false
+        try {
+            FileOutputStream(tempFile).use { stream ->
+                stream.write(iv)
+                stream.write(encrypted)
+                stream.fd.sync()
+            }
+            try {
+                Files.move(
+                    tempFile.toPath(),
+                    storeFile.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE,
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(
+                    tempFile.toPath(),
+                    storeFile.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            }
+            moved = true
+        } finally {
+            if (!moved) {
+                tempFile.delete()
+            }
+        }
     }
 
     private fun getOrCreateKey(): SecretKey {
