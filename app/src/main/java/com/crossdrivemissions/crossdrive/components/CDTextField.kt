@@ -43,6 +43,7 @@ fun CDTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    helperMessage: String? = null,
     errorMessage: String? = null,
     enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -54,6 +55,7 @@ fun CDTextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = placeholder,
+        helperMessage = helperMessage,
         errorMessage = errorMessage,
         enabled = enabled,
         keyboardOptions =
@@ -96,6 +98,7 @@ fun CDPasswordField(
         value = value,
         onValueChange = onValueChange,
         placeholder = placeholder,
+        helperMessage = null,
         errorMessage = errorMessage,
         enabled = enabled,
         keyboardOptions =
@@ -142,6 +145,7 @@ private fun CDFieldScaffold(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
+    helperMessage: String?,
     errorMessage: String?,
     enabled: Boolean,
     keyboardOptions: KeyboardOptions,
@@ -239,6 +243,12 @@ private fun CDFieldScaffold(
                 text = errorMessage,
                 style = typography.footnote,
                 color = colors.destructive,
+            )
+        } else if (!helperMessage.isNullOrBlank()) {
+            Text(
+                text = helperMessage,
+                style = typography.footnote,
+                color = colors.labelSecondary,
             )
         }
     }

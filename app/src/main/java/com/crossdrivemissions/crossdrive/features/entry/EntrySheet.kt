@@ -214,7 +214,7 @@ private fun EntryStepBody(
 }
 
 @Composable
-private fun EntryDragHandle() {
+internal fun EntryDragHandle() {
     val colors = CrossdriveTheme.colors
     val spacing = CrossdriveTheme.spacing
     val sizes = CrossdriveTheme.sizes

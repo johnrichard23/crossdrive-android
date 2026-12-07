@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -35,7 +38,11 @@ import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
+import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
+import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
+import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
 import com.crossdrivemissions.crossdrive.models.Event
+import com.crossdrivemissions.crossdrive.models.EventDetail
 import com.crossdrivemissions.crossdrive.models.EventLocation
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 
@@ -178,6 +185,7 @@ private fun MainFlowContent(
                         ),
                 )
             val detailState by detailViewModel.uiState.collectAsStateWithLifecycle()
+            var activeRegistration by remember { mutableStateOf<EventDetail?>(null) }
             LaunchedEffect(detailViewModel) {
                 detailViewModel.load()
             }
@@ -198,15 +206,67 @@ private fun MainFlowContent(
                     }
                 },
                 onRegister = {
-                    container.coordinator.requireAccount(
-                        trip = detailState.loadState.valueOrNull?.toGateTripContext(),
-                    ) {
-                        detailViewModel.showToast(EventDetailToast.RegisterComingSoon)
+                    val detail = detailState.loadState.valueOrNull ?: return@EventDetailScreen
+                    container.coordinator.requireAccount(trip = detail.toGateTripContext()) {
+                        activeRegistration = detail
                     }
                 },
                 onOpenTrip = { detailViewModel.showToast(EventDetailToast.OpenTripComingSoon) },
                 onDismissToast = detailViewModel::consumeToast,
             )
+
+            val regDetail = activeRegistration
+            if (regDetail != null) {
+                val regViewModel: RegistrationViewModel =
+                    viewModel(
+                        key = "reg_${regDetail.event.id}",
+                        factory =
+                            RegistrationViewModel.factory(
+                                detail = regDetail,
+                                eventsApi = container.eventsApi,
+                                dispatchers = container.dispatchers,
+                                initialOffline = state.isOffline,
+                            ),
+                    )
+                val regState by regViewModel.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(state.isOffline) { regViewModel.setOffline(state.isOffline) }
+
+                val payViewModel =
+                    regState.result?.let { result ->
+                        viewModel<PayTripViewModel>(
+                            key = "pay_${result.id}",
+                            factory =
+                                PayTripViewModel.factory(
+                                    detail = regDetail,
+                                    registration = result,
+                                    eventsApi = container.eventsApi,
+                                    dispatchers = container.dispatchers,
+                                    initialOffline = state.isOffline,
+                                ),
+                        )
+                    }
+                val payState = payViewModel?.uiState?.collectAsStateWithLifecycle()?.value
+                LaunchedEffect(payViewModel, state.isOffline) {
+                    payViewModel?.setOffline(state.isOffline)
+                }
+
+                RegistrationSheet(
+                    state = regState,
+                    payState = payState,
+                    onAction = regViewModel::onAction,
+                    onPayMarkSent = { payViewModel?.markSent() },
+                    onPayShowAgain = { payViewModel?.showHowToPayAgain() },
+                    onPayRevealGCash = { payViewModel?.revealGCash() },
+                    onPayCopied = { payViewModel?.onCopied() },
+                    onPayDismissToast = { payViewModel?.consumeToast() },
+                    onClose = { registered ->
+                        activeRegistration = null
+                        if (registered) {
+                            detailViewModel.load(forceReload = true)
+                        }
+                    },
+                )
+            }
         },
     )
 }

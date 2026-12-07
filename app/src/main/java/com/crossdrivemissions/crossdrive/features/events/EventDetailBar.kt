@@ -102,9 +102,13 @@ internal fun EventDetailBar(
                                 vertical = CrossdriveTheme.spacing.sm,
                             ),
                 ) {
-                    BarStatusText(title = title, note = note, modifier = Modifier.weight(1f))
+                    BarStatusText(title = title, note = note)
                     if (actionLabel != null && actionClick != null) {
-                        BarPrimaryButton(label = actionLabel, onClick = actionClick)
+                        BarPrimaryButton(
+                            label = actionLabel,
+                            onClick = actionClick,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

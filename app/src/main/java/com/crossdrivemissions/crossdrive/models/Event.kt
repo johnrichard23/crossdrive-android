@@ -93,6 +93,9 @@ data class Event(
             }
         }
 
+    val feeDueDateLabel: String
+        get() = MONTH_DAY_FMT.format(startsZoned)
+
     val feeLabel: String?
         get() = fee?.let { "${it.formatted} per person" }
 
