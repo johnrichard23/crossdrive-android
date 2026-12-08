@@ -66,6 +66,9 @@ data object PrayRootRoute
 @Serializable
 data object ProfileRootRoute
 
+@Serializable
+data object ProfileNotificationsRoute
+
 private const val MAX_TAB_FONT_SCALE = 1.15f
 
 /**
@@ -93,6 +96,8 @@ fun MainTabScreen(
         onBack: () -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
+    profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Profile) },
+    profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
     key(resetToken) {
         val homeNav = rememberNavController()
@@ -102,12 +107,21 @@ fun MainTabScreen(
         val profileNav = rememberNavController()
         val homeEntry by homeNav.currentBackStackEntryAsState()
         val eventsEntry by eventsNav.currentBackStackEntryAsState()
+        val profileEntry by profileNav.currentBackStackEntryAsState()
+        val activeEntry =
+            mapOf(
+                MainTab.Home to homeEntry,
+                MainTab.Events to eventsEntry,
+                MainTab.Profile to profileEntry,
+            )[selectedTab]
+        val activeDest = activeEntry?.destination
         val showingDetail =
-            isDetailDestination(
-                selectedTab = selectedTab,
-                homeDestination = homeEntry?.destination,
-                eventsDestination = eventsEntry?.destination,
-            )
+            activeDest != null &&
+                listOf(
+                    EventDetailRoute::class,
+                    MyTripRoute::class,
+                    ProfileNotificationsRoute::class,
+                ).any { activeDest.hasRoute(it) }
 
         LaunchedEffect(tabPopRootCounter) {
             if (tabPopRootCounter > 0) {
@@ -165,31 +179,52 @@ fun MainTabScreen(
                             modifier = Modifier.padding(innerPadding),
                         ) { DefaultTabEmptyPanel(MainTab.Pray) }
                     MainTab.Profile ->
-                        TabRootGraph(
+                        ProfileTabGraph(
                             navController = profileNav,
-                            startRoute = ProfileRootRoute,
-                            modifier = Modifier.padding(innerPadding),
-                        ) { DefaultTabEmptyPanel(MainTab.Profile) }
+                            innerPadding = innerPadding,
+                            profileContent = profileContent,
+                            profileNotificationsContent = profileNotificationsContent,
+                        )
                 }
             }
         }
     }
 }
 
-private fun isDetailDestination(
-    selectedTab: MainTab,
-    homeDestination: NavDestination?,
-    eventsDestination: NavDestination?,
-): Boolean =
-    when (selectedTab) {
-        MainTab.Home ->
-            homeDestination?.hasRoute<EventDetailRoute>() == true ||
-                homeDestination?.hasRoute<MyTripRoute>() == true
-        MainTab.Events ->
-            eventsDestination?.hasRoute<EventDetailRoute>() == true ||
-                eventsDestination?.hasRoute<MyTripRoute>() == true
-        else -> false
+@Composable
+private fun ProfileTabGraph(
+    navController: NavHostController,
+    innerPadding: PaddingValues,
+    profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit,
+    profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = ProfileRootRoute,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable<ProfileRootRoute> {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                profileContent {
+                    val onRoot =
+                        navController.currentBackStackEntry
+                            ?.destination
+                            ?.hasRoute<ProfileRootRoute>() == true
+                    if (onRoot) {
+                        navController.navigate(ProfileNotificationsRoute)
+                    }
+                }
+            }
+        }
+        composable<ProfileNotificationsRoute> { backStackEntry ->
+            profileNotificationsContent {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
     }
+}
 
 @Composable
 private fun HomeTabGraph(

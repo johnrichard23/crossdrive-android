@@ -24,6 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
@@ -47,6 +50,9 @@ import com.crossdrivemissions.crossdrive.features.home.HomeUiState
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
+import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
+import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
+import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
@@ -376,7 +382,46 @@ private fun MainFlowContent(
                 onDismissToast = tripViewModel::consumeToast,
             )
         },
+        profileContent = { onOpenNotifications ->
+            ProfileScreen(
+                state =
+                    ProfileUiState(
+                        showSignIn = container.environment.features.authentication == AuthMode.Optional,
+                    ),
+                onSignIn = { container.coordinator.requireAccount {} },
+                onOpenNotifications = onOpenNotifications,
+                onMessageCrossDrive = { openMessenger(context) },
+            )
+        },
+        profileNotificationsContent = { onBack ->
+            var notificationsEnabled by remember {
+                mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
+            }
+            val lifecycleOwner = LocalLifecycleOwner.current
+            DisposableEffect(lifecycleOwner, context) {
+                val observer =
+                    LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            notificationsEnabled =
+                                NotificationManagerCompat.from(context).areNotificationsEnabled()
+                        }
+                    }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
+            NotificationSettingsScreen(
+                notificationsEnabled = notificationsEnabled,
+                onBack = onBack,
+                onOpenSettings = { openNotificationSettings(context) },
+            )
+        },
     )
+}
+
+private const val MESSENGER_URL = "https://m.me/61555548324105"
+
+private fun openMessenger(context: Context) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, MESSENGER_URL.toUri())) }
 }
 
 private fun openMeetupDirections(
