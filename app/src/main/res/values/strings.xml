@@ -353,4 +353,17 @@
     <string name="home_story_watch_film">Watch the film</string>
     <string name="home_story_latest_a11y">%1$s, the latest mission trip story</string>
     <string name="home_error_title">Couldn\'t load Home</string>
+
+    <!-- Profile (guest UI & notifications, matching iOS ProfileView & NotificationSettingsView) -->
+    <string name="profile_guest_title">You\'re browsing as a guest.</string>
+    <string name="profile_guest_body">Sign in to register for trips and keep your trip details on this phone.</string>
+    <string name="profile_sign_in">Sign in</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_message_crossdrive">Message CrossDrive</string>
+    <string name="profile_message_a11y_hint">Opens Messenger</string>
+    <string name="profile_notifications_on">Notifications are on</string>
+    <string name="profile_notifications_off">Notifications are off</string>
+    <string name="profile_notifications_off_body">You can turn them on in Settings.</string>
+    <string name="profile_open_settings">Open Settings</string>
+    <string name="profile_toast_no_browser">No browser or Messenger app found on this device.</string>
 </resources>

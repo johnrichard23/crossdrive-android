@@ -1,11 +1,15 @@
 package com.crossdrivemissions.crossdrive.app
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,9 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
@@ -47,6 +55,9 @@ import com.crossdrivemissions.crossdrive.features.home.HomeUiState
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
+import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
+import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
+import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
@@ -376,7 +387,83 @@ private fun MainFlowContent(
                 onDismissToast = tripViewModel::consumeToast,
             )
         },
+        profileContent = { onOpenNotifications ->
+            var profileToast by remember { mutableStateOf<String?>(null) }
+            val noBrowserMessage = stringResource(R.string.profile_toast_no_browser)
+            ProfileScreen(
+                state =
+                    ProfileUiState.forSession(
+                        authenticationOptional =
+                            container.environment.features.authentication == AuthMode.Optional,
+                        isSignedIn = sessionState is SessionState.SignedIn,
+                    ),
+                onSignIn = { container.coordinator.requireAccount {} },
+                onOpenNotifications = onOpenNotifications,
+                onMessageCrossDrive = {
+                    openMessenger(context) { profileToast = noBrowserMessage }
+                },
+                toastMessage = profileToast,
+                onDismissToast = { profileToast = null },
+            )
+        },
+        profileNotificationsContent = { onBack ->
+            var notificationsEnabled by remember {
+                mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
+            }
+            val permissionLauncher =
+                rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission(),
+                ) {
+                    val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+                    notificationsEnabled = enabled
+                    if (!enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val activity = context.findActivity()
+                        val canAskAgain =
+                            activity != null &&
+                                ActivityCompat.shouldShowRequestPermissionRationale(
+                                    activity,
+                                    Manifest.permission.POST_NOTIFICATIONS,
+                                )
+                        if (!canAskAgain) {
+                            openNotificationSettings(context)
+                        }
+                    }
+                }
+            val lifecycleOwner = LocalLifecycleOwner.current
+            DisposableEffect(lifecycleOwner, context) {
+                val observer =
+                    LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            notificationsEnabled =
+                                NotificationManagerCompat.from(context).areNotificationsEnabled()
+                        }
+                    }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
+            NotificationSettingsScreen(
+                notificationsEnabled = notificationsEnabled,
+                onBack = onBack,
+                onOpenSettings = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        openNotificationSettings(context)
+                    }
+                },
+            )
+        },
     )
+}
+
+private const val MESSENGER_URL = "https://m.me/61555548324105"
+
+private fun openMessenger(
+    context: Context,
+    onUnavailable: () -> Unit,
+) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, MESSENGER_URL.toUri())) }
+        .onFailure { onUnavailable() }
 }
 
 private fun openMeetupDirections(
