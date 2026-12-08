@@ -3,7 +3,10 @@ package com.crossdrivemissions.crossdrive.theme
 import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -23,6 +26,7 @@ data class CrossdriveMotion(
     val enterMillis: Int,
     val exitMillis: Int,
     val settleMillis: Int,
+    val shimmerMillis: Int = SHIMMER_MS,
 ) {
     fun <T> pressSpec(): FiniteAnimationSpec<T> =
         if (reducedMotion) snap() else tween(durationMillis = pressMillis, easing = FastOutSlowInEasing)
@@ -43,11 +47,18 @@ data class CrossdriveMotion(
             )
         }
 
+    fun shimmerSpec(): InfiniteRepeatableSpec<Float> =
+        infiniteRepeatable(
+            animation = tween(durationMillis = shimmerMillis.coerceAtLeast(1), easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        )
+
     companion object {
         private const val PRESS_MS = 120
         private const val ENTER_MS = 250
         private const val EXIT_MS = 180
         private const val SETTLE_MS = 400
+        private const val SHIMMER_MS = 1_100
 
         fun forReducedMotion(reducedMotion: Boolean): CrossdriveMotion =
             if (reducedMotion) {
@@ -57,6 +68,7 @@ data class CrossdriveMotion(
                     enterMillis = 0,
                     exitMillis = 0,
                     settleMillis = 0,
+                    shimmerMillis = 0,
                 )
             } else {
                 CrossdriveMotion(
@@ -65,6 +77,7 @@ data class CrossdriveMotion(
                     enterMillis = ENTER_MS,
                     exitMillis = EXIT_MS,
                     settleMillis = SETTLE_MS,
+                    shimmerMillis = SHIMMER_MS,
                 )
             }
     }

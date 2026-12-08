@@ -72,6 +72,7 @@ import com.crossdrivemissions.crossdrive.components.CDIcon
 import com.crossdrivemissions.crossdrive.components.CDIconView
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.components.cdShimmer
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.models.MyTrip
 import com.crossdrivemissions.crossdrive.models.MyTripLead
@@ -185,18 +186,21 @@ fun MyTripScreen(
             when (val loadState = state.loadState) {
                 LoadState.Loading -> {
                     val blockColor = CrossdriveTheme.colors.surfacePressed
+                    val loadingLabel = stringResource(R.string.cd_loading_skeleton)
                     Column(
                         verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.md),
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .padding(CrossdriveTheme.spacing.screenMargin),
+                                .padding(CrossdriveTheme.spacing.screenMargin)
+                                .cdShimmer()
+                                .semantics { contentDescription = loadingLabel },
                     ) {
                         Box(
                             modifier =
                                 Modifier
                                     .width(CrossdriveTheme.sizes.skeletonTitleWidth)
-                                    .height(CrossdriveTheme.sizes.skeletonLineHeight)
+                                    .height(CrossdriveTheme.spacing.xl)
                                     .clip(RoundedCornerShape(CrossdriveTheme.radius.pill))
                                     .background(blockColor),
                         )
@@ -205,6 +209,30 @@ fun MyTripScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(CrossdriveTheme.sizes.minTouchTarget)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.button))
+                                    .background(blockColor),
+                        )
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(CrossdriveTheme.sizes.homeSkeletonTripHeight)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
+                                    .background(blockColor),
+                        )
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(CrossdriveTheme.sizes.skeletonLineHeight)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.control))
+                                    .background(blockColor),
+                        )
+                        Box(
+                            modifier =
+                                Modifier
+                                    .width(CrossdriveTheme.sizes.skeletonTitleWidth)
+                                    .height(CrossdriveTheme.spacing.lg)
                                     .clip(RoundedCornerShape(CrossdriveTheme.radius.control))
                                     .background(blockColor),
                         )
@@ -212,8 +240,8 @@ fun MyTripScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(CrossdriveTheme.sizes.skeletonHeroHeight)
-                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
+                                    .height(CrossdriveTheme.sizes.iconBadgeSize)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.control))
                                     .background(blockColor),
                         )
                     }

@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.features.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -22,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,8 +34,14 @@ import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDLogoLockup
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
+import com.crossdrivemissions.crossdrive.components.cdShimmer
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
+
+private const val SKELETON_CHIP_COUNT = 3
+private const val SKELETON_COVER_COUNT = 2
+private const val SKELETON_TITLE_FRACTION = 0.7f
+private const val SKELETON_SUBTITLE_FRACTION = 0.5f
 
 /**
  * Guest-first Home tab screen (matches iOS HomeView.swift).
@@ -163,6 +174,7 @@ private fun HomeFeedContent(
 @Composable
 private fun HomeSkeleton(modifier: Modifier = Modifier) {
     val blockColor = CrossdriveTheme.colors.surfacePressed
+    val loadingLabel = stringResource(R.string.cd_loading_skeleton)
     Column(
         verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xl),
         modifier =
@@ -171,9 +183,91 @@ private fun HomeSkeleton(modifier: Modifier = Modifier) {
                 .padding(
                     horizontal = CrossdriveTheme.spacing.screenMargin,
                     vertical = CrossdriveTheme.spacing.sm,
-                ),
+                ).cdShimmer()
+                .semantics { contentDescription = loadingLabel },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
+            modifier = Modifier.clearAndSetSemantics {},
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(CrossdriveTheme.sizes.skeletonTitleWidth)
+                        .height(CrossdriveTheme.sizes.skeletonLineHeight)
+                        .clip(RoundedCornerShape(CrossdriveTheme.radius.pill))
+                        .background(blockColor),
+            )
+            Surface(
+                shape = RoundedCornerShape(CrossdriveTheme.radius.card),
+                color = CrossdriveTheme.colors.surface,
+                border = BorderStroke(CrossdriveTheme.spacing.hairline, CrossdriveTheme.colors.separator),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sectionSpacing),
+                    modifier = Modifier.padding(CrossdriveTheme.spacing.cardTopPadding),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(CrossdriveTheme.sizes.homeDateTileMinSize)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.button))
+                                    .background(blockColor),
+                        )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xs),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth(SKELETON_TITLE_FRACTION)
+                                        .height(CrossdriveTheme.sizes.skeletonLineHeight)
+                                        .clip(RoundedCornerShape(CrossdriveTheme.radius.control))
+                                        .background(blockColor),
+                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth(SKELETON_SUBTITLE_FRACTION)
+                                        .height(CrossdriveTheme.spacing.sm)
+                                        .clip(RoundedCornerShape(CrossdriveTheme.radius.control))
+                                        .background(blockColor),
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.tight)) {
+                        repeat(SKELETON_CHIP_COUNT) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .width(CrossdriveTheme.spacing.xxxl)
+                                        .height(CrossdriveTheme.spacing.xl)
+                                        .clip(RoundedCornerShape(CrossdriveTheme.radius.pill))
+                                        .background(blockColor),
+                            )
+                        }
+                    }
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(CrossdriveTheme.sizes.homeTripPhotoHeight)
+                                .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
+                                .background(blockColor),
+                    )
+                }
+            }
+        }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
+            modifier = Modifier.clearAndSetSemantics {},
+        ) {
             Box(
                 modifier =
                     Modifier
@@ -186,19 +280,23 @@ private fun HomeSkeleton(modifier: Modifier = Modifier) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(CrossdriveTheme.sizes.homeSkeletonTripHeight)
+                        .height(CrossdriveTheme.sizes.homeSkeletonStoryHeight)
                         .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
                         .background(blockColor),
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm)) {
+                repeat(SKELETON_COVER_COUNT) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .width(CrossdriveTheme.sizes.homeStoryCoverWidth)
+                                .height(CrossdriveTheme.sizes.homeStoryCoverHeight)
+                                .clip(RoundedCornerShape(CrossdriveTheme.radius.locationCard))
+                                .background(blockColor),
+                    )
+                }
+            }
         }
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(CrossdriveTheme.sizes.homeSkeletonStoryHeight)
-                    .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
-                    .background(blockColor),
-        )
     }
 }
 
