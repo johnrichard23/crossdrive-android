@@ -192,6 +192,7 @@ fun MyTripScreen(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
                                 .padding(CrossdriveTheme.spacing.screenMargin)
                                 .cdShimmer()
                                 .semantics { contentDescription = loadingLabel },

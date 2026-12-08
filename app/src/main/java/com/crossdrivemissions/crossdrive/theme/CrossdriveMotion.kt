@@ -1,5 +1,9 @@
 package com.crossdrivemissions.crossdrive.theme
 
+import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -11,8 +15,12 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
 /**
@@ -86,15 +94,37 @@ data class CrossdriveMotion(
 @Composable
 fun rememberSystemReducedMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        val scale =
-            runCatching {
-                Settings.Global.getFloat(
-                    context.contentResolver,
-                    Settings.Global.ANIMATOR_DURATION_SCALE,
-                    1f,
-                )
-            }.getOrDefault(1f)
-        scale == 0f
+    var reducedMotion by remember(context) { mutableStateOf(readReducedMotion(context)) }
+    DisposableEffect(context) {
+        val resolver = context.contentResolver
+        val observer =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    reducedMotion = readReducedMotion(context)
+                }
+            }
+        runCatching {
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+                false,
+                observer,
+            )
+        }
+        onDispose {
+            runCatching { resolver.unregisterContentObserver(observer) }
+        }
     }
+    return reducedMotion
+}
+
+private fun readReducedMotion(context: Context): Boolean {
+    val scale =
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            )
+        }.getOrDefault(1f)
+    return scale == 0f
 }

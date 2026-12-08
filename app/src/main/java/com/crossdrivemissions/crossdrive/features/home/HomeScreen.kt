@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +39,7 @@ import com.crossdrivemissions.crossdrive.components.cdShimmer
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 
+private const val ACCESSIBILITY_FONT_SCALE = 1.5f
 private const val SKELETON_CHIP_COUNT = 3
 private const val SKELETON_COVER_COUNT = 2
 private const val SKELETON_TITLE_FRACTION = 0.7f
@@ -175,11 +177,13 @@ private fun HomeFeedContent(
 private fun HomeSkeleton(modifier: Modifier = Modifier) {
     val blockColor = CrossdriveTheme.colors.surfacePressed
     val loadingLabel = stringResource(R.string.cd_loading_skeleton)
+    val isLargeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
     Column(
         verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xl),
         modifier =
             modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = CrossdriveTheme.spacing.screenMargin,
                     vertical = CrossdriveTheme.spacing.sm,
@@ -284,16 +288,34 @@ private fun HomeSkeleton(modifier: Modifier = Modifier) {
                         .clip(RoundedCornerShape(CrossdriveTheme.radius.card))
                         .background(blockColor),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm)) {
-                repeat(SKELETON_COVER_COUNT) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .width(CrossdriveTheme.sizes.homeStoryCoverWidth)
-                                .height(CrossdriveTheme.sizes.homeStoryCoverHeight)
-                                .clip(RoundedCornerShape(CrossdriveTheme.radius.locationCard))
-                                .background(blockColor),
-                    )
+            if (isLargeText) {
+                Column(verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sectionSpacing)) {
+                    repeat(SKELETON_COVER_COUNT) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(CrossdriveTheme.sizes.homeStoryCoverHeight)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.locationCard))
+                                    .background(blockColor),
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    repeat(SKELETON_COVER_COUNT) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(CrossdriveTheme.sizes.homeStoryCoverHeight)
+                                    .clip(RoundedCornerShape(CrossdriveTheme.radius.locationCard))
+                                    .background(blockColor),
+                        )
+                    }
                 }
             }
         }
