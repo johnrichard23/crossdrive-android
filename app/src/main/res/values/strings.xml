@@ -365,4 +365,5 @@
     <string name="profile_notifications_off">Notifications are off</string>
     <string name="profile_notifications_off_body">You can turn them on in Settings.</string>
     <string name="profile_open_settings">Open Settings</string>
+    <string name="profile_toast_no_browser">No browser or Messenger app found on this device.</string>
 </resources>

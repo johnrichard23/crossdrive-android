@@ -18,9 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,13 +52,23 @@ fun ProfileScreen(
     onOpenNotifications: () -> Unit,
     onMessageCrossDrive: () -> Unit,
     modifier: Modifier = Modifier,
+    toastMessage: String? = null,
+    onDismissToast: () -> Unit = {},
 ) {
-    Column(
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(toastMessage) {
+        val message = toastMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        onDismissToast()
+    }
+
+    Box(
         modifier =
             modifier
                 .fillMaxSize()
                 .background(CrossdriveTheme.colors.background),
     ) {
+        Column(modifier = Modifier.fillMaxSize()) {
         Text(
             text = stringResource(R.string.tab_profile),
             style = CrossdriveTheme.typography.largeTitle,
@@ -171,6 +185,14 @@ fun ProfileScreen(
                 }
             }
         }
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(CrossdriveTheme.spacing.screenMargin),
+        )
     }
 }
 
