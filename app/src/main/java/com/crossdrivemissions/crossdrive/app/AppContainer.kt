@@ -1,6 +1,7 @@
 package com.crossdrivemissions.crossdrive.app
 
 import android.content.Context
+import com.crossdrivemissions.crossdrive.BuildConfig
 import com.crossdrivemissions.crossdrive.core.AppEnvironment
 import com.crossdrivemissions.crossdrive.core.DefaultDispatcherProvider
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
@@ -16,6 +17,7 @@ import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.BetterAuthSession
 import com.crossdrivemissions.crossdrive.core.session.KeystoreSecretStore
 import com.crossdrivemissions.crossdrive.core.session.SecretStore
+import com.crossdrivemissions.crossdrive.core.session.SocialSignIn
 import com.crossdrivemissions.crossdrive.core.trips.EncryptedMyTripsRepository
 import com.crossdrivemissions.crossdrive.core.trips.MyTripsRepository
 import com.crossdrivemissions.crossdrive.networking.AccountApi
@@ -28,6 +30,7 @@ import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import com.crossdrivemissions.crossdrive.vendors.google.GoogleSocialSignIn
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -67,6 +70,8 @@ class AppContainer(
     private val secretStore: SecretStore = KeystoreSecretStore(appContext.applicationContext, dispatchers)
 
     val authSession: AuthSession = BetterAuthSession(accountApi = accountApi, secretStore = secretStore)
+
+    val googleSignIn: SocialSignIn = GoogleSocialSignIn(serverClientId = BuildConfig.GOOGLE_SERVER_CLIENT_ID)
 
     val myTripsApi: MyTripsApi =
         RemoteMyTripsApi(

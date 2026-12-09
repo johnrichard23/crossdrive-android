@@ -9,6 +9,18 @@ internal data class SignInRequestDto(
 )
 
 @Serializable
+internal data class SocialSignInRequestDto(
+    val provider: String,
+    val idToken: IdTokenDto,
+) {
+    @Serializable
+    data class IdTokenDto(
+        val token: String,
+        val nonce: String? = null,
+    )
+}
+
+@Serializable
 internal data class SignUpRequestDto(
     val name: String,
     val email: String,

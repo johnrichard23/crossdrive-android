@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -51,6 +52,7 @@ fun EntrySheet(
     onDismiss: () -> Unit,
     onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
+    onGoogle: (() -> Unit)? = null,
 ) {
     SecureScreenEffect()
 
@@ -84,6 +86,7 @@ fun EntrySheet(
             trip = trip,
             onDismiss = onDismiss,
             onAction = onAction,
+            onGoogle = onGoogle,
         )
     }
 }
@@ -95,6 +98,7 @@ internal fun EntrySheetContent(
     onDismiss: () -> Unit,
     onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
+    onGoogle: (() -> Unit)? = null,
 ) {
     val spacing = CrossdriveTheme.spacing
     val keyboard = LocalSoftwareKeyboardController.current
@@ -155,6 +159,7 @@ internal fun EntrySheetContent(
                 state = state,
                 hasTrip = trip != null,
                 onAction = onAction,
+                onGoogle = onGoogle,
             )
         }
     }
@@ -165,6 +170,7 @@ private fun EntryStepBody(
     state: EntryUiState,
     hasTrip: Boolean,
     onAction: (EntryAction) -> Unit,
+    onGoogle: (() -> Unit)?,
 ) {
     val motion = CrossdriveTheme.motion
     val keyboard = LocalSoftwareKeyboardController.current
@@ -185,6 +191,7 @@ private fun EntryStepBody(
                     hasTrip = hasTrip,
                     onAction = onAction,
                     onSubmitAction = hideKeyboardAndAct,
+                    onGoogle = onGoogle?.withKeyboardHidden(keyboard),
                 )
             EntryStep.Password ->
                 EntryPasswordStep(
@@ -246,6 +253,7 @@ private fun EntryEmailStep(
     hasTrip: Boolean,
     onAction: (EntryAction) -> Unit,
     onSubmitAction: (EntryAction) -> Unit,
+    onGoogle: (() -> Unit)?,
 ) {
     val colors = CrossdriveTheme.colors
     val typography = CrossdriveTheme.typography
@@ -282,13 +290,20 @@ private fun EntryEmailStep(
 
         EntryPrimaryButton(
             label = stringResource(R.string.entry_continue),
-            enabled = true,
+            enabled = !state.isSubmitting,
             isLoading = false,
             loadingLabel = stringResource(R.string.entry_continue),
             onClick = { onSubmitAction(EntryAction.SubmitEmail) },
         )
 
-        EntryOrDivider()
+        if (onGoogle != null) {
+            EntrySocialButtons(
+                enabled = !state.isSubmitting && !state.isOffline,
+                onGoogle = onGoogle,
+            )
+        } else {
+            EntryOrDivider()
+        }
 
         EntrySecondaryButton(
             label = stringResource(R.string.entry_create_account),
@@ -397,6 +412,7 @@ private fun EntryToastBanner(
             EntryToast.VerificationResent ->
                 stringResource(R.string.entry_toast_verification_resent)
             EntryToast.ServerError -> stringResource(R.string.entry_toast_server_error)
+            EntryToast.SocialFailed -> stringResource(R.string.entry_toast_social_failed)
         }
 
     Row(
@@ -442,3 +458,9 @@ private fun EntryToastBanner(
 
 private fun EntryStep.showsTripChip(): Boolean =
     this == EntryStep.Email || this == EntryStep.Password
+
+private fun (() -> Unit).withKeyboardHidden(keyboard: SoftwareKeyboardController?): () -> Unit =
+    {
+        keyboard?.hide()
+        this()
+    }

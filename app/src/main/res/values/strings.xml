@@ -131,6 +131,8 @@
     <string name="entry_reset_my_password">Reset my password</string>
     <string name="entry_offline_line">You\'re offline. Connect to the internet to sign in.</string>
     <string name="entry_toast_server_error">Something went wrong on our side. Try again in a moment.</string>
+    <string name="entry_toast_social_failed">That sign-in isn\'t working right now. Try again, or use your email.</string>
+    <string name="entry_continue_with_google">Continue with Google</string>
 
     <string name="entry_create_title">Create your account</string>
     <string name="entry_create_subtitle">We\'ll make an account for %1$s. Two more things, then you\'re back to joining the trip.</string>

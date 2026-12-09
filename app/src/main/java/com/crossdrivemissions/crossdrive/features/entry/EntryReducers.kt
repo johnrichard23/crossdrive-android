@@ -59,6 +59,7 @@ internal fun reducePasswordChanged(
 }
 
 internal fun reduceSubmitEmail(current: EntryUiState): EntryUiState {
+    if (current.isSubmitting) return current
     val trimmed = current.email.trim()
     val error = EntryValidation.validateEmail(trimmed)
     return if (error != null) {

@@ -127,6 +127,8 @@ fun RootScreen(
                             ),
                     )
                 val entryState by entryViewModel.uiState.collectAsStateWithLifecycle()
+                // The Activity, which Credential Manager needs to show Google's screen.
+                val activityContext = LocalContext.current
                 LaunchedEffect(state.isOffline) {
                     entryViewModel.setOffline(state.isOffline)
                 }
@@ -135,6 +137,12 @@ fun RootScreen(
                     trip = gate.trip,
                     onDismiss = { container.coordinator.dismissAccountGate() },
                     onAction = entryViewModel::onAction,
+                    onGoogle =
+                        if (container.googleSignIn.isAvailable) {
+                            { entryViewModel.onSocialSignIn { container.googleSignIn.signIn(activityContext) } }
+                        } else {
+                            null
+                        },
                 )
             }
         }
