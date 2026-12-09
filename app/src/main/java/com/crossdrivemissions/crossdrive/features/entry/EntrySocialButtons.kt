@@ -33,6 +33,7 @@ import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 internal fun EntrySocialButtons(
     enabled: Boolean,
     onGoogle: (() -> Unit)?,
+    onFacebook: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CrossdriveTheme.spacing
@@ -51,6 +52,14 @@ internal fun EntrySocialButtons(
                     label = stringResource(R.string.entry_continue_with_google),
                     enabled = enabled,
                     onClick = onGoogle,
+                )
+            }
+            if (onFacebook != null) {
+                LogoDisc(
+                    logo = R.drawable.ic_facebook_logo,
+                    label = stringResource(R.string.entry_continue_with_facebook),
+                    enabled = enabled,
+                    onClick = onFacebook,
                 )
             }
         }

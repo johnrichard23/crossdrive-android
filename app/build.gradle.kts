@@ -48,6 +48,8 @@ android {
                 "GOOGLE_SERVER_CLIENT_ID",
                 "\"${debugEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
             )
+            resValue("string", "facebook_app_id", debugEnv.getProperty("FACEBOOK_APP_ID", ""))
+            resValue("string", "facebook_client_token", debugEnv.getProperty("FACEBOOK_CLIENT_TOKEN", ""))
         }
         create("staging") {
             initWith(getByName("release"))
@@ -64,6 +66,8 @@ android {
                 "GOOGLE_SERVER_CLIENT_ID",
                 "\"${stagingEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
             )
+            resValue("string", "facebook_app_id", stagingEnv.getProperty("FACEBOOK_APP_ID", ""))
+            resValue("string", "facebook_client_token", stagingEnv.getProperty("FACEBOOK_CLIENT_TOKEN", ""))
         }
         release {
             isMinifyEnabled = true
@@ -81,6 +85,8 @@ android {
                 "GOOGLE_SERVER_CLIENT_ID",
                 "\"${releaseEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
             )
+            resValue("string", "facebook_app_id", releaseEnv.getProperty("FACEBOOK_APP_ID", ""))
+            resValue("string", "facebook_client_token", releaseEnv.getProperty("FACEBOOK_CLIENT_TOKEN", ""))
         }
     }
 
@@ -148,6 +154,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
+    implementation(libs.facebook.login)
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

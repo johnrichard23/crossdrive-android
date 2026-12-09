@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsToggleable
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -49,6 +51,38 @@ class EntrySheetTest {
             .performClick()
 
         assertEquals(1, googleTaps)
+    }
+
+    @Test
+    fun facebookButtonShowsBesideGoogleAndOpensFacebook() {
+        var facebookTaps = 0
+        composeRule.setContent {
+            CrossdriveTheme {
+                EntrySheetContent(
+                    state = EntryUiState(),
+                    trip = null,
+                    onDismiss = {},
+                    onAction = {},
+                    onGoogle = {},
+                    onFacebook = { facebookTaps += 1 },
+                )
+            }
+        }
+
+        val googleNode = composeRule.onNodeWithContentDescription("Continue with Google")
+        val facebookNode = composeRule.onNodeWithContentDescription("Continue with Facebook")
+
+        googleNode.assertIsDisplayed()
+        facebookNode.assertHeightIsAtLeast(48.dp)
+
+        val googleBounds = googleNode.getUnclippedBoundsInRoot()
+        val facebookBounds = facebookNode.getUnclippedBoundsInRoot()
+        assertEquals(googleBounds.top, facebookBounds.top)
+        assertTrue(facebookBounds.left >= googleBounds.right)
+
+        facebookNode.performClick()
+
+        assertEquals(1, facebookTaps)
     }
 
     @Test

@@ -7,6 +7,7 @@ enum class SocialProvider(
     val id: String,
 ) {
     Google("google"),
+    Facebook("facebook"),
 }
 
 /**
@@ -15,9 +16,11 @@ enum class SocialProvider(
  */
 data class SocialCredential(
     val provider: SocialProvider,
-    /** The provider's signed identity token. */
+    /** The provider's signed identity token (or its access token, when that is all it gave). */
     val token: String,
     val nonce: String? = null,
+    /** Set only when [token] is not an identity token, so the server can ask the provider. */
+    val accessToken: String? = null,
 ) {
     override fun toString(): String = "SocialCredential(provider=$provider)"
 }
