@@ -290,7 +290,7 @@ private fun EntryEmailStep(
 
         EntryPrimaryButton(
             label = stringResource(R.string.entry_continue),
-            enabled = true,
+            enabled = !state.isSubmitting,
             isLoading = false,
             loadingLabel = stringResource(R.string.entry_continue),
             onClick = { onSubmitAction(EntryAction.SubmitEmail) },

@@ -60,6 +60,22 @@ class EntryViewModelSocialTest {
         }
 
     @Test
+    fun `email Continue is ignored while social sign-in is in flight`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val gate = CompletableDeferred<SocialCredential>()
+            val vm = newViewModel(FakeAuthSession())
+            vm.onAction(EntryAction.EmailChanged("joy@example.com"))
+            val emailStep = vm.uiState.value.step
+
+            vm.onSocialSignIn { gate.await() }
+            runCurrent()
+            vm.onAction(EntryAction.SubmitEmail)
+
+            assertEquals(emailStep, vm.uiState.value.step)
+            gate.cancel()
+        }
+
+    @Test
     fun `social sign-in ignores a second tap while the first is in flight`() =
         runTest(mainDispatcherRule.dispatcher) {
             val gate = CompletableDeferred<SocialCredential>()

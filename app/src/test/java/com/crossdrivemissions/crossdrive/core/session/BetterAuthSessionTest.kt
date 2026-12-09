@@ -22,6 +22,28 @@ class BetterAuthSessionTest {
 
             assertTrue(result.isSuccess)
             assertEquals("tok-g", session.accessToken())
+            assertEquals(SessionState.SignedIn(AuthUser("u1", "joy@example.com", "Joy")), session.state.value)
+        }
+
+    @Test
+    fun `a session write cut off after the token never restores the previous user`() =
+        runTest {
+            val store = InMemorySecretStore(failPutFor = "auth_session_user")
+            store.seed("auth_session_token", "tok-old")
+            store.seed("auth_session_user", """{"id":"u0","email":"old@example.com","name":"Old"}""")
+            val api =
+                FakeAccountApi(
+                    socialBlock = { AuthResult(token = "tok-new", user = AuthUser("u1", "joy@example.com", "Joy")) },
+                )
+
+            runCatching {
+                BetterAuthSession(accountApi = api, secretStore = store)
+                    .signIn(SocialCredential(provider = SocialProvider.Google, token = "id-1"))
+            }
+            val coldStart = BetterAuthSession(accountApi = api, secretStore = store)
+            coldStart.restore()
+
+            assertEquals(SessionState.SignedOut, coldStart.state.value)
         }
 
     @Test
@@ -99,8 +121,17 @@ class BetterAuthSessionTest {
             assertTrue(store.isEmpty)
         }
 
-    private class InMemorySecretStore : SecretStore {
+    private class InMemorySecretStore(
+        private val failPutFor: String? = null,
+    ) : SecretStore {
         private val map = linkedMapOf<String, String>()
+
+        fun seed(
+            key: String,
+            value: String,
+        ) {
+            map[key] = value
+        }
         val isEmpty: Boolean
             get() = map.isEmpty()
 
@@ -110,6 +141,7 @@ class BetterAuthSessionTest {
             key: String,
             value: String,
         ) {
+            check(key != failPutFor) { "write failed" }
             map[key] = value
         }
 

@@ -155,6 +155,8 @@ class BetterAuthSession(
         token: String,
         user: AuthUser,
     ) {
+        // Two separate writes: drop the old user first so a cut-off write can't pair the new token with it.
+        secretStore.remove(KEY_USER)
         secretStore.put(KEY_TOKEN, token)
         secretStore.put(
             KEY_USER,

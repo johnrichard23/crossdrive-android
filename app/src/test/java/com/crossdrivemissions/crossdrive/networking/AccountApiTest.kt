@@ -1,6 +1,7 @@
 package com.crossdrivemissions.crossdrive.networking
 
 import com.crossdrivemissions.crossdrive.core.session.AuthError
+import com.crossdrivemissions.crossdrive.core.session.AuthUser
 import com.crossdrivemissions.crossdrive.core.session.SocialCredential
 import com.crossdrivemissions.crossdrive.core.session.SocialProvider
 import com.crossdrivemissions.crossdrive.core.session.SignUpResult
@@ -33,12 +34,14 @@ class AccountApiTest {
             val result =
                 api.signInSocial(SocialCredential(provider = SocialProvider.Google, token = "id-1", nonce = "n-1"))
 
+            assertEquals(HttpMethod.POST, capturedRequest?.method)
             assertEquals("api/auth/sign-in/social", capturedRequest?.path)
             assertEquals(
                 """{"provider":"google","idToken":{"token":"id-1","nonce":"n-1"}}""",
                 capturedRequest?.body,
             )
             assertEquals("tok-g", result.token)
+            assertEquals(AuthUser("u1", "joy@example.com", "Joy"), result.user)
         }
 
     @Test

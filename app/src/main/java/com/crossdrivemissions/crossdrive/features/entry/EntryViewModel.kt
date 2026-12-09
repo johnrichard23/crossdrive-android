@@ -3,6 +3,7 @@ package com.crossdrivemissions.crossdrive.features.entry
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.crossdrivemissions.crossdrive.core.AppLog
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.session.AuthError
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
@@ -72,6 +73,7 @@ class EntryViewModel(
                     @Suppress("TooGenericExceptionCaught") error: Exception,
                 ) {
                     // A vendor SDK can throw its own types; never let one crash the sheet.
+                    AppLog.warn(domain = "social_sign_in", code = error::class.simpleName ?: "unexpected")
                     Result.failure(SocialSignInError.Failed(cause = error))
                 }
             },
