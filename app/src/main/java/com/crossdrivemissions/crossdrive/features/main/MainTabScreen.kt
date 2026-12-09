@@ -96,6 +96,7 @@ fun MainTabScreen(
         onBack: () -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
+    ministriesContent: @Composable () -> Unit = { DefaultTabEmptyPanel(MainTab.Ministries) },
     profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
@@ -171,7 +172,7 @@ fun MainTabScreen(
                             navController = ministriesNav,
                             startRoute = MinistriesRootRoute,
                             modifier = Modifier.padding(innerPadding),
-                        ) { DefaultTabEmptyPanel(MainTab.Ministries) }
+                        ) { ministriesContent() }
                     MainTab.Pray ->
                         TabRootGraph(
                             navController = prayNav,

@@ -53,6 +53,7 @@ import com.crossdrivemissions.crossdrive.features.home.HomeSampleData
 import com.crossdrivemissions.crossdrive.features.home.HomeScreen
 import com.crossdrivemissions.crossdrive.features.home.HomeUiState
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
+import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
@@ -401,6 +402,7 @@ private fun MainFlowContent(
                 onDismissToast = tripViewModel::consumeToast,
             )
         },
+        ministriesContent = { GuestMinistriesTab(isOffline = state.isOffline) },
         profileContent = { onOpenNotifications ->
             var profileToast by remember { mutableStateOf<String?>(null) }
             val noBrowserMessage = stringResource(R.string.profile_toast_no_browser)
