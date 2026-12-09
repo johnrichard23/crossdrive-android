@@ -13,6 +13,7 @@ import com.crossdrivemissions.crossdrive.core.session.SocialSignInError
 import com.facebook.CallbackManager
 import com.facebook.FacebookCallback
 import com.facebook.FacebookException
+import com.facebook.FacebookSdk
 import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -25,14 +26,15 @@ import kotlin.coroutines.resumeWithException
  * checks with Facebook. The SDK's own copy is cleared right after.
  */
 class FacebookSocialSignIn(
-    appId: String,
-    clientToken: String,
+    private val appId: String,
+    private val clientToken: String,
 ) : SocialSignIn {
     override val isAvailable: Boolean = appId.isNotBlank() && clientToken.isNotBlank()
 
     override suspend fun signIn(activityContext: Context): SocialCredential {
         if (!isAvailable) throw SocialSignInError.NotConfigured()
         val activity = activityContext.findActivity() ?: throw SocialSignInError.Failed()
+        ensureInitialized(activity.applicationContext)
         val manager = LoginManager.getInstance()
         val callbackManager = CallbackManager.Factory.create()
         return try {
@@ -79,6 +81,8 @@ class FacebookSocialSignIn(
                         }
                     },
                 )
+                // ComponentActivity is an ActivityResultRegistryOwner, so LoginManager delivers
+                // the result directly to callbackManager via ActivityResultRegistry.
                 manager.logIn(activity, callbackManager, PERMISSIONS)
             }
         } finally {
@@ -86,6 +90,17 @@ class FacebookSocialSignIn(
             // Clearing the SDK's copy must never replace the login result.
             runCatching { manager.logOut() }
         }
+    }
+
+    private fun ensureInitialized(appContext: Context) {
+        if (FacebookSdk.isInitialized()) return
+        FacebookSdk.setApplicationId(appId)
+        FacebookSdk.setClientToken(clientToken)
+        FacebookSdk.setAutoLogAppEventsEnabled(false)
+        FacebookSdk.setAdvertiserIDCollectionEnabled(false)
+        @Suppress("DEPRECATION")
+        FacebookSdk.sdkInitialize(appContext)
+        FacebookSdk.fullyInitialize()
     }
 
     private fun Context.findActivity(): ComponentActivity? =
