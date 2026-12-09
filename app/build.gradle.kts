@@ -43,6 +43,11 @@ android {
             buildConfigField("String", "BUILD_FLAVOR", "\"debug\"")
             buildConfigField("String", "API_BASE_URL", "\"${debugEnv.getProperty("API_BASE_URL")}\"")
             buildConfigField("String", "DEEP_LINK_SCHEME", "\"${debugEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField(
+                "String",
+                "GOOGLE_SERVER_CLIENT_ID",
+                "\"${debugEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
+            )
         }
         create("staging") {
             initWith(getByName("release"))
@@ -54,6 +59,11 @@ android {
             buildConfigField("String", "BUILD_FLAVOR", "\"staging\"")
             buildConfigField("String", "API_BASE_URL", "\"${stagingEnv.getProperty("API_BASE_URL")}\"")
             buildConfigField("String", "DEEP_LINK_SCHEME", "\"${stagingEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField(
+                "String",
+                "GOOGLE_SERVER_CLIENT_ID",
+                "\"${stagingEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
+            )
         }
         release {
             isMinifyEnabled = true
@@ -66,6 +76,11 @@ android {
             buildConfigField("String", "BUILD_FLAVOR", "\"release\"")
             buildConfigField("String", "API_BASE_URL", "\"${releaseEnv.getProperty("API_BASE_URL")}\"")
             buildConfigField("String", "DEEP_LINK_SCHEME", "\"${releaseEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField(
+                "String",
+                "GOOGLE_SERVER_CLIENT_ID",
+                "\"${releaseEnv.getProperty("GOOGLE_SERVER_CLIENT_ID", "")}\"",
+            )
         }
     }
 
@@ -130,6 +145,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

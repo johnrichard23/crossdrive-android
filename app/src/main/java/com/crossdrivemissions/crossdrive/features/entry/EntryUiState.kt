@@ -15,6 +15,7 @@ enum class EntryToast {
     NoMailApp,
     VerificationResent,
     ServerError,
+    SocialFailed,
 }
 
 sealed interface EntryAction {

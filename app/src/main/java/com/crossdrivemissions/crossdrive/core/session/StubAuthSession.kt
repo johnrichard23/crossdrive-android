@@ -26,6 +26,12 @@ class StubAuthSession(
         return Result.success(user)
     }
 
+    override suspend fun signIn(credential: SocialCredential): Result<AuthUser> {
+        val user = AuthUser(id = "stub-user", email = "member@example.com", name = "CrossDrive Member")
+        _state.value = SessionState.SignedIn(user)
+        return Result.success(user)
+    }
+
     override suspend fun signUp(
         name: String,
         email: String,

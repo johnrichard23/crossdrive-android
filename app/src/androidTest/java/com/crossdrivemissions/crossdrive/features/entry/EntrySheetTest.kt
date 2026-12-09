@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +24,32 @@ import org.junit.Test
 class EntrySheetTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun googleButtonShowsOnlyWhenSetUpAndOpensGoogle() {
+        var googleTaps = 0
+        var hasGoogle by mutableStateOf(false)
+        composeRule.setContent {
+            CrossdriveTheme {
+                EntrySheetContent(
+                    state = EntryUiState(),
+                    trip = null,
+                    onDismiss = {},
+                    onAction = {},
+                    onGoogle = if (hasGoogle) ({ googleTaps += 1 }) else null,
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Continue with Google").assertDoesNotExist()
+        hasGoogle = true
+        composeRule
+            .onNodeWithContentDescription("Continue with Google")
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(1, googleTaps)
+    }
 
     @Test
     fun rendersEmailStepWithTripChipAndAccessibleTouchTargets() {

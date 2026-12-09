@@ -1,6 +1,8 @@
 package com.crossdrivemissions.crossdrive.networking
 
 import com.crossdrivemissions.crossdrive.core.session.AuthError
+import com.crossdrivemissions.crossdrive.core.session.SocialCredential
+import com.crossdrivemissions.crossdrive.core.session.SocialProvider
 import com.crossdrivemissions.crossdrive.core.session.SignUpResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -9,6 +11,36 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AccountApiTest {
+    @Test
+    fun `signInSocial posts the provider and id token and decodes token and user`() =
+        runTest {
+            var capturedRequest: HttpRequest? = null
+            val api =
+                RemoteAccountApi(
+                    client =
+                        FakeHttpClient { request ->
+                            capturedRequest = request
+                            HttpResponse(
+                                statusCode = 200,
+                                body =
+                                    """{"token":"tok-g","user":""" +
+                                        """{"id":"u1","email":"joy@example.com","name":"Joy"}}""",
+                            )
+                        },
+                    origin = "https://api.example.com",
+                )
+
+            val result =
+                api.signInSocial(SocialCredential(provider = SocialProvider.Google, token = "id-1", nonce = "n-1"))
+
+            assertEquals("api/auth/sign-in/social", capturedRequest?.path)
+            assertEquals(
+                """{"provider":"google","idToken":{"token":"id-1","nonce":"n-1"}}""",
+                capturedRequest?.body,
+            )
+            assertEquals("tok-g", result.token)
+        }
+
     @Test
     fun `signIn posts credentials with Origin header and decodes token and user`() =
         runTest {

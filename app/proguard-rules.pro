@@ -20,3 +20,9 @@
 -keepclasseswithmembers class com.crossdrivemissions.crossdrive.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Credential Manager (Sign in with Google) loads its Play services provider by reflection.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** {
+  *;
+}

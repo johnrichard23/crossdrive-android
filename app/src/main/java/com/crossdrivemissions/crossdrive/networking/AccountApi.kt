@@ -4,6 +4,7 @@ import com.crossdrivemissions.crossdrive.core.session.AuthError
 import com.crossdrivemissions.crossdrive.core.session.AuthResult
 import com.crossdrivemissions.crossdrive.core.session.AuthUser
 import com.crossdrivemissions.crossdrive.core.session.SignUpResult
+import com.crossdrivemissions.crossdrive.core.session.SocialCredential
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
@@ -18,6 +19,12 @@ interface AccountApi {
         email: String,
         password: String,
     ): AuthResult
+
+    /**
+     * `POST api/auth/sign-in/social`: signs in with a provider's identity token,
+     * which the server checks with the provider.
+     */
+    suspend fun signInSocial(credential: SocialCredential): AuthResult
 
     /**
      * `POST api/auth/sign-up/email`: creates an account or requests verification.
@@ -73,6 +80,32 @@ class RemoteAccountApi(
             }
         val dto = decode<AuthResponseDto>(response.body)
         return mapAuthResult(dto) ?: throw AuthError.ServerError()
+    }
+
+    override suspend fun signInSocial(credential: SocialCredential): AuthResult {
+        val payload =
+            json.encodeToString(
+                SocialSignInRequestDto(
+                    provider = credential.provider.id,
+                    idToken =
+                        SocialSignInRequestDto.IdTokenDto(
+                            token = credential.token,
+                            nonce = credential.nonce,
+                        ),
+                ),
+            )
+        val response =
+            sendAuth {
+                client.send(
+                    HttpRequest(
+                        method = HttpMethod.POST,
+                        path = PATH_SIGN_IN_SOCIAL,
+                        body = payload,
+                        headers = originHeaders(origin),
+                    ),
+                )
+            }
+        return mapAuthResult(decode<AuthResponseDto>(response.body)) ?: throw AuthError.ServerError()
     }
 
     override suspend fun signUp(
@@ -205,6 +238,7 @@ class RemoteAccountApi(
 
     companion object {
         private const val PATH_SIGN_IN = "api/auth/sign-in/email"
+        private const val PATH_SIGN_IN_SOCIAL = "api/auth/sign-in/social"
         private const val PATH_SIGN_UP = "api/auth/sign-up/email"
         private const val PATH_SEND_VERIFICATION = "api/auth/send-verification-email"
         private const val PATH_FORGET_PASSWORD = "api/auth/forget-password"

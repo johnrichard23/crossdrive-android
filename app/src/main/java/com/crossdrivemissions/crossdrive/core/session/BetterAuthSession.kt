@@ -24,7 +24,7 @@ class BetterAuthSession(
     override suspend fun restore() {
         val token = secretStore.get(KEY_TOKEN)?.trim()?.takeIf { it.isNotEmpty() }
         val userRaw = secretStore.get(KEY_USER)?.trim()?.takeIf { it.isNotEmpty() }
-        val user = userRaw?.let(::decodeUser)
+        val user = userRaw?.let { decodeUser(json, it) }
         if (token != null && user != null) {
             _state.value = SessionState.SignedIn(user)
         } else {
@@ -63,6 +63,18 @@ class BetterAuthSession(
     ): Result<AuthUser> =
         try {
             val result = accountApi.signIn(email = email, password = password)
+            saveSession(token = result.token, user = result.user)
+            _state.value = SessionState.SignedIn(result.user)
+            Result.success(result.user)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: AuthError) {
+            Result.failure(error)
+        }
+
+    override suspend fun signIn(credential: SocialCredential): Result<AuthUser> =
+        try {
+            val result = accountApi.signInSocial(credential)
             saveSession(token = result.token, user = result.user)
             _state.value = SessionState.SignedIn(result.user)
             Result.success(result.user)
@@ -150,15 +162,18 @@ class BetterAuthSession(
         )
     }
 
-    private fun decodeUser(raw: String): AuthUser? =
-        runCatching { json.decodeFromString<AuthUserDto>(raw) }.getOrNull()?.let { dto ->
-            val id = dto.id?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            val email = dto.email?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            AuthUser(id = id, email = email, name = dto.name?.trim().orEmpty())
-        }
-
     private companion object {
         const val KEY_TOKEN = "auth_session_token"
         const val KEY_USER = "auth_session_user"
     }
 }
+
+private fun decodeUser(
+    json: Json,
+    raw: String,
+): AuthUser? =
+    runCatching { json.decodeFromString<AuthUserDto>(raw) }.getOrNull()?.let { dto ->
+        val id = dto.id?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val email = dto.email?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        AuthUser(id = id, email = email, name = dto.name?.trim().orEmpty())
+    }

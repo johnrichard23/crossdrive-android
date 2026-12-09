@@ -4,8 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
+import com.crossdrivemissions.crossdrive.core.session.AuthError
 import com.crossdrivemissions.crossdrive.core.session.AuthSession
 import com.crossdrivemissions.crossdrive.core.session.SignUpOutcome
+import com.crossdrivemissions.crossdrive.core.session.SocialCredential
+import com.crossdrivemissions.crossdrive.core.session.SocialSignInError
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +45,41 @@ class EntryViewModel(
             }
             else -> _uiState.update { reduceSyncAction(it, action) }
         }
+    }
+
+    /** Runs [obtain] (the provider's own screen), then signs in with what it gave. */
+    fun onSocialSignIn(obtain: suspend () -> SocialCredential) {
+        val current = _uiState.value
+        if (current.isSubmitting || current.isOffline) return
+        _uiState.update { it.copy(isSubmitting = true, showInvalidCredentials = false, toast = null) }
+        launchEntryRequest(
+            onError = { state, error ->
+                when (error) {
+                    is SocialSignInError.Cancelled -> state.copy(isSubmitting = false)
+                    is SocialSignInError, is AuthError.InvalidCredentials, is AuthError.AccountLocked ->
+                        state.copy(isSubmitting = false, toast = EntryToast.SocialFailed)
+                    else -> mapEntryFailure(state, error, "social_failed")
+                }
+            },
+            block = {
+                try {
+                    authSession.signIn(obtain())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: SocialSignInError) {
+                    Result.failure(error)
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") error: Exception,
+                ) {
+                    // A vendor SDK can throw its own types; never let one crash the sheet.
+                    Result.failure(SocialSignInError.Failed(cause = error))
+                }
+            },
+            onSuccess = {
+                unverifiedCredentials = null
+                onAuthenticated()
+            },
+        )
     }
 
     override fun onCleared() {

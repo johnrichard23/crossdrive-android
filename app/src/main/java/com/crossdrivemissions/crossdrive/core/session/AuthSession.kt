@@ -24,6 +24,10 @@ interface AuthSession {
         password: String,
     ): Result<AuthUser>
 
+    /** Signs in with what a provider such as Google handed back. */
+    suspend fun signIn(credential: SocialCredential): Result<AuthUser> =
+        Result.failure(SocialSignInError.NotConfigured())
+
     suspend fun signUp(
         name: String,
         email: String,
