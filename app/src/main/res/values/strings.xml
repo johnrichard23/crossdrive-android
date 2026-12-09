@@ -369,4 +369,24 @@
     <string name="profile_notifications_off_body">You can turn them on in Settings.</string>
     <string name="profile_open_settings">Open Settings</string>
     <string name="profile_toast_no_browser">No browser or Messenger app found on this device.</string>
+
+    <!-- Ministries (matching iOS MinistriesView & S34-Ministries canvas) -->
+    <string name="ministries_all">All</string>
+    <string name="ministries_kind_bible_study">Bible studies</string>
+    <string name="ministries_kind_school">Send a kid to school</string>
+    <string name="ministries_kind_skill">Teach a skill</string>
+    <string name="ministries_kind_other">More ministries</string>
+    <string name="ministries_bible_study_subtitle_schedule">%1$s, in %2$d places.</string>
+    <string name="ministries_bible_study_subtitle_places">In %1$d places.</string>
+    <string name="ministries_skill_subtitle">Programs and workshops we run with partners for the community.</string>
+    <string name="ministries_fund_progress_highlight">%1$d of %2$d</string>
+    <string name="ministries_fund_progress_body">%1$s kids are paid for this year</string>
+    <string name="ministries_fund_give_cta">Give to the school fund</string>
+    <string name="ministries_skill_partner">With %1$s</string>
+    <string name="ministries_empty_title">No ministries yet.</string>
+    <string name="ministries_empty_body">Our ministries will show here.</string>
+    <string name="ministries_error_title">Couldn\'t load Ministries</string>
+    <string name="ministries_error_body">Check your connection, then try again.</string>
+    <string name="ministries_loading_a11y">Loading ministries</string>
+    <string name="ministries_toast_give_coming">Giving is coming in the next update.</string>
 </resources>
