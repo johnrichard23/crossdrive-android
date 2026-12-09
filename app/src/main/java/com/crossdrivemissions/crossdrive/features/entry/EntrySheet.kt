@@ -53,6 +53,7 @@ fun EntrySheet(
     onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
     onGoogle: (() -> Unit)? = null,
+    onFacebook: (() -> Unit)? = null,
 ) {
     SecureScreenEffect()
 
@@ -87,6 +88,7 @@ fun EntrySheet(
             onDismiss = onDismiss,
             onAction = onAction,
             onGoogle = onGoogle,
+            onFacebook = onFacebook,
         )
     }
 }
@@ -99,6 +101,7 @@ internal fun EntrySheetContent(
     onAction: (EntryAction) -> Unit,
     modifier: Modifier = Modifier,
     onGoogle: (() -> Unit)? = null,
+    onFacebook: (() -> Unit)? = null,
 ) {
     val spacing = CrossdriveTheme.spacing
     val keyboard = LocalSoftwareKeyboardController.current
@@ -160,6 +163,7 @@ internal fun EntrySheetContent(
                 hasTrip = trip != null,
                 onAction = onAction,
                 onGoogle = onGoogle,
+                onFacebook = onFacebook,
             )
         }
     }
@@ -171,6 +175,7 @@ private fun EntryStepBody(
     hasTrip: Boolean,
     onAction: (EntryAction) -> Unit,
     onGoogle: (() -> Unit)?,
+    onFacebook: (() -> Unit)?,
 ) {
     val motion = CrossdriveTheme.motion
     val keyboard = LocalSoftwareKeyboardController.current
@@ -192,6 +197,7 @@ private fun EntryStepBody(
                     onAction = onAction,
                     onSubmitAction = hideKeyboardAndAct,
                     onGoogle = onGoogle?.withKeyboardHidden(keyboard),
+                    onFacebook = onFacebook?.withKeyboardHidden(keyboard),
                 )
             EntryStep.Password ->
                 EntryPasswordStep(
@@ -254,6 +260,7 @@ private fun EntryEmailStep(
     onAction: (EntryAction) -> Unit,
     onSubmitAction: (EntryAction) -> Unit,
     onGoogle: (() -> Unit)?,
+    onFacebook: (() -> Unit)?,
 ) {
     val colors = CrossdriveTheme.colors
     val typography = CrossdriveTheme.typography
@@ -296,10 +303,11 @@ private fun EntryEmailStep(
             onClick = { onSubmitAction(EntryAction.SubmitEmail) },
         )
 
-        if (onGoogle != null) {
+        if (onGoogle != null || onFacebook != null) {
             EntrySocialButtons(
                 enabled = !state.isSubmitting && !state.isOffline,
                 onGoogle = onGoogle,
+                onFacebook = onFacebook,
             )
         } else {
             EntryOrDivider()

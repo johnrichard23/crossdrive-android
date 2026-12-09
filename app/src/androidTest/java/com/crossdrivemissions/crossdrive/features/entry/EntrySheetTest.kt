@@ -52,6 +52,31 @@ class EntrySheetTest {
     }
 
     @Test
+    fun facebookButtonShowsBesideGoogleAndOpensFacebook() {
+        var facebookTaps = 0
+        composeRule.setContent {
+            CrossdriveTheme {
+                EntrySheetContent(
+                    state = EntryUiState(),
+                    trip = null,
+                    onDismiss = {},
+                    onAction = {},
+                    onGoogle = {},
+                    onFacebook = { facebookTaps += 1 },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Continue with Google").assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription("Continue with Facebook")
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(1, facebookTaps)
+    }
+
+    @Test
     fun rendersEmailStepWithTripChipAndAccessibleTouchTargets() {
         composeRule.setContent {
             CrossdriveTheme {

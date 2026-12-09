@@ -17,6 +17,7 @@ internal data class SocialSignInRequestDto(
     data class IdTokenDto(
         val token: String,
         val nonce: String? = null,
+        val accessToken: String? = null,
     )
 }
 

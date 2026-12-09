@@ -143,6 +143,12 @@ fun RootScreen(
                         } else {
                             null
                         },
+                    onFacebook =
+                        if (container.facebookSignIn.isAvailable) {
+                            { entryViewModel.onSocialSignIn { container.facebookSignIn.signIn(activityContext) } }
+                        } else {
+                            null
+                        },
                 )
             }
         }

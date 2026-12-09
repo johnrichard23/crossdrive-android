@@ -91,6 +91,7 @@ class RemoteAccountApi(
                         SocialSignInRequestDto.IdTokenDto(
                             token = credential.token,
                             nonce = credential.nonce,
+                            accessToken = credential.accessToken,
                         ),
                 ),
             )

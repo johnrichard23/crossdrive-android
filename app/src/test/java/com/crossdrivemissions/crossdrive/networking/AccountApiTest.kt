@@ -42,6 +42,35 @@ class AccountApiTest {
         }
 
     @Test
+    fun `signInSocial sends a Facebook access token in the accessToken field`() =
+        runTest {
+            var capturedRequest: HttpRequest? = null
+            val api =
+                RemoteAccountApi(
+                    client =
+                        FakeHttpClient { request ->
+                            capturedRequest = request
+                            HttpResponse(
+                                statusCode = 200,
+                                body =
+                                    """{"token":"tok-f","user":""" +
+                                        """{"id":"u1","email":"joy@example.com","name":"Joy"}}""",
+                            )
+                        },
+                    origin = "https://api.example.com",
+                )
+
+            api.signInSocial(
+                SocialCredential(provider = SocialProvider.Facebook, token = "at-1", accessToken = "at-1"),
+            )
+
+            assertEquals(
+                """{"provider":"facebook","idToken":{"token":"at-1","accessToken":"at-1"}}""",
+                capturedRequest?.body,
+            )
+        }
+
+    @Test
     fun `signIn posts credentials with Origin header and decodes token and user`() =
         runTest {
             var capturedRequest: HttpRequest? = null
