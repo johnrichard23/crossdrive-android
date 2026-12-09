@@ -93,13 +93,16 @@ class FacebookSocialSignIn(
     }
 
     private fun ensureInitialized(appContext: Context) {
-        if (FacebookSdk.isInitialized()) return
-        FacebookSdk.setApplicationId(appId)
-        FacebookSdk.setClientToken(clientToken)
-        FacebookSdk.setAutoLogAppEventsEnabled(false)
-        FacebookSdk.setAdvertiserIDCollectionEnabled(false)
-        @Suppress("DEPRECATION")
-        FacebookSdk.sdkInitialize(appContext)
+        if (!FacebookSdk.isInitialized()) {
+            FacebookSdk.setApplicationId(appId)
+            FacebookSdk.setClientToken(clientToken)
+            FacebookSdk.setAutoLogAppEventsEnabled(false)
+            FacebookSdk.setAdvertiserIDCollectionEnabled(false)
+            @Suppress("DEPRECATION")
+            FacebookSdk.sdkInitialize(appContext)
+        }
+        // AutoInitEnabled=false leaves the SDK half set up even after its startup provider runs;
+        // login's Graph calls need this flag. It turns on no app events or advertiser ID.
         FacebookSdk.fullyInitialize()
     }
 
