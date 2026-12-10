@@ -35,7 +35,10 @@ data class MinistriesUiState(
 }
 
 @Composable
-fun GuestMinistriesTab(isOffline: Boolean) {
+fun GuestMinistriesTab(
+    isOffline: Boolean,
+    onOpenMinistry: (String) -> Unit,
+) {
     var selectedKind by remember { mutableStateOf<MinistryKind?>(null) }
     var ministriesToast by remember { mutableStateOf<String?>(null) }
     val giveComingMessage = stringResource(R.string.ministries_toast_give_coming)
@@ -52,6 +55,7 @@ fun GuestMinistriesTab(isOffline: Boolean) {
             ),
         onSelectKind = { selectedKind = it },
         onRetry = null,
+        onOpenMinistry = onOpenMinistry,
         onGive = { ministriesToast = giveComingMessage },
         toastMessage = ministriesToast,
         onDismissToast = { ministriesToast = null },
