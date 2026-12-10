@@ -126,6 +126,17 @@ data class CrossdriveSizes(
     val ministrySkillPhotoHeight: Dp = 210.dp,
     val ministrySkeletonChipWidth: Dp = 88.dp,
     val ministrySkeletonChipHeight: Dp = 36.dp,
+    val ministryDetailHeroHeight: Dp = 260.dp,
+    val ministryBackButtonSize: Dp = 48.dp,
+    val ministryPhotoCardWidth: Dp = 208.dp,
+    val ministryPhotoCardHeight: Dp = 148.dp,
+    val ministryUpdateThumbSize: Dp = 56.dp,
+    val ministryUpdateThumbRadius: Dp = 10.dp,
+    val ministrySkeletonStampWidth: Dp = 96.dp,
+    val ministrySkeletonStampHeight: Dp = 24.dp,
+    val ministrySkeletonTitleWidth: Dp = 260.dp,
+    val ministrySkeletonTitleHeight: Dp = 32.dp,
+    val ministrySkeletonLineWidth: Dp = 220.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

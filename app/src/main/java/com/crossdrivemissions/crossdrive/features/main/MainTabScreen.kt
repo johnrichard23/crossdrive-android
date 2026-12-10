@@ -38,6 +38,7 @@ import com.crossdrivemissions.crossdrive.components.CDOfflineBanner
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
 import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
+import com.crossdrivemissions.crossdrive.features.ministries.MinistriesTabGraph
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import kotlinx.serialization.Serializable
 
@@ -59,6 +60,11 @@ data class MyTripRoute(
 
 @Serializable
 data object MinistriesRootRoute
+
+@Serializable
+data class MinistryDetailRoute(
+    val ministryId: String,
+)
 
 @Serializable
 data object PrayRootRoute
@@ -96,7 +102,10 @@ fun MainTabScreen(
         onBack: () -> Unit,
     ) -> Unit = { _, _, _, _ -> },
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
-    ministriesContent: @Composable () -> Unit = { DefaultTabEmptyPanel(MainTab.Ministries) },
+    ministriesContent: @Composable (onOpenMinistry: (String) -> Unit) -> Unit = {
+        DefaultTabEmptyPanel(MainTab.Ministries)
+    },
+    ministryDetailContent: @Composable (ministryId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
     profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
@@ -108,11 +117,13 @@ fun MainTabScreen(
         val profileNav = rememberNavController()
         val homeEntry by homeNav.currentBackStackEntryAsState()
         val eventsEntry by eventsNav.currentBackStackEntryAsState()
+        val ministriesEntry by ministriesNav.currentBackStackEntryAsState()
         val profileEntry by profileNav.currentBackStackEntryAsState()
         val activeEntry =
             mapOf(
                 MainTab.Home to homeEntry,
                 MainTab.Events to eventsEntry,
+                MainTab.Ministries to ministriesEntry,
                 MainTab.Profile to profileEntry,
             )[selectedTab]
         val activeDest = activeEntry?.destination
@@ -121,6 +132,7 @@ fun MainTabScreen(
                 listOf(
                     EventDetailRoute::class,
                     MyTripRoute::class,
+                    MinistryDetailRoute::class,
                     ProfileNotificationsRoute::class,
                 ).any { activeDest.hasRoute(it) }
 
@@ -168,11 +180,12 @@ fun MainTabScreen(
                             myTripContent = myTripContent,
                         )
                     MainTab.Ministries ->
-                        TabRootGraph(
+                        MinistriesTabGraph(
                             navController = ministriesNav,
-                            startRoute = MinistriesRootRoute,
-                            modifier = Modifier.padding(innerPadding),
-                        ) { ministriesContent() }
+                            innerPadding = innerPadding,
+                            ministriesContent = ministriesContent,
+                            ministryDetailContent = ministryDetailContent,
+                        )
                     MainTab.Pray ->
                         TabRootGraph(
                             navController = prayNav,

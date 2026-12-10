@@ -389,4 +389,28 @@
     <string name="ministries_error_body">Check your connection, then try again.</string>
     <string name="ministries_loading_a11y">Loading ministries</string>
     <string name="ministries_toast_give_coming">Giving is coming in the next update.</string>
+    <string name="ministry_detail_back_a11y">Back to Ministries</string>
+    <string name="ministry_detail_this_school_year">This school year</string>
+    <string name="ministry_detail_photos_title">Photos</string>
+    <string name="ministry_detail_photos_consent">Shared with the families\' consent.</string>
+    <string name="ministry_detail_updates_title">Latest updates</string>
+    <string name="ministry_detail_pray_title">How to pray</string>
+    <string name="ministry_detail_pray_button">I prayed</string>
+    <string name="ministry_detail_prayed_button">You prayed</string>
+    <plurals name="ministry_detail_prayed_count">
+        <item quantity="one">%1$d person prayed</item>
+        <item quantity="other">%1$d people prayed</item>
+    </plurals>
+    <string name="ministry_detail_need_title">What\'s needed</string>
+    <string name="ministry_detail_raised_of">raised of %1$s</string>
+    <string name="ministry_detail_fund_raised_of_year">raised of %1$s this school year</string>
+    <string name="ministry_detail_fund_kids_paid">%1$s kids paid for</string>
+    <string name="ministry_detail_fund_to_go_highlight">%1$s</string>
+    <string name="ministry_detail_fund_to_go">%1$s to go</string>
+    <string name="ministry_detail_fund_costs_title">One kid for one month</string>
+    <string name="ministry_detail_give_to_ministry">Give to %1$s</string>
+    <string name="ministry_detail_give_minimum">One time, monthly or yearly, from %1$s</string>
+    <string name="ministry_detail_unavailable_title">This ministry isn\'t available.</string>
+    <string name="ministry_detail_unavailable_body">It may have been taken down. See the ministries that are open.</string>
+    <string name="ministry_detail_unavailable_cta">See ministries</string>
 </resources>
