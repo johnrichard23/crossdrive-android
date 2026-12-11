@@ -46,6 +46,20 @@ import kotlinx.serialization.Serializable
 data object HomeRootRoute
 
 @Serializable
+data object StoriesRoute
+
+@Serializable
+data class StoryDetailRoute(
+    val storyId: String,
+)
+
+@Serializable
+data class PhotoViewerRoute(
+    val storyId: String,
+    val startIndex: Int = 0,
+)
+
+@Serializable
 data object EventsRootRoute
 
 @Serializable
@@ -90,7 +104,22 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     resetToken: Int = 0,
     tabPopRootCounter: Int = 0,
-    homeContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Home) },
+    homeContent: @Composable (
+        onOpenEvent: (String) -> Unit,
+        onOpenStory: (String) -> Unit,
+        onSeeAllStories: () -> Unit,
+    ) -> Unit = { _, _, _ -> DefaultTabEmptyPanel(MainTab.Home) },
+    storiesContent: @Composable (
+        onBack: () -> Unit,
+        onOpenStory: (String) -> Unit,
+    ) -> Unit = { _, _ -> },
+    storyDetailContent: @Composable (
+        storyId: String,
+        onBack: () -> Unit,
+        onOpenPhotoViewer: (String, Int) -> Unit,
+        onOpenTrip: (String) -> Unit,
+    ) -> Unit = { _, _, _, _ -> },
+    photoViewerContent: @Composable (storyId: String, startIndex: Int, onClose: () -> Unit) -> Unit = { _, _, _ -> },
     eventsContent: @Composable (
         onOpenEvent: (String) -> Unit,
         onOpenMyTrip: (String) -> Unit,
@@ -132,6 +161,8 @@ fun MainTabScreen(
                 listOf(
                     EventDetailRoute::class,
                     MyTripRoute::class,
+                    StoryDetailRoute::class,
+                    PhotoViewerRoute::class,
                     MinistryDetailRoute::class,
                     ProfileNotificationsRoute::class,
                 ).any { activeDest.hasRoute(it) }
@@ -168,6 +199,9 @@ fun MainTabScreen(
                             navController = homeNav,
                             innerPadding = innerPadding,
                             homeContent = homeContent,
+                            storiesContent = storiesContent,
+                            storyDetailContent = storyDetailContent,
+                            photoViewerContent = photoViewerContent,
                             eventDetailContent = eventDetailContent,
                             myTripContent = myTripContent,
                         )
@@ -244,7 +278,22 @@ private fun ProfileTabGraph(
 private fun HomeTabGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,
-    homeContent: @Composable (onOpenEvent: (String) -> Unit) -> Unit,
+    homeContent: @Composable (
+        onOpenEvent: (String) -> Unit,
+        onOpenStory: (String) -> Unit,
+        onSeeAllStories: () -> Unit,
+    ) -> Unit,
+    storiesContent: @Composable (
+        onBack: () -> Unit,
+        onOpenStory: (String) -> Unit,
+    ) -> Unit,
+    storyDetailContent: @Composable (
+        storyId: String,
+        onBack: () -> Unit,
+        onOpenPhotoViewer: (String, Int) -> Unit,
+        onOpenTrip: (String) -> Unit,
+    ) -> Unit,
+    photoViewerContent: @Composable (storyId: String, startIndex: Int, onClose: () -> Unit) -> Unit,
     eventDetailContent: @Composable (
         eventId: String,
         source: EventDetailSource,
@@ -260,14 +309,55 @@ private fun HomeTabGraph(
     ) {
         composable<HomeRootRoute> {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                homeContent { eventId ->
-                    val onRoot =
-                        navController.currentBackStackEntry
-                            ?.destination
-                            ?.hasRoute<HomeRootRoute>() == true
-                    if (onRoot) {
-                        navController.navigate(EventDetailRoute(eventId))
+                homeContent(
+                    { eventId ->
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<HomeRootRoute>() == true) {
+                            navController.navigate(EventDetailRoute(eventId))
+                        }
+                    },
+                    { storyId ->
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<HomeRootRoute>() == true) {
+                            navController.navigate(StoryDetailRoute(storyId))
+                        }
+                    },
+                    {
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<HomeRootRoute>() == true) {
+                            navController.navigate(StoriesRoute)
+                        }
+                    },
+                )
+            }
+        }
+        composable<StoriesRoute> { backStackEntry ->
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                storiesContent(
+                    {
+                        if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                            navController.popBackStack()
+                        }
+                    },
+                    { storyId -> navController.navigate(StoryDetailRoute(storyId)) },
+                )
+            }
+        }
+        composable<StoryDetailRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<StoryDetailRoute>()
+            storyDetailContent(
+                route.storyId,
+                {
+                    if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                        navController.popBackStack()
                     }
+                },
+                { storyId, startIndex -> navController.navigate(PhotoViewerRoute(storyId, startIndex)) },
+                { eventId -> navController.navigate(EventDetailRoute(eventId)) },
+            )
+        }
+        composable<PhotoViewerRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<PhotoViewerRoute>()
+            photoViewerContent(route.storyId, route.startIndex) {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
                 }
             }
         }
