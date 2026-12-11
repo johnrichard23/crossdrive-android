@@ -413,4 +413,41 @@
     <string name="ministry_detail_unavailable_title">This ministry isn\'t available.</string>
     <string name="ministry_detail_unavailable_body">It may have been taken down. See the ministries that are open.</string>
     <string name="ministry_detail_unavailable_cta">See ministries</string>
+
+    <!-- Stories (matching iOS StoriesView, StoryView, PhotoViewer & S19/S07/S20 canvas) -->
+    <string name="stories_title">Stories</string>
+    <string name="stories_back_home_a11y">Back to Home</string>
+    <string name="stories_kind_trip">Mission trip</string>
+    <string name="stories_kind_camp">Camp</string>
+    <string name="stories_kind_conference">Conference</string>
+    <string name="stories_kind_workshop">Workshop</string>
+    <string name="stories_kind_sponsorship">Sponsorship</string>
+    <string name="stories_mark_video">Video</string>
+    <string name="stories_mark_photos">%1$d photos</string>
+    <string name="stories_row_detail_with_mark">%1$s · %2$s</string>
+    <string name="stories_empty_title">No stories yet.</string>
+    <string name="stories_empty_body">New stories come after each trip, camp and conference.</string>
+    <string name="stories_empty_cta">See the next trip</string>
+    <string name="stories_error_title">Couldn\'t load stories</string>
+    <string name="stories_error_body">Check your connection, then try again.</string>
+    <string name="stories_loading_a11y">Loading stories</string>
+    <string name="story_read_more">Read more</string>
+    <string name="story_show_less">Show less</string>
+    <string name="story_watch_film">Watch the film</string>
+    <string name="story_watch_film_browser">Opens in browser.</string>
+    <string name="story_watch_film_credit_browser">%1$s Opens in browser.</string>
+    <string name="story_watch_film_offline">Needs a connection.</string>
+    <string name="story_photos_title">Photos</string>
+    <string name="story_photos_more">+%1$d</string>
+    <string name="story_photos_more_a11y">See %1$d more photos</string>
+    <string name="story_photo_a11y">Photo %1$d of %2$d</string>
+    <string name="story_next_trip_label">Next mission trip</string>
+    <string name="story_next_trip_title">%1$s · %2$s</string>
+    <string name="story_unavailable_title">This story isn\'t available.</string>
+    <string name="story_unavailable_body">It may have been taken down.</string>
+    <string name="story_unavailable_cta">Go back</string>
+    <string name="story_error_title">Couldn\'t load this story</string>
+    <string name="story_toast_no_browser">No browser app found to open this film.</string>
+    <string name="photo_viewer_counter">%1$d of %2$d</string>
+    <string name="photo_viewer_close_a11y">Close</string>
 </resources>

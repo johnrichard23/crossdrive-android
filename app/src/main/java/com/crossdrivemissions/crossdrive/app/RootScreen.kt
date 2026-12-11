@@ -52,6 +52,7 @@ import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
 import com.crossdrivemissions.crossdrive.features.home.HomeSampleData
 import com.crossdrivemissions.crossdrive.features.home.HomeScreen
 import com.crossdrivemissions.crossdrive.features.home.HomeUiState
+import com.crossdrivemissions.crossdrive.features.main.MainTab
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistryDetailContent
@@ -63,6 +64,10 @@ import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
+import com.crossdrivemissions.crossdrive.features.stories.GuestPhotoViewerContent
+import com.crossdrivemissions.crossdrive.features.stories.GuestStoriesContent
+import com.crossdrivemissions.crossdrive.features.stories.GuestStoryDetailContent
+import com.crossdrivemissions.crossdrive.features.stories.openStoryFilmUrl
 import com.crossdrivemissions.crossdrive.features.trips.MyEventsList
 import com.crossdrivemissions.crossdrive.features.trips.MyTripScreen
 import com.crossdrivemissions.crossdrive.features.trips.MyTripViewModel
@@ -210,7 +215,7 @@ private fun MainFlowContent(
         isOffline = state.isOffline,
         resetToken = state.mainResetToken,
         tabPopRootCounter = state.tabPopRootCounter,
-        homeContent = { onOpenEvent ->
+        homeContent = { onOpenEvent, onOpenStory, onSeeAllStories ->
             HomeScreen(
                 state =
                     HomeUiState(
@@ -224,7 +229,33 @@ private fun MainFlowContent(
                 onRefresh = {},
                 onRetry = {},
                 onOpenTrip = onOpenEvent,
-                onOpenStory = null,
+                onOpenStory = onOpenStory,
+                onSeeAllStories = onSeeAllStories,
+            )
+        },
+        storiesContent = { onBack, onOpenStory ->
+            GuestStoriesContent(
+                isOffline = state.isOffline,
+                onBack = onBack,
+                onSeeNextTrip = { container.coordinator.selectTab(MainTab.Events) },
+                onOpenStory = onOpenStory,
+            )
+        },
+        storyDetailContent = { storyId, onBack, onOpenPhotoViewer, onOpenTrip ->
+            GuestStoryDetailContent(
+                storyId = storyId,
+                isOffline = state.isOffline,
+                onBack = onBack,
+                onOpenPhotoViewer = onOpenPhotoViewer,
+                onOpenTrip = onOpenTrip,
+                onOpenFilm = { url, onUnavailable -> openStoryFilmUrl(context, url, onUnavailable) },
+            )
+        },
+        photoViewerContent = { storyId, startIndex, onClose ->
+            GuestPhotoViewerContent(
+                storyId = storyId,
+                startIndex = startIndex,
+                onClose = onClose,
             )
         },
         eventsContent = { onOpenEvent, onOpenMyTrip ->

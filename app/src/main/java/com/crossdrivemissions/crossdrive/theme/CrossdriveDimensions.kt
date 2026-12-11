@@ -137,6 +137,17 @@ data class CrossdriveSizes(
     val ministrySkeletonTitleWidth: Dp = 260.dp,
     val ministrySkeletonTitleHeight: Dp = 32.dp,
     val ministrySkeletonLineWidth: Dp = 220.dp,
+    val storyFeaturePhotoHeight: Dp = 150.dp,
+    val storyRowThumbSize: Dp = 72.dp,
+    val storyRowGridGap: Dp = 3.dp,
+    val storyPlayBadgeSize: Dp = 56.dp,
+    val storyPlayIconSize: Dp = 24.dp,
+    val storyHeroHeight: Dp = 380.dp,
+    val storySheetOverlap: Dp = 28.dp,
+    val storyFilmBadgeSize: Dp = 48.dp,
+    val storyPhotoGridGap: Dp = 4.dp,
+    val storyViewerThumbSize: Dp = 56.dp,
+    val storyViewerThumbRadius: Dp = 6.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =
