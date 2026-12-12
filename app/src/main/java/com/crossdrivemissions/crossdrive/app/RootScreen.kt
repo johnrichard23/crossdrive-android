@@ -58,7 +58,9 @@ import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistryDetailContent
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
+import com.crossdrivemissions.crossdrive.features.pray.GuestNationDetailContent
 import com.crossdrivemissions.crossdrive.features.pray.GuestPrayContent
+import com.crossdrivemissions.crossdrive.features.pray.GuestPrayerRequestContent
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
@@ -450,12 +452,33 @@ private fun MainFlowContent(
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
             )
         },
-        prayContent = {
+        prayContent = { onOpenRequest, onOpenNation ->
             GuestPrayContent(
                 isOffline = state.isOffline,
                 prayedIds = guestPrayedIds,
                 onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
+                onOpenRequest = onOpenRequest,
+                onOpenNation = onOpenNation,
+            )
+        },
+        prayerRequestContent = { itemId, onBack ->
+            GuestPrayerRequestContent(
+                itemId = itemId,
+                isOffline = state.isOffline,
+                prayedIds = guestPrayedIds,
+                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
+                onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
+                onBack = onBack,
+            )
+        },
+        prayNationContent = { onBack ->
+            GuestNationDetailContent(
+                isOffline = state.isOffline,
+                prayedIds = guestPrayedIds,
+                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
+                onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
+                onBack = onBack,
             )
         },
         profileContent = { onOpenNotifications ->

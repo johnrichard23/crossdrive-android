@@ -3,18 +3,32 @@ package com.crossdrivemissions.crossdrive.features.pray
 import android.content.Context
 import android.content.Intent
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.core.LoadState
+import com.crossdrivemissions.crossdrive.features.main.PrayNationRoute
+import com.crossdrivemissions.crossdrive.features.main.PrayRootRoute
+import com.crossdrivemissions.crossdrive.features.main.PrayerRequestRoute
+import com.crossdrivemissions.crossdrive.models.NationFactKind
 import com.crossdrivemissions.crossdrive.models.NationToPray
 import com.crossdrivemissions.crossdrive.models.PrayFeed
 import com.crossdrivemissions.crossdrive.models.PrayerItem
@@ -124,16 +138,27 @@ internal fun PrayerPostedAge.label(): String =
     }
 
 @Composable
+internal fun NationFactKind.label(): String =
+    when (this) {
+        NationFactKind.Population -> stringResource(R.string.pray_nation_fact_population)
+        NationFactKind.Country -> stringResource(R.string.pray_nation_fact_country)
+        NationFactKind.Religion -> stringResource(R.string.pray_nation_fact_religion)
+        NationFactKind.Language -> stringResource(R.string.pray_nation_fact_language)
+        NationFactKind.Bible -> stringResource(R.string.pray_nation_fact_bible)
+    }
+
+@Composable
 fun GuestPrayContent(
     isOffline: Boolean,
     prayedIds: Set<String>,
     onMarkPrayed: (String) -> Unit,
     onRequireAccount: (() -> Unit) -> Unit,
+    onOpenRequest: (String) -> Unit,
+    onOpenNation: () -> Unit,
 ) {
     val context = LocalContext.current
     var toastMessage by remember { mutableStateOf<String?>(null) }
     val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
-    val detailComingMessage = stringResource(R.string.pray_toast_detail_coming)
     val baseFeed = remember { PraySampleData.guestFeed() }
     val feed = remember(baseFeed, prayedIds) { PraySampleData.withPrayedIds(baseFeed, prayedIds) }
 
@@ -146,12 +171,123 @@ fun GuestPrayContent(
         onPray = { itemId ->
             onRequireAccount { onMarkPrayed(itemId) }
         },
-        onOpenRequest = { toastMessage = detailComingMessage },
-        onOpenNation = { toastMessage = detailComingMessage },
+        onOpenRequest = onOpenRequest,
+        onOpenNation = onOpenNation,
         onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
         toastMessage = toastMessage,
         onDismissToast = { toastMessage = null },
     )
+}
+
+@Composable
+fun GuestPrayerRequestContent(
+    itemId: String,
+    isOffline: Boolean,
+    prayedIds: Set<String>,
+    onMarkPrayed: (String) -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
+    onBack: () -> Unit,
+) {
+    val baseFeed = remember { PraySampleData.guestFeed() }
+    val feed = remember(baseFeed, prayedIds) { PraySampleData.withPrayedIds(baseFeed, prayedIds) }
+    val item = remember(feed, itemId) { feed.requestById(itemId) }
+
+    PrayerRequestScreen(
+        item = if (isOffline) null else item,
+        hasPrayed = feed.hasPrayed(itemId),
+        isOffline = isOffline,
+        onBack = onBack,
+        onPray = { onRequireAccount { onMarkPrayed(itemId) } },
+    )
+}
+
+@Composable
+fun GuestNationDetailContent(
+    isOffline: Boolean,
+    prayedIds: Set<String>,
+    onMarkPrayed: (String) -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+    val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
+    val baseFeed = remember { PraySampleData.guestFeed() }
+    val feed = remember(baseFeed, prayedIds) { PraySampleData.withPrayedIds(baseFeed, prayedIds) }
+    val nation = feed.nation
+
+    NationDetailScreen(
+        nation = if (isOffline) null else nation,
+        hasPrayed = nation != null && feed.hasPrayed(nation.id),
+        isOffline = isOffline,
+        onBack = onBack,
+        onPray = {
+            if (nation != null) {
+                onRequireAccount { onMarkPrayed(nation.id) }
+            }
+        },
+        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
+        toastMessage = toastMessage,
+        onDismissToast = { toastMessage = null },
+    )
+}
+
+@Composable
+fun PrayTabGraph(
+    navController: NavHostController,
+    innerPadding: PaddingValues,
+    prayContent: @Composable (
+        onOpenRequest: (String) -> Unit,
+        onOpenNation: () -> Unit,
+    ) -> Unit,
+    prayerRequestContent: @Composable (itemId: String, onBack: () -> Unit) -> Unit,
+    prayNationContent: @Composable (onBack: () -> Unit) -> Unit,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = PrayRootRoute,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable<PrayRootRoute> {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                prayContent(
+                    { itemId ->
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<PrayRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(PrayerRequestRoute(itemId))
+                        }
+                    },
+                    {
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<PrayRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(PrayNationRoute)
+                        }
+                    },
+                )
+            }
+        }
+        composable<PrayerRequestRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<PrayerRequestRoute>()
+            prayerRequestContent(route.itemId) {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+        composable<PrayNationRoute> { backStackEntry ->
+            prayNationContent {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+    }
 }
 
 fun openPrayExternalUrl(

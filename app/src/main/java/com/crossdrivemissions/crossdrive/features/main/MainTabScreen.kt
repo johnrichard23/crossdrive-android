@@ -39,6 +39,7 @@ import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
 import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.features.ministries.MinistriesTabGraph
+import com.crossdrivemissions.crossdrive.features.pray.PrayTabGraph
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import kotlinx.serialization.Serializable
 
@@ -82,6 +83,14 @@ data class MinistryDetailRoute(
 
 @Serializable
 data object PrayRootRoute
+
+@Serializable
+data class PrayerRequestRoute(
+    val itemId: String,
+)
+
+@Serializable
+data object PrayNationRoute
 
 @Serializable
 data object ProfileRootRoute
@@ -135,7 +144,12 @@ fun MainTabScreen(
         DefaultTabEmptyPanel(MainTab.Ministries)
     },
     ministryDetailContent: @Composable (ministryId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
-    prayContent: @Composable () -> Unit = { DefaultTabEmptyPanel(MainTab.Pray) },
+    prayContent: @Composable (
+        onOpenRequest: (String) -> Unit,
+        onOpenNation: () -> Unit,
+    ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Pray) },
+    prayerRequestContent: @Composable (itemId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
+    prayNationContent: @Composable (onBack: () -> Unit) -> Unit = {},
     profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
@@ -148,12 +162,14 @@ fun MainTabScreen(
         val homeEntry by homeNav.currentBackStackEntryAsState()
         val eventsEntry by eventsNav.currentBackStackEntryAsState()
         val ministriesEntry by ministriesNav.currentBackStackEntryAsState()
+        val prayEntry by prayNav.currentBackStackEntryAsState()
         val profileEntry by profileNav.currentBackStackEntryAsState()
         val activeEntry =
             mapOf(
                 MainTab.Home to homeEntry,
                 MainTab.Events to eventsEntry,
                 MainTab.Ministries to ministriesEntry,
+                MainTab.Pray to prayEntry,
                 MainTab.Profile to profileEntry,
             )[selectedTab]
         val activeDest = activeEntry?.destination
@@ -165,6 +181,8 @@ fun MainTabScreen(
                     StoryDetailRoute::class,
                     PhotoViewerRoute::class,
                     MinistryDetailRoute::class,
+                    PrayerRequestRoute::class,
+                    PrayNationRoute::class,
                     ProfileNotificationsRoute::class,
                 ).any { activeDest.hasRoute(it) }
 
@@ -222,11 +240,13 @@ fun MainTabScreen(
                             ministryDetailContent = ministryDetailContent,
                         )
                     MainTab.Pray ->
-                        TabRootGraph(
+                        PrayTabGraph(
                             navController = prayNav,
-                            startRoute = PrayRootRoute,
-                            modifier = Modifier.padding(innerPadding),
-                        ) { prayContent() }
+                            innerPadding = innerPadding,
+                            prayContent = prayContent,
+                            prayerRequestContent = prayerRequestContent,
+                            prayNationContent = prayNationContent,
+                        )
                     MainTab.Profile ->
                         ProfileTabGraph(
                             navController = profileNav,
@@ -451,24 +471,6 @@ private fun EventsTabGraph(
                     navController.popBackStack()
                 }
             }
-        }
-    }
-}
-
-@Composable
-private inline fun <reified T : Any> TabRootGraph(
-    navController: NavHostController,
-    startRoute: T,
-    modifier: Modifier = Modifier,
-    crossinline content: @Composable () -> Unit,
-) {
-    NavHost(
-        navController = navController,
-        startDestination = startRoute,
-        modifier = modifier.fillMaxSize(),
-    ) {
-        composable<T> {
-            content()
         }
     }
 }

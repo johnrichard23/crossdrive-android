@@ -53,6 +53,7 @@ internal fun PrayRow(
     onPray: () -> Unit,
     modifier: Modifier = Modifier,
     onPine: Boolean = false,
+    prominent: Boolean = false,
 ) {
     val label =
         if (hasPrayed) {
@@ -64,23 +65,46 @@ internal fun PrayRow(
     val countColor =
         if (onPine) CrossdriveTheme.extras.onPineMuted else CrossdriveTheme.colors.labelSecondary
 
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xs),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        PrayActionPill(
-            label = label,
-            hasPrayed = hasPrayed,
-            onPine = onPine,
-            onClick = onPray,
-        )
-        Text(
-            text = countText,
-            style = CrossdriveTheme.typography.caption1,
-            color = countColor,
-        )
+    if (prominent) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xs),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            PrayActionPill(
+                label = label,
+                hasPrayed = hasPrayed,
+                onPine = false,
+                prominent = true,
+                onClick = onPray,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = countText,
+                style = CrossdriveTheme.typography.footnote,
+                color = countColor,
+            )
+        }
+    } else {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CrossdriveTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            PrayActionPill(
+                label = label,
+                hasPrayed = hasPrayed,
+                onPine = onPine,
+                prominent = false,
+                onClick = onPray,
+            )
+            Text(
+                text = countText,
+                style = CrossdriveTheme.typography.caption1,
+                color = countColor,
+            )
+        }
     }
 }
 
@@ -95,6 +119,7 @@ private fun PrayActionPill(
     label: String,
     hasPrayed: Boolean,
     onPine: Boolean,
+    prominent: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,6 +129,12 @@ private fun PrayActionPill(
                 PrayPillColors(
                     container = CrossdriveTheme.extras.brandSoft,
                     content = CrossdriveTheme.extras.onBrandSoft,
+                    borderColor = null,
+                )
+            prominent ->
+                PrayPillColors(
+                    container = CrossdriveTheme.colors.accent,
+                    content = CrossdriveTheme.colors.onAccent,
                     borderColor = null,
                 )
             onPine ->
@@ -118,6 +149,12 @@ private fun PrayActionPill(
                     content = CrossdriveTheme.colors.accent,
                     borderColor = CrossdriveTheme.colors.border,
                 )
+        }
+    val minHeight =
+        if (prominent) {
+            CrossdriveTheme.sizes.prayProminentButtonHeight
+        } else {
+            CrossdriveTheme.sizes.minTouchTarget
         }
 
     OutlinedButton(
@@ -137,7 +174,7 @@ private fun PrayActionPill(
                 horizontal = CrossdriveTheme.spacing.md,
                 vertical = CrossdriveTheme.spacing.xs,
             ),
-        modifier = modifier.defaultMinSize(minHeight = CrossdriveTheme.sizes.minTouchTarget),
+        modifier = modifier.defaultMinSize(minHeight = minHeight),
     ) {
         CDIconView(
             icon = if (hasPrayed) CDIcon.Check else CDIcon.Pray,

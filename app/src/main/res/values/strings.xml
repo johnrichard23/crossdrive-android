@@ -471,6 +471,13 @@
     <string name="pray_nation_jp_prefix">Data provided by </string>
     <string name="pray_nation_jp_name">Joshua Project</string>
     <string name="pray_nation_jp_read_more">Read more</string>
+    <string name="pray_nation_about_title">About them</string>
+    <string name="pray_nation_how_to_pray_title">How to pray</string>
+    <string name="pray_nation_fact_population">Population</string>
+    <string name="pray_nation_fact_country">Country</string>
+    <string name="pray_nation_fact_religion">Religion</string>
+    <string name="pray_nation_fact_language">Language</string>
+    <string name="pray_nation_fact_bible">Bible</string>
     <string name="pray_request_author">CrossDrive Missions</string>
     <string name="pray_request_author_posted">CrossDrive Missions · %1$s</string>
     <string name="pray_posted_today">Today</string>
@@ -492,6 +499,11 @@
     <string name="pray_error_title">Couldn\'t load prayer requests</string>
     <string name="pray_error_body">Check your connection, then try again.</string>
     <string name="pray_loading_a11y">Loading prayer requests</string>
-    <string name="pray_toast_detail_coming">Prayer details are coming in the next update.</string>
+    <string name="pray_request_unavailable_title">This prayer request isn\'t available.</string>
+    <string name="pray_request_unavailable_body">It may have been taken down.</string>
+    <string name="pray_nation_unavailable_title">This people group isn\'t available.</string>
+    <string name="pray_nation_unavailable_body">Check back tomorrow for the next people group.</string>
+    <string name="pray_unavailable_cta">Go back</string>
+    <string name="pray_back_a11y">Back to Pray</string>
     <string name="pray_toast_no_browser">No browser app found to open this link.</string>
 </resources>
