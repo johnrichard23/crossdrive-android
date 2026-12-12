@@ -24,6 +24,9 @@ import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,10 +60,11 @@ fun EntrySheet(
 ) {
     SecureScreenEffect()
 
+    val isSubmitting by rememberUpdatedState(state.isSubmitting)
     val sheetState =
         rememberModalBottomSheetState(
             skipPartiallyExpanded = true,
-            confirmValueChange = { !state.isSubmitting },
+            confirmValueChange = remember { { !isSubmitting } },
         )
     val colors = CrossdriveTheme.colors
     val sizes = CrossdriveTheme.sizes

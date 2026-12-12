@@ -481,21 +481,43 @@ private fun MainFlowContent(
                 onBack = onBack,
             )
         },
-        profileContent = { onOpenNotifications ->
+        profileContent = { onOpenNotifications, onOpenMyTrip ->
             var profileToast by remember { mutableStateOf<String?>(null) }
             val noBrowserMessage = stringResource(R.string.profile_toast_no_browser)
+            val comingSoonMessage = stringResource(R.string.profile_coming_soon)
+            val signedInUser = (sessionState as? SessionState.SignedIn)?.user
+            LaunchedEffect(myTripsViewModel, signedInUser?.id) {
+                myTripsViewModel.load(forceReload = true)
+            }
             ProfileScreen(
                 state =
                     ProfileUiState.forSession(
                         authenticationOptional =
                             container.environment.features.authentication == AuthMode.Optional,
-                        isSignedIn = sessionState is SessionState.SignedIn,
+                        isSignedIn = signedInUser != null,
+                        userName = signedInUser?.name,
+                        tripsLoadState = myTripsState.loadState,
+                        isSigningOut = state.isSigningOut,
                     ),
                 onSignIn = { container.coordinator.requireAccount {} },
                 onOpenNotifications = onOpenNotifications,
                 onMessageCrossDrive = {
                     openMessenger(context) { profileToast = noBrowserMessage }
                 },
+                onEditProfile = { profileToast = comingSoonMessage },
+                onOpenPrivacy = { profileToast = comingSoonMessage },
+                onOpenAbout = { profileToast = comingSoonMessage },
+                onSignOut = container.coordinator::signOut,
+                onOpenTrip = { trip -> onOpenMyTrip(trip.id) },
+                onSeeAllTrips = {
+                    eventsViewModel.selectScope(EventsScope.Mine)
+                    container.coordinator.selectTab(MainTab.Events)
+                },
+                onSeeOpenEvents = {
+                    eventsViewModel.selectScope(EventsScope.Upcoming)
+                    container.coordinator.selectTab(MainTab.Events)
+                },
+                onRetryTrips = { myTripsViewModel.load(forceReload = true) },
                 toastMessage = profileToast,
                 onDismissToast = { profileToast = null },
             )
