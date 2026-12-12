@@ -450,4 +450,48 @@
     <string name="story_toast_no_browser">No browser app found to open this film.</string>
     <string name="photo_viewer_counter">%1$d of %2$d</string>
     <string name="photo_viewer_close_a11y">Close</string>
+
+    <!-- Pray tab -->
+    <string name="pray_title">Pray</string>
+    <string name="pray_section_today">Today</string>
+    <string name="pray_section_nations">Pray for the nations</string>
+    <string name="pray_section_nations_subtitle">A people group with few followers of Jesus.</string>
+    <string name="pray_section_requests">Prayer requests</string>
+    <string name="pray_section_requests_subtitle">From the CrossDrive team.</string>
+    <string name="pray_action_i_prayed">I prayed</string>
+    <string name="pray_action_prayed">Prayed</string>
+    <plurals name="pray_count_today">
+        <item quantity="one">%1$d person prayed today</item>
+        <item quantity="other">%1$d people prayed today</item>
+    </plurals>
+    <string name="pray_nation_place_line">%1$s · %2$s people</string>
+    <string name="pray_nation_followers_very_few">Very few follow Jesus.</string>
+    <string name="pray_nation_followers_about">About %1$d in 100 follow Jesus.</string>
+    <string name="pray_nation_photo_credit">Photo: %1$s</string>
+    <string name="pray_nation_jp_prefix">Data provided by </string>
+    <string name="pray_nation_jp_name">Joshua Project</string>
+    <string name="pray_nation_jp_read_more">Read more</string>
+    <string name="pray_request_author">CrossDrive Missions</string>
+    <string name="pray_request_author_posted">CrossDrive Missions · %1$s</string>
+    <string name="pray_posted_today">Today</string>
+    <string name="pray_posted_yesterday">Yesterday</string>
+    <plurals name="pray_posted_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="pray_posted_weeks_ago">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <plurals name="pray_posted_months_ago">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <string name="pray_empty_title">Nothing to pray for yet.</string>
+    <string name="pray_empty_body">Check back soon for prayer requests from the team.</string>
+    <string name="pray_error_title">Couldn\'t load prayer requests</string>
+    <string name="pray_error_body">Check your connection, then try again.</string>
+    <string name="pray_loading_a11y">Loading prayer requests</string>
+    <string name="pray_toast_detail_coming">Prayer details are coming in the next update.</string>
+    <string name="pray_toast_no_browser">No browser app found to open this link.</string>
 </resources>

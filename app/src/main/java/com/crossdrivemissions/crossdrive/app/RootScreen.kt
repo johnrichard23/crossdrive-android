@@ -58,6 +58,7 @@ import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistryDetailContent
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
+import com.crossdrivemissions.crossdrive.features.pray.GuestPrayContent
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
@@ -207,6 +208,7 @@ private fun MainFlowContent(
     val sessionState by container.authSession.state.collectAsStateWithLifecycle()
     val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
     val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
+    var guestPrayedIds by remember(state.mainResetToken) { mutableStateOf(emptySet<String>()) }
     val context = LocalContext.current
 
     MainTabScreen(
@@ -445,6 +447,14 @@ private fun MainFlowContent(
                 ministryId = ministryId,
                 isOffline = state.isOffline,
                 onBack = onBack,
+                onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
+            )
+        },
+        prayContent = {
+            GuestPrayContent(
+                isOffline = state.isOffline,
+                prayedIds = guestPrayedIds,
+                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
             )
         },
