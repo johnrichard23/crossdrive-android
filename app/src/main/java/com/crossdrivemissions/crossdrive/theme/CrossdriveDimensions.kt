@@ -148,6 +148,13 @@ data class CrossdriveSizes(
     val storyPhotoGridGap: Dp = 4.dp,
     val storyViewerThumbSize: Dp = 56.dp,
     val storyViewerThumbRadius: Dp = 6.dp,
+    val prayNationPhotoSize: Dp = 72.dp,
+    val prayNationPhotoRadius: Dp = 12.dp,
+    val prayRequestCardWidth: Dp = 280.dp,
+    val prayRequestCardMinHeight: Dp = 196.dp,
+    val praySkeletonTodayHeight: Dp = 180.dp,
+    val praySkeletonNationHeight: Dp = 210.dp,
+    val praySkeletonRequestHeight: Dp = 176.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

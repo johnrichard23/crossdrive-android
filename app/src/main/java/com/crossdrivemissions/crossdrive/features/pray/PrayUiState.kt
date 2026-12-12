@@ -1,0 +1,170 @@
+package com.crossdrivemissions.crossdrive.features.pray
+
+import android.content.Context
+import android.content.Intent
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
+import com.crossdrivemissions.crossdrive.R
+import com.crossdrivemissions.crossdrive.core.LoadState
+import com.crossdrivemissions.crossdrive.models.NationToPray
+import com.crossdrivemissions.crossdrive.models.PrayFeed
+import com.crossdrivemissions.crossdrive.models.PrayerItem
+import com.crossdrivemissions.crossdrive.models.PrayerPostedAge
+import java.time.Duration
+import java.time.Instant
+
+internal const val JOSHUA_PROJECT_URL = "https://joshuaproject.net"
+
+@Immutable
+data class PrayUiState(
+    val loadState: LoadState<PrayFeed> = LoadState.Loading,
+) {
+    val feed: PrayFeed?
+        get() = loadState.valueOrNull
+}
+
+/**
+ * Sample Pray data matching iOS SampleStub+Prayer.swift for guest-first UI and previews.
+ */
+object PraySampleData {
+    private const val HOURS_RECENT = 2L
+    private const val DAYS_TWO = 2L
+    private const val DAYS_NINE = 9L
+
+    private val sampleToday =
+        PrayerItem(
+            id = "pray-behia-seas",
+            tag = "For the Behia trip",
+            body = "Safe seas for the boat to Bagatao on Saturday morning.",
+            prayedCount = 48,
+        )
+
+    private val sampleNation =
+        NationToPray(
+            id = "jp-tausug-today",
+            name = "Tausug",
+            country = "Philippines",
+            population = 1_300_000,
+            percentEvangelical = 0.1,
+            photoUrl = "https://joshuaproject.net/assets/media/profiles/photos/p15394.jpg",
+            photoLicensed = false,
+            photoCredit = "Joshua Project",
+            readMoreUrl = "https://joshuaproject.net/people_groups/15394/RP",
+            prayedCount = 12,
+            summary =
+                "The Tausug are a Muslim people of the Sulu Archipelago in the southern " +
+                    "Philippines, known as the people of the current. Most live by fishing, " +
+                    "trade and farming. This text is a stand-in until the server sends " +
+                    "Joshua Project's profile.",
+            religion = "Islam",
+            language = "Tausug",
+            bibleStatus = "Stand-in until the server sends it",
+            prayerPoints =
+                listOf(
+                    "Pray for Tausug believers to stand firm and share Jesus with their families.",
+                    "Pray for peace and safety across the Sulu islands.",
+                    "Pray for the Bible and Christian radio in Tausug to reach many homes.",
+                ),
+        )
+
+    fun guestFeed(now: Instant = Instant.now()): PrayFeed =
+        PrayFeed(
+            today = sampleToday,
+            nation = sampleNation,
+            requests =
+                listOf(
+                    PrayerItem(
+                        id = "pray-gatbo-families",
+                        tag = "Community Bible studies",
+                        body = "The families we visit this week.",
+                        prayedCount = 31,
+                        postedAt = now.minus(Duration.ofHours(HOURS_RECENT)),
+                    ),
+                    PrayerItem(
+                        id = "pray-joy-mother",
+                        body =
+                            "Joy's mother has surgery on Monday. Pray it goes well, and that she " +
+                                "isn't afraid going in.",
+                        prayedCount = 19,
+                        postedAt = now.minus(Duration.ofDays(DAYS_TWO)),
+                    ),
+                    PrayerItem(
+                        id = "pray-school-fund",
+                        tag = "School fund",
+                        body = "Eight more kids to pay for this school year.",
+                        prayedCount = 7,
+                        postedAt = now.minus(Duration.ofDays(DAYS_NINE)),
+                    ),
+                ),
+        )
+
+    fun withPrayedIds(
+        feed: PrayFeed,
+        prayedIds: Set<String>,
+    ): PrayFeed = prayedIds.fold(feed) { acc, id -> acc.markPrayed(id) }
+}
+
+@Composable
+internal fun PrayerPostedAge.label(): String =
+    when (this) {
+        PrayerPostedAge.Today -> stringResource(R.string.pray_posted_today)
+        PrayerPostedAge.Yesterday -> stringResource(R.string.pray_posted_yesterday)
+        is PrayerPostedAge.DaysAgo -> pluralStringResource(R.plurals.pray_posted_days_ago, days, days)
+        is PrayerPostedAge.WeeksAgo -> pluralStringResource(R.plurals.pray_posted_weeks_ago, weeks, weeks)
+        is PrayerPostedAge.MonthsAgo -> pluralStringResource(R.plurals.pray_posted_months_ago, months, months)
+    }
+
+@Composable
+fun GuestPrayContent(
+    isOffline: Boolean,
+    prayedIds: Set<String>,
+    onMarkPrayed: (String) -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
+) {
+    val context = LocalContext.current
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+    val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
+    val detailComingMessage = stringResource(R.string.pray_toast_detail_coming)
+    val baseFeed = remember { PraySampleData.guestFeed() }
+    val feed = remember(baseFeed, prayedIds) { PraySampleData.withPrayedIds(baseFeed, prayedIds) }
+
+    PrayScreen(
+        state =
+            PrayUiState(
+                loadState = if (isOffline) LoadState.Offline else LoadState.Loaded(feed),
+            ),
+        onRetry = null,
+        onPray = { itemId ->
+            onRequireAccount { onMarkPrayed(itemId) }
+        },
+        onOpenRequest = { toastMessage = detailComingMessage },
+        onOpenNation = { toastMessage = detailComingMessage },
+        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
+        toastMessage = toastMessage,
+        onDismissToast = { toastMessage = null },
+    )
+}
+
+fun openPrayExternalUrl(
+    context: Context,
+    url: String,
+    onUnavailable: () -> Unit = {},
+) {
+    if (!url.startsWith("https://", ignoreCase = true)) {
+        onUnavailable()
+        return
+    }
+    val uri = url.toUri()
+    runCatching { CustomTabsIntent.Builder().build().launchUrl(context, uri) }
+        .recoverCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+        .onFailure { onUnavailable() }
+}
