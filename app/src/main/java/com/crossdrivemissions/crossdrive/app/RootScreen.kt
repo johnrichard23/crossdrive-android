@@ -34,6 +34,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.crossdrivemissions.crossdrive.BuildConfig
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
@@ -61,9 +62,13 @@ import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
 import com.crossdrivemissions.crossdrive.features.pray.GuestNationDetailContent
 import com.crossdrivemissions.crossdrive.features.pray.GuestPrayContent
 import com.crossdrivemissions.crossdrive.features.pray.GuestPrayerRequestContent
+import com.crossdrivemissions.crossdrive.features.profile.AboutScreen
+import com.crossdrivemissions.crossdrive.features.profile.CROSSDRIVE_FACEBOOK_URL
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
+import com.crossdrivemissions.crossdrive.features.profile.ProfileContactLegalContent
 import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
+import com.crossdrivemissions.crossdrive.features.profile.openProfileExternalUrl
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
@@ -481,7 +486,7 @@ private fun MainFlowContent(
                 onBack = onBack,
             )
         },
-        profileContent = { onOpenNotifications, onOpenMyTrip ->
+        profileContent = { onOpenNotifications, onOpenAbout, onOpenMyTrip ->
             var profileToast by remember { mutableStateOf<String?>(null) }
             val noBrowserMessage = stringResource(R.string.profile_toast_no_browser)
             val comingSoonMessage = stringResource(R.string.profile_coming_soon)
@@ -506,7 +511,7 @@ private fun MainFlowContent(
                 },
                 onEditProfile = { profileToast = comingSoonMessage },
                 onOpenPrivacy = { profileToast = comingSoonMessage },
-                onOpenAbout = { profileToast = comingSoonMessage },
+                onOpenAbout = onOpenAbout,
                 onSignOut = container.coordinator::signOut,
                 onOpenTrip = { trip -> onOpenMyTrip(trip.id) },
                 onSeeAllTrips = {
@@ -568,6 +573,23 @@ private fun MainFlowContent(
                     }
                 },
             )
+        },
+        profileAboutContent = { onBack, onOpenContactLegal ->
+            var aboutToast by remember { mutableStateOf<String?>(null) }
+            val noBrowserMessage = stringResource(R.string.contact_legal_no_browser)
+            AboutScreen(
+                versionName = BuildConfig.VERSION_NAME,
+                onBack = onBack,
+                onOpenContactLegal = onOpenContactLegal,
+                onOpenFacebook = {
+                    openProfileExternalUrl(context, CROSSDRIVE_FACEBOOK_URL) { aboutToast = noBrowserMessage }
+                },
+                toastMessage = aboutToast,
+                onDismissToast = { aboutToast = null },
+            )
+        },
+        profileContactLegalContent = { onBack ->
+            ProfileContactLegalContent(onBack = onBack)
         },
     )
 }

@@ -98,6 +98,12 @@ data object ProfileRootRoute
 @Serializable
 data object ProfileNotificationsRoute
 
+@Serializable
+data object ProfileAboutRoute
+
+@Serializable
+data object ProfileContactLegalRoute
+
 private const val MAX_TAB_FONT_SCALE = 1.15f
 
 /**
@@ -152,9 +158,12 @@ fun MainTabScreen(
     prayNationContent: @Composable (onBack: () -> Unit) -> Unit = {},
     profileContent: @Composable (
         onOpenNotifications: () -> Unit,
+        onOpenAbout: () -> Unit,
         onOpenMyTrip: (String) -> Unit,
-    ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Profile) },
+    ) -> Unit = { _, _, _ -> DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
+    profileAboutContent: @Composable (onBack: () -> Unit, onOpenContactLegal: () -> Unit) -> Unit = { _, _ -> },
+    profileContactLegalContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
     key(resetToken) {
         val homeNav = rememberNavController()
@@ -187,6 +196,8 @@ fun MainTabScreen(
                     PrayerRequestRoute::class,
                     PrayNationRoute::class,
                     ProfileNotificationsRoute::class,
+                    ProfileAboutRoute::class,
+                    ProfileContactLegalRoute::class,
                 ).any { activeDest.hasRoute(it) }
 
         LaunchedEffect(tabPopRootCounter) {
@@ -256,6 +267,8 @@ fun MainTabScreen(
                             innerPadding = innerPadding,
                             profileContent = profileContent,
                             profileNotificationsContent = profileNotificationsContent,
+                            profileAboutContent = profileAboutContent,
+                            profileContactLegalContent = profileContactLegalContent,
                             myTripContent = myTripContent,
                         )
                 }
@@ -270,9 +283,12 @@ private fun ProfileTabGraph(
     innerPadding: PaddingValues,
     profileContent: @Composable (
         onOpenNotifications: () -> Unit,
+        onOpenAbout: () -> Unit,
         onOpenMyTrip: (String) -> Unit,
     ) -> Unit,
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit,
+    profileAboutContent: @Composable (onBack: () -> Unit, onOpenContactLegal: () -> Unit) -> Unit,
+    profileContactLegalContent: @Composable (onBack: () -> Unit) -> Unit,
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
@@ -284,20 +300,17 @@ private fun ProfileTabGraph(
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                 profileContent(
                     {
-                        val onRoot =
-                            navController.currentBackStackEntry
-                                ?.destination
-                                ?.hasRoute<ProfileRootRoute>() == true
-                        if (onRoot) {
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileRootRoute>() == true) {
                             navController.navigate(ProfileNotificationsRoute)
                         }
                     },
+                    {
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileRootRoute>() == true) {
+                            navController.navigate(ProfileAboutRoute)
+                        }
+                    },
                     { tripId ->
-                        val onRoot =
-                            navController.currentBackStackEntry
-                                ?.destination
-                                ?.hasRoute<ProfileRootRoute>() == true
-                        if (onRoot) {
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileRootRoute>() == true) {
                             navController.navigate(MyTripRoute(tripId))
                         }
                     },
@@ -306,6 +319,27 @@ private fun ProfileTabGraph(
         }
         composable<ProfileNotificationsRoute> { backStackEntry ->
             profileNotificationsContent {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+        composable<ProfileAboutRoute> { backStackEntry ->
+            profileAboutContent(
+                {
+                    if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                        navController.popBackStack()
+                    }
+                },
+                {
+                    if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileAboutRoute>() == true) {
+                        navController.navigate(ProfileContactLegalRoute)
+                    }
+                },
+            )
+        }
+        composable<ProfileContactLegalRoute> { backStackEntry ->
+            profileContactLegalContent {
                 if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                     navController.popBackStack()
                 }
