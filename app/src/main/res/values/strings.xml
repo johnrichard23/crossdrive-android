@@ -506,4 +506,23 @@
     <string name="pray_unavailable_cta">Go back</string>
     <string name="pray_back_a11y">Back to Pray</string>
     <string name="pray_toast_no_browser">No browser app found to open this link.</string>
+
+    <!-- Signed-in Profile -->
+    <string name="profile_default_name">Your account</string>
+    <string name="profile_trips_none">No trips yet</string>
+    <plurals name="profile_trips_count">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_your_trips">Your trips</string>
+    <string name="profile_see_all">See all</string>
+    <string name="profile_trips_empty">Your trips show here once you register for one.</string>
+    <string name="profile_see_open_events">See open events</string>
+    <string name="profile_trips_error">Couldn\'t load your trips.</string>
+    <string name="profile_trips_loading_a11y">Loading your trips</string>
+    <string name="profile_privacy">Privacy and data</string>
+    <string name="profile_about">About CrossDrive</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="profile_coming_soon">Coming in the next update.</string>
 </resources>

@@ -159,6 +159,10 @@ data class CrossdriveSizes(
     val praySkeletonTodayHeight: Dp = 180.dp,
     val praySkeletonNationHeight: Dp = 210.dp,
     val praySkeletonRequestHeight: Dp = 176.dp,
+    val profileAvatarSize: Dp = 72.dp,
+    val profileTripTileHeight: Dp = 132.dp,
+    val profileTripTileRadius: Dp = 16.dp,
+    val profileRowMinHeight: Dp = 52.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

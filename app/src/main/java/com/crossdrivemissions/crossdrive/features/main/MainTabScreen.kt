@@ -150,7 +150,10 @@ fun MainTabScreen(
     ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Pray) },
     prayerRequestContent: @Composable (itemId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
     prayNationContent: @Composable (onBack: () -> Unit) -> Unit = {},
-    profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit = { DefaultTabEmptyPanel(MainTab.Profile) },
+    profileContent: @Composable (
+        onOpenNotifications: () -> Unit,
+        onOpenMyTrip: (String) -> Unit,
+    ) -> Unit = { _, _ -> DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
     key(resetToken) {
@@ -253,6 +256,7 @@ fun MainTabScreen(
                             innerPadding = innerPadding,
                             profileContent = profileContent,
                             profileNotificationsContent = profileNotificationsContent,
+                            myTripContent = myTripContent,
                         )
                 }
             }
@@ -264,8 +268,12 @@ fun MainTabScreen(
 private fun ProfileTabGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,
-    profileContent: @Composable (onOpenNotifications: () -> Unit) -> Unit,
+    profileContent: @Composable (
+        onOpenNotifications: () -> Unit,
+        onOpenMyTrip: (String) -> Unit,
+    ) -> Unit,
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit,
+    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -274,19 +282,38 @@ private fun ProfileTabGraph(
     ) {
         composable<ProfileRootRoute> {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                profileContent {
-                    val onRoot =
-                        navController.currentBackStackEntry
-                            ?.destination
-                            ?.hasRoute<ProfileRootRoute>() == true
-                    if (onRoot) {
-                        navController.navigate(ProfileNotificationsRoute)
-                    }
-                }
+                profileContent(
+                    {
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<ProfileRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(ProfileNotificationsRoute)
+                        }
+                    },
+                    { tripId ->
+                        val onRoot =
+                            navController.currentBackStackEntry
+                                ?.destination
+                                ?.hasRoute<ProfileRootRoute>() == true
+                        if (onRoot) {
+                            navController.navigate(MyTripRoute(tripId))
+                        }
+                    },
+                )
             }
         }
         composable<ProfileNotificationsRoute> { backStackEntry ->
             profileNotificationsContent {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+        composable<MyTripRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<MyTripRoute>()
+            myTripContent(route.tripId) {
                 if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                     navController.popBackStack()
                 }
