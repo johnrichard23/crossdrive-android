@@ -525,4 +525,66 @@
     <string name="profile_about">About CrossDrive</string>
     <string name="profile_sign_out">Sign out</string>
     <string name="profile_coming_soon">Coming in the next update.</string>
+
+    <!-- About & Contact/Legal (S30) -->
+    <string name="about_title">About</string>
+    <string name="about_headline">All for Him, all through Him.</string>
+    <string name="about_mission_body">Bringing the powerful message of the Gospel to the less reached, most vulnerable and to the places where Christ has not been named yet, for the glory of God and for His love to all the people.</string>
+    <string name="about_churches_title">Working with local churches</string>
+    <string name="about_churches_body">On every mission trip, we partner with a local church near the area. When our team leaves, that church keeps the Bible studies and the teaching of kids about Jesus going.</string>
+    <string name="about_contact_and_legal">Contact and legal</string>
+    <string name="about_facebook_page">Our Facebook page</string>
+    <string name="about_facebook_a11y_hint">Opens Facebook</string>
+    <string name="about_version_format">CrossDrive %1$s</string>
+    <string name="about_version_fallback">CrossDrive</string>
+    <string name="contact_legal_title">Contact and legal</string>
+    <string name="contact_legal_section_contact">Contact the team</string>
+    <string name="contact_legal_email_label">Email</string>
+    <string name="contact_legal_write">Write</string>
+    <string name="contact_legal_copy">Copy</string>
+    <string name="contact_legal_copied">Address copied</string>
+    <string name="contact_legal_section_legal">Legal</string>
+    <string name="contact_legal_terms">Terms</string>
+    <string name="contact_legal_privacy">Privacy policy</string>
+    <string name="contact_legal_opens_browser_hint">Opens in browser</string>
+    <string name="contact_legal_no_mail">No email app found on this device.</string>
+    <string name="contact_legal_no_browser">No browser app found to open this link.</string>
+
+    <!-- Edit profile (S26) -->
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="edit_profile_cancel">Cancel</string>
+    <string name="edit_profile_done">Done</string>
+    <string name="edit_profile_saving_a11y">Saving</string>
+    <string name="edit_profile_loading_a11y">Loading your profile</string>
+    <string name="edit_profile_discard_title">Discard your changes?</string>
+    <string name="edit_profile_discard_confirm">Discard changes</string>
+    <string name="edit_profile_discard_keep">Keep editing</string>
+    <string name="edit_profile_name">Name</string>
+    <string name="edit_profile_mobile">Mobile</string>
+    <string name="edit_profile_mobile_placeholder">0917 123 4567</string>
+    <string name="edit_profile_email">Email</string>
+    <string name="edit_profile_emergency_title">Emergency contact</string>
+    <string name="edit_profile_emergency_name_a11y">Emergency contact name</string>
+    <string name="edit_profile_emergency_mobile_a11y">Emergency contact mobile</string>
+    <string name="edit_profile_error_name">Enter your name.</string>
+    <string name="edit_profile_error_emergency_name">Enter who we should call.</string>
+    <string name="edit_profile_error_mobile">Enter a valid Philippine mobile number.</string>
+    <string name="edit_profile_save_failed">Couldn\'t save your changes. Check your connection, then try again.</string>
+    <string name="edit_profile_load_failed">Couldn\'t load your profile.</string>
+    <string name="edit_profile_offline_load">You\'re offline. Your profile loads when you\'re back online.</string>
+    <string name="edit_profile_offline_save">You\'re offline. Saving needs a connection.</string>
+
+    <!-- Privacy and data (S29) -->
+    <string name="privacy_intro">We keep your name, contact details, registrations and the gifts you tell us about. Only the trip coordinators see medical notes and emergency contacts.</string>
+    <string name="privacy_request_data">Request my data</string>
+    <string name="privacy_request_data_detail">We\'ll email you a copy</string>
+    <string name="privacy_request_mail_hint">Opens your mail app</string>
+    <string name="privacy_request_mail_fallback">Email %1$s to ask for your data.</string>
+    <string name="privacy_delete_action">Delete my account</string>
+    <string name="privacy_deleting">Deleting your account…</string>
+    <string name="privacy_delete_confirm_title">Delete your account?</string>
+    <string name="privacy_delete_confirm_body">Your registrations and gift notes go with it, and you\'ll be signed out. This can\'t be undone.</string>
+    <string name="privacy_delete_keep">Keep my account</string>
+    <string name="privacy_delete_failed">Couldn\'t delete your account. Check your connection, then try again.</string>
+    <string name="privacy_offline_delete">You\'re offline. Deleting your account needs a connection.</string>
 </resources>
