@@ -99,6 +99,9 @@ data object ProfileRootRoute
 data object ProfileNotificationsRoute
 
 @Serializable
+data object ProfilePrivacyRoute
+
+@Serializable
 data object ProfileAboutRoute
 
 @Serializable
@@ -158,10 +161,12 @@ fun MainTabScreen(
     prayNationContent: @Composable (onBack: () -> Unit) -> Unit = {},
     profileContent: @Composable (
         onOpenNotifications: () -> Unit,
+        onOpenPrivacy: () -> Unit,
         onOpenAbout: () -> Unit,
         onOpenMyTrip: (String) -> Unit,
-    ) -> Unit = { _, _, _ -> DefaultTabEmptyPanel(MainTab.Profile) },
+    ) -> Unit = { _, _, _, _ -> DefaultTabEmptyPanel(MainTab.Profile) },
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit = {},
+    profilePrivacyContent: @Composable (onBack: () -> Unit) -> Unit = {},
     profileAboutContent: @Composable (onBack: () -> Unit, onOpenContactLegal: () -> Unit) -> Unit = { _, _ -> },
     profileContactLegalContent: @Composable (onBack: () -> Unit) -> Unit = {},
 ) {
@@ -196,6 +201,7 @@ fun MainTabScreen(
                     PrayerRequestRoute::class,
                     PrayNationRoute::class,
                     ProfileNotificationsRoute::class,
+                    ProfilePrivacyRoute::class,
                     ProfileAboutRoute::class,
                     ProfileContactLegalRoute::class,
                 ).any { activeDest.hasRoute(it) }
@@ -267,6 +273,7 @@ fun MainTabScreen(
                             innerPadding = innerPadding,
                             profileContent = profileContent,
                             profileNotificationsContent = profileNotificationsContent,
+                            profilePrivacyContent = profilePrivacyContent,
                             profileAboutContent = profileAboutContent,
                             profileContactLegalContent = profileContactLegalContent,
                             myTripContent = myTripContent,
@@ -283,10 +290,12 @@ private fun ProfileTabGraph(
     innerPadding: PaddingValues,
     profileContent: @Composable (
         onOpenNotifications: () -> Unit,
+        onOpenPrivacy: () -> Unit,
         onOpenAbout: () -> Unit,
         onOpenMyTrip: (String) -> Unit,
     ) -> Unit,
     profileNotificationsContent: @Composable (onBack: () -> Unit) -> Unit,
+    profilePrivacyContent: @Composable (onBack: () -> Unit) -> Unit,
     profileAboutContent: @Composable (onBack: () -> Unit, onOpenContactLegal: () -> Unit) -> Unit,
     profileContactLegalContent: @Composable (onBack: () -> Unit) -> Unit,
     myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
@@ -306,6 +315,11 @@ private fun ProfileTabGraph(
                     },
                     {
                         if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileRootRoute>() == true) {
+                            navController.navigate(ProfilePrivacyRoute)
+                        }
+                    },
+                    {
+                        if (navController.currentBackStackEntry?.destination?.hasRoute<ProfileRootRoute>() == true) {
                             navController.navigate(ProfileAboutRoute)
                         }
                     },
@@ -319,6 +333,13 @@ private fun ProfileTabGraph(
         }
         composable<ProfileNotificationsRoute> { backStackEntry ->
             profileNotificationsContent {
+                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                    navController.popBackStack()
+                }
+            }
+        }
+        composable<ProfilePrivacyRoute> { backStackEntry ->
+            profilePrivacyContent {
                 if (navController.currentBackStackEntry?.id == backStackEntry.id) {
                     navController.popBackStack()
                 }

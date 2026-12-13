@@ -165,6 +165,9 @@ data class CrossdriveSizes(
     val profileRowMinHeight: Dp = 52.dp,
     val aboutLogoWidth: Dp = 128.dp,
     val aboutLogoHeight: Dp = 32.dp,
+    val editProfileAvatarSize: Dp = 80.dp,
+    val editProfileLabelWidth: Dp = 92.dp,
+    val privacyDeleteIndent: Dp = 50.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

@@ -66,8 +66,8 @@ import com.crossdrivemissions.crossdrive.features.profile.AboutScreen
 import com.crossdrivemissions.crossdrive.features.profile.CROSSDRIVE_FACEBOOK_URL
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
 import com.crossdrivemissions.crossdrive.features.profile.ProfileContactLegalContent
-import com.crossdrivemissions.crossdrive.features.profile.ProfileScreen
-import com.crossdrivemissions.crossdrive.features.profile.ProfileUiState
+import com.crossdrivemissions.crossdrive.features.profile.ProfilePrivacyContent
+import com.crossdrivemissions.crossdrive.features.profile.ProfileTabHost
 import com.crossdrivemissions.crossdrive.features.profile.openProfileExternalUrl
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
@@ -486,31 +486,23 @@ private fun MainFlowContent(
                 onBack = onBack,
             )
         },
-        profileContent = { onOpenNotifications, onOpenAbout, onOpenMyTrip ->
-            var profileToast by remember { mutableStateOf<String?>(null) }
-            val noBrowserMessage = stringResource(R.string.profile_toast_no_browser)
-            val comingSoonMessage = stringResource(R.string.profile_coming_soon)
+        profileContent = { onOpenNotifications, onOpenPrivacy, onOpenAbout, onOpenMyTrip ->
             val signedInUser = (sessionState as? SessionState.SignedIn)?.user
             LaunchedEffect(myTripsViewModel, signedInUser?.id) {
                 myTripsViewModel.load(forceReload = true)
             }
-            ProfileScreen(
-                state =
-                    ProfileUiState.forSession(
-                        authenticationOptional =
-                            container.environment.features.authentication == AuthMode.Optional,
-                        isSignedIn = signedInUser != null,
-                        userName = signedInUser?.name,
-                        tripsLoadState = myTripsState.loadState,
-                        isSigningOut = state.isSigningOut,
-                    ),
+            ProfileTabHost(
+                authenticationOptional =
+                    container.environment.features.authentication == AuthMode.Optional,
+                signedInUser = signedInUser,
+                tripsLoadState = myTripsState.loadState,
+                isSigningOut = state.isSigningOut,
+                isOffline = state.isOffline,
+                dispatchers = container.dispatchers,
                 onSignIn = { container.coordinator.requireAccount {} },
                 onOpenNotifications = onOpenNotifications,
-                onMessageCrossDrive = {
-                    openMessenger(context) { profileToast = noBrowserMessage }
-                },
-                onEditProfile = { profileToast = comingSoonMessage },
-                onOpenPrivacy = { profileToast = comingSoonMessage },
+                onMessageCrossDrive = { onUnavailable -> openMessenger(context, onUnavailable) },
+                onOpenPrivacy = onOpenPrivacy,
                 onOpenAbout = onOpenAbout,
                 onSignOut = container.coordinator::signOut,
                 onOpenTrip = { trip -> onOpenMyTrip(trip.id) },
@@ -523,8 +515,6 @@ private fun MainFlowContent(
                     container.coordinator.selectTab(MainTab.Events)
                 },
                 onRetryTrips = { myTripsViewModel.load(forceReload = true) },
-                toastMessage = profileToast,
-                onDismissToast = { profileToast = null },
             )
         },
         profileNotificationsContent = { onBack ->
@@ -572,6 +562,14 @@ private fun MainFlowContent(
                         openNotificationSettings(context)
                     }
                 },
+            )
+        },
+        profilePrivacyContent = { onBack ->
+            ProfilePrivacyContent(
+                isOffline = state.isOffline,
+                dispatchers = container.dispatchers,
+                onBack = onBack,
+                onDeleteAccount = { container.coordinator.signOut() },
             )
         },
         profileAboutContent = { onBack, onOpenContactLegal ->
