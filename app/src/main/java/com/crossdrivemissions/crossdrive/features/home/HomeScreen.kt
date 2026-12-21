@@ -21,6 +21,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,12 +36,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDLogoLockup
 import com.crossdrivemissions.crossdrive.components.CDStatePanel
 import com.crossdrivemissions.crossdrive.components.DataStateUi
 import com.crossdrivemissions.crossdrive.components.cdShimmer
+import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
+import com.crossdrivemissions.crossdrive.networking.HomeApi
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 
 private const val ACCESSIBILITY_FONT_SCALE = 1.5f
@@ -44,6 +53,49 @@ private const val SKELETON_CHIP_COUNT = 3
 private const val SKELETON_COVER_COUNT = 2
 private const val SKELETON_TITLE_FRACTION = 0.7f
 private const val SKELETON_SUBTITLE_FRACTION = 0.5f
+
+/**
+ * Stateful route host for the Home tab so RootScreen does not collect Home state directly.
+ */
+@Composable
+fun HomeRouteHost(
+    homeApi: HomeApi,
+    dispatchers: DispatcherProvider,
+    isOffline: Boolean,
+    resetToken: Int,
+    onOpenTrip: (String) -> Unit,
+    onOpenStory: (String) -> Unit,
+    onSeeAllStories: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val homeViewModel: HomeViewModel =
+        viewModel(
+            key = "home_$resetToken",
+            factory = HomeViewModel.factory(homeApi, dispatchers),
+        )
+    val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(homeViewModel) { mutableStateOf(isOffline) }
+
+    LaunchedEffect(homeViewModel) {
+        homeViewModel.load()
+    }
+    LaunchedEffect(homeViewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            homeViewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    HomeScreen(
+        state = homeState,
+        onRefresh = { homeViewModel.load(forceReload = true) },
+        onRetry = { homeViewModel.load(forceReload = true) },
+        onOpenTrip = onOpenTrip,
+        onOpenStory = onOpenStory,
+        onSeeAllStories = onSeeAllStories,
+        modifier = modifier,
+    )
+}
 
 /**
  * Guest-first Home tab screen (matches iOS HomeView.swift).

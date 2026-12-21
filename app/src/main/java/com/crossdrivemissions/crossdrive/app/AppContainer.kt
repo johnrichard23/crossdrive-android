@@ -23,11 +23,13 @@ import com.crossdrivemissions.crossdrive.core.trips.EncryptedMyTripsRepository
 import com.crossdrivemissions.crossdrive.core.trips.MyTripsRepository
 import com.crossdrivemissions.crossdrive.networking.AccountApi
 import com.crossdrivemissions.crossdrive.networking.EventsApi
+import com.crossdrivemissions.crossdrive.networking.HomeApi
 import com.crossdrivemissions.crossdrive.networking.HttpClient
 import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
 import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.RemoteAccountApi
 import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
+import com.crossdrivemissions.crossdrive.networking.RemoteHomeApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +62,8 @@ class AppContainer(
             environment = environment,
             okHttpClient = okHttpClient,
         )
+
+    val homeApi: HomeApi = RemoteHomeApi(client = httpClient)
 
     val eventsApi: EventsApi = RemoteEventsApi(client = httpClient)
 
