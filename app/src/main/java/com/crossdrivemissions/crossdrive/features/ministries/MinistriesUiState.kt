@@ -18,6 +18,7 @@ import com.crossdrivemissions.crossdrive.models.MinistryFundCost
 import com.crossdrivemissions.crossdrive.models.MinistryKind
 import com.crossdrivemissions.crossdrive.models.MinistrySection
 import com.crossdrivemissions.crossdrive.models.Money
+import com.crossdrivemissions.crossdrive.networking.GivingApi
 import com.crossdrivemissions.crossdrive.networking.MinistriesApi
 
 @Immutable
@@ -41,6 +42,7 @@ data class MinistriesUiState(
 @Composable
 fun MinistriesRouteHost(
     ministriesApi: MinistriesApi,
+    givingApi: GivingApi,
     isOffline: Boolean,
     resetToken: Int,
     dispatchers: DispatcherProvider,
@@ -79,6 +81,7 @@ fun MinistriesRouteHost(
             userName = userName,
             dispatchers = dispatchers,
             onClose = { givingMinistry = null },
+            givingApi = givingApi,
         )
     }
 }

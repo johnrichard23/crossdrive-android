@@ -31,6 +31,7 @@ import com.crossdrivemissions.crossdrive.models.MinistryPhoto
 import com.crossdrivemissions.crossdrive.models.MinistryPrayer
 import com.crossdrivemissions.crossdrive.models.MinistryUpdate
 import com.crossdrivemissions.crossdrive.models.Money
+import com.crossdrivemissions.crossdrive.networking.GivingApi
 import com.crossdrivemissions.crossdrive.networking.MinistriesApi
 import com.crossdrivemissions.crossdrive.networking.PrayerApi
 import java.time.Instant
@@ -125,6 +126,7 @@ fun MinistryDetailRouteHost(
     ministryId: String,
     ministriesApi: MinistriesApi,
     prayerApi: PrayerApi,
+    givingApi: GivingApi,
     isOffline: Boolean,
     resetToken: Int,
     dispatchers: DispatcherProvider,
@@ -169,6 +171,7 @@ fun MinistryDetailRouteHost(
             userName = userName,
             dispatchers = dispatchers,
             onClose = { givingMinistry = null },
+            givingApi = givingApi,
         )
     }
 }

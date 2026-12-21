@@ -476,6 +476,7 @@ private fun MainFlowContent(
             val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
             MinistriesRouteHost(
                 ministriesApi = container.ministriesApi,
+                givingApi = container.givingApi,
                 isOffline = state.isOffline,
                 resetToken = state.mainResetToken,
                 dispatchers = container.dispatchers,
@@ -490,6 +491,7 @@ private fun MainFlowContent(
                 ministryId = ministryId,
                 ministriesApi = container.ministriesApi,
                 prayerApi = container.prayerApi,
+                givingApi = container.givingApi,
                 isOffline = state.isOffline,
                 resetToken = state.mainResetToken,
                 dispatchers = container.dispatchers,
