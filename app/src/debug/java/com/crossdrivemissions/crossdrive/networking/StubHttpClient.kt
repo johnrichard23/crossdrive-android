@@ -17,6 +17,8 @@ internal class StubHttpClient(
         }
         val normalizedPath = request.path.trimStart('/')
         return when {
+            request.method == HttpMethod.GET && normalizedPath == "home" ->
+                HttpResponse(statusCode = 200, body = SampleStubData.homeJson)
             request.method == HttpMethod.GET && normalizedPath == "events" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.eventsJson)
             request.method == HttpMethod.GET && normalizedPath.startsWith("events/") -> {

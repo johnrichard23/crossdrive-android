@@ -50,9 +50,7 @@ import com.crossdrivemissions.crossdrive.features.events.EventDetailViewModel
 import com.crossdrivemissions.crossdrive.features.events.EventsScope
 import com.crossdrivemissions.crossdrive.features.events.EventsScreen
 import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
-import com.crossdrivemissions.crossdrive.features.home.HomeSampleData
-import com.crossdrivemissions.crossdrive.features.home.HomeScreen
-import com.crossdrivemissions.crossdrive.features.home.HomeUiState
+import com.crossdrivemissions.crossdrive.features.home.HomeRouteHost
 import com.crossdrivemissions.crossdrive.features.main.MainTab
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
@@ -227,18 +225,11 @@ private fun MainFlowContent(
         resetToken = state.mainResetToken,
         tabPopRootCounter = state.tabPopRootCounter,
         homeContent = { onOpenEvent, onOpenStory, onSeeAllStories ->
-            HomeScreen(
-                state =
-                    HomeUiState(
-                        loadState =
-                            if (state.isOffline) {
-                                LoadState.Offline
-                            } else {
-                                LoadState.Loaded(HomeSampleData.guestFeed)
-                            },
-                    ),
-                onRefresh = {},
-                onRetry = {},
+            HomeRouteHost(
+                homeApi = container.homeApi,
+                dispatchers = container.dispatchers,
+                isOffline = state.isOffline,
+                resetToken = state.mainResetToken,
                 onOpenTrip = onOpenEvent,
                 onOpenStory = onOpenStory,
                 onSeeAllStories = onSeeAllStories,

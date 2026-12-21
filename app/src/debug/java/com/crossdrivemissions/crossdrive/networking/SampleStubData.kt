@@ -4,6 +4,62 @@ package com.crossdrivemissions.crossdrive.networking
  * Debug-only canned server replies matching iOS SampleStub.swift (Constitution §6 & §7).
  */
 internal object SampleStubData {
+    val homeJson: String =
+        """
+        {
+          "nextTrip": {
+            "event": {
+              "id": "behia",
+              "kind": "trip",
+              "title": "Behia Mission Trip",
+              "place": "Bagatao Island",
+              "travelTime": "1 hr by boat",
+              "startsAt": "2026-12-11T22:00:00Z",
+              "endsAt": "2026-12-14T10:00:00Z",
+              "fee": {"amountMinor": 150000, "currency": "PHP"},
+              "capacity": 34,
+              "registeredCount": 22,
+              "status": "open",
+              "heroImageURL": "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=600"
+            },
+            "fromPlace": "Magallanes",
+            "ready": true
+          },
+          "latestStory": {
+            "id": "behia-story",
+            "title": "Kwento ng Behia",
+            "quote": "Salamat, Behia.",
+            "madeBy": "Made by the youth of Behia",
+            "imageURL": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900",
+            "filmURL": "https://www.facebook.com/profile.php?id=61555548324105",
+            "hasConsent": true
+          },
+          "earlierStories": [
+            {
+              "id": "behia-photos",
+              "kind": "trip",
+              "title": "A day with the kids of Bagatao",
+              "imageURL": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=400",
+              "hasConsent": true
+            },
+            {
+              "id": "conference",
+              "kind": "conference",
+              "title": "Crossdrive Missions Conference",
+              "imageURL": "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=400",
+              "hasConsent": true
+            },
+            {
+              "id": "camp-story",
+              "kind": "camp",
+              "title": "Young Missionaries Camp",
+              "imageURL": "https://images.pexels.com/photos/33714873/pexels-photo-33714873.jpeg?auto=compress&w=400",
+              "hasConsent": true
+            }
+          ]
+        }
+        """.trimIndent()
+
     val eventsJson: String =
         """
         [
