@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import com.crossdrivemissions.crossdrive.R
+import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
+import com.crossdrivemissions.crossdrive.features.giving.GiveSheetHost
 import com.crossdrivemissions.crossdrive.models.Ministry
 import com.crossdrivemissions.crossdrive.models.MinistryFund
 import com.crossdrivemissions.crossdrive.models.MinistryFundCost
@@ -37,11 +37,13 @@ data class MinistriesUiState(
 @Composable
 fun GuestMinistriesTab(
     isOffline: Boolean,
+    dispatchers: DispatcherProvider,
+    userName: String?,
     onOpenMinistry: (String) -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
 ) {
     var selectedKind by remember { mutableStateOf<MinistryKind?>(null) }
-    var ministriesToast by remember { mutableStateOf<String?>(null) }
-    val giveComingMessage = stringResource(R.string.ministries_toast_give_coming)
+    var givingMinistry by remember { mutableStateOf<Ministry?>(null) }
     MinistriesScreen(
         state =
             MinistriesUiState(
@@ -56,10 +58,19 @@ fun GuestMinistriesTab(
         onSelectKind = { selectedKind = it },
         onRetry = null,
         onOpenMinistry = onOpenMinistry,
-        onGive = { ministriesToast = giveComingMessage },
-        toastMessage = ministriesToast,
-        onDismissToast = { ministriesToast = null },
+        onGive = { ministry ->
+            onRequireAccount { givingMinistry = ministry }
+        },
     )
+    givingMinistry?.let { ministry ->
+        GiveSheetHost(
+            ministry = ministry,
+            isOffline = isOffline,
+            userName = userName,
+            dispatchers = dispatchers,
+            onClose = { givingMinistry = null },
+        )
+    }
 }
 
 /**
