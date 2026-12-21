@@ -5,19 +5,24 @@ import android.content.Intent
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.R
+import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.models.Story
 import com.crossdrivemissions.crossdrive.models.StoryKind
 import com.crossdrivemissions.crossdrive.models.StoryMedia
 import com.crossdrivemissions.crossdrive.models.StoryMediaKind
 import com.crossdrivemissions.crossdrive.models.StoryNextTrip
+import com.crossdrivemissions.crossdrive.networking.StoriesApi
 import java.time.Instant
 
 @Immutable
@@ -203,6 +208,108 @@ object StoriesSampleData {
         )
 
     fun storyFor(storyId: String): Story? = guestStories.firstOrNull { it.id == storyId }
+}
+
+@Composable
+fun StoriesRouteHost(
+    storiesApi: StoriesApi,
+    isOffline: Boolean,
+    resetToken: Int,
+    dispatchers: DispatcherProvider,
+    onBack: () -> Unit,
+    onSeeNextTrip: () -> Unit,
+    onOpenStory: (String) -> Unit,
+) {
+    val storiesViewModel: StoriesViewModel =
+        viewModel(
+            key = "stories_$resetToken",
+            factory = StoriesViewModel.factory(storiesApi, dispatchers),
+        )
+    val state by storiesViewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(storiesViewModel) { mutableStateOf(isOffline) }
+
+    LaunchedEffect(storiesViewModel) { storiesViewModel.load() }
+    LaunchedEffect(storiesViewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            storiesViewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    StoriesScreen(
+        state = state,
+        onBack = onBack,
+        onRetry = { storiesViewModel.load(forceReload = true) },
+        onSeeNextTrip = onSeeNextTrip,
+        onStoryClick = { story -> onOpenStory(story.id) },
+    )
+}
+
+@Composable
+fun StoryDetailRouteHost(
+    storyId: String,
+    storiesApi: StoriesApi,
+    isOffline: Boolean,
+    resetToken: Int,
+    dispatchers: DispatcherProvider,
+    onBack: () -> Unit,
+    onOpenPhotoViewer: (String, Int) -> Unit,
+    onOpenTrip: (String) -> Unit,
+    onOpenFilm: (String, () -> Unit) -> Unit,
+) {
+    val detailViewModel: StoryDetailViewModel =
+        viewModel(
+            key = "story_detail_${storyId}_$resetToken",
+            factory = StoryDetailViewModel.factory(storyId, storiesApi, dispatchers),
+        )
+    val state by detailViewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(detailViewModel) { mutableStateOf(isOffline) }
+    var toastMessage by remember(storyId) { mutableStateOf<String?>(null) }
+    val noBrowserMessage = stringResource(R.string.story_toast_no_browser)
+
+    LaunchedEffect(detailViewModel) { detailViewModel.load() }
+    LaunchedEffect(detailViewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            detailViewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    StoryDetailScreen(
+        state = state,
+        isOffline = isOffline,
+        onBack = onBack,
+        onRetry = { detailViewModel.load(forceReload = true) },
+        onWatchFilm = { url -> onOpenFilm(url) { toastMessage = noBrowserMessage } },
+        onOpenPhoto = { index -> onOpenPhotoViewer(storyId, index) },
+        onOpenTrip = onOpenTrip,
+        toastMessage = toastMessage,
+        onDismissToast = { toastMessage = null },
+    )
+}
+
+@Composable
+fun PhotoViewerRouteHost(
+    storyId: String,
+    startIndex: Int,
+    storiesApi: StoriesApi,
+    resetToken: Int,
+    dispatchers: DispatcherProvider,
+    onClose: () -> Unit,
+) {
+    val detailViewModel: StoryDetailViewModel =
+        viewModel(
+            key = "story_detail_${storyId}_$resetToken",
+            factory = StoryDetailViewModel.factory(storyId, storiesApi, dispatchers),
+        )
+    val state by detailViewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(detailViewModel) { detailViewModel.load() }
+    val story = state.loadState.valueOrNull ?: return
+    PhotoViewerScreen(
+        story = story,
+        startIndex = startIndex,
+        onClose = onClose,
+    )
 }
 
 @Composable
