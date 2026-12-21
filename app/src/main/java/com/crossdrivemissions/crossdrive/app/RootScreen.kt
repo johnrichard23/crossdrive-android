@@ -213,9 +213,6 @@ private fun MainFlowContent(
                     dispatchers = container.dispatchers,
                 ),
         )
-    val sessionState by container.authSession.state.collectAsStateWithLifecycle()
-    val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
-    val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
     val prayViewModel: PrayViewModel =
         viewModel(
             key = "pray_${state.mainResetToken}",
@@ -275,6 +272,9 @@ private fun MainFlowContent(
             )
         },
         eventsContent = { onOpenEvent, onOpenMyTrip ->
+            val sessionState by container.authSession.state.collectAsStateWithLifecycle()
+            val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
+            val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
             LaunchedEffect(eventsViewModel) {
                 eventsViewModel.load()
             }
@@ -473,6 +473,7 @@ private fun MainFlowContent(
             )
         },
         ministriesContent = { onOpenMinistry ->
+            val sessionState by container.authSession.state.collectAsStateWithLifecycle()
             val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
             MinistriesRouteHost(
                 ministriesApi = container.ministriesApi,
@@ -486,6 +487,7 @@ private fun MainFlowContent(
             )
         },
         ministryDetailContent = { ministryId, onBack ->
+            val sessionState by container.authSession.state.collectAsStateWithLifecycle()
             val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
             MinistryDetailRouteHost(
                 ministryId = ministryId,
@@ -527,6 +529,8 @@ private fun MainFlowContent(
             )
         },
         profileContent = { onOpenNotifications, onOpenPrivacy, onOpenAbout, onOpenMyTrip ->
+            val sessionState by container.authSession.state.collectAsStateWithLifecycle()
+            val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
             val signedInUser = (sessionState as? SessionState.SignedIn)?.user
             LaunchedEffect(myTripsViewModel, signedInUser?.id) {
                 myTripsViewModel.load(forceReload = true)

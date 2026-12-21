@@ -1,5 +1,6 @@
 package com.crossdrivemissions.crossdrive.features.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,12 +19,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.zIndex
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -255,8 +263,10 @@ fun MainTabScreen(
             },
             modifier = modifier.fillMaxSize(),
         ) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize()) {
-                when (selectedTab) {
+            MainTabLayerBox(
+                selectedTab = selectedTab,
+            ) { tab ->
+                when (tab) {
                     MainTab.Home ->
                         HomeTabGraph(
                             navController = homeNav,
@@ -308,6 +318,45 @@ fun MainTabScreen(
                             scheduleContent = scheduleContent,
                             activityDetailContent = activityDetailContent,
                         )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainTabLayerBox(
+    selectedTab: MainTab,
+    content: @Composable (MainTab) -> Unit,
+) {
+    var visitedTabs by remember { mutableStateOf(setOf(selectedTab)) }
+    LaunchedEffect(selectedTab) {
+        if (selectedTab !in visitedTabs) {
+            visitedTabs = visitedTabs + selectedTab
+        }
+    }
+    val tabsToRender = if (selectedTab in visitedTabs) visitedTabs else visitedTabs + selectedTab
+    val backgroundColor = CrossdriveTheme.colors.background
+    Box(modifier = Modifier.fillMaxSize()) {
+        tabsToRender.forEach { tab ->
+            key(tab) {
+                val isActive = tab == selectedTab
+                val tabModifier =
+                    if (isActive) {
+                        Modifier
+                            .fillMaxSize()
+                            .zIndex(1f)
+                            .background(backgroundColor)
+                    } else {
+                        Modifier
+                            .fillMaxSize()
+                            .zIndex(0f)
+                            .graphicsLayer { alpha = 0f }
+                            .focusProperties { canFocus = false }
+                            .clearAndSetSemantics {}
+                    }
+                Box(modifier = tabModifier) {
+                    content(tab)
                 }
             }
         }

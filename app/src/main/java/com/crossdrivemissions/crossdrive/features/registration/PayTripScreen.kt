@@ -1,5 +1,8 @@
 package com.crossdrivemissions.crossdrive.features.registration
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,12 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import coil3.compose.AsyncImage
 import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.components.CDStepRow
@@ -49,7 +51,7 @@ internal fun PayTripScreen(
     val sizes = CrossdriveTheme.sizes
     val radius = CrossdriveTheme.radius
     val feeText = detail.event.fee?.formatted.orEmpty()
-    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
 
     Column(
         verticalArrangement = Arrangement.spacedBy(spacing.md),
@@ -92,7 +94,8 @@ internal fun PayTripScreen(
                 reference = registration.reference,
                 gcashNumber = if (qrUrl.isNullOrBlank() || state.showGCash) gcash else null,
                 onCopyValue = { value ->
-                    clipboard.setText(AnnotatedString(value))
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("payment", value))
                     onCopied()
                 },
             )
