@@ -2,10 +2,13 @@ package com.crossdrivemissions.crossdrive.features.ministries
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.features.giving.GiveSheetHost
@@ -15,6 +18,7 @@ import com.crossdrivemissions.crossdrive.models.MinistryFundCost
 import com.crossdrivemissions.crossdrive.models.MinistryKind
 import com.crossdrivemissions.crossdrive.models.MinistrySection
 import com.crossdrivemissions.crossdrive.models.Money
+import com.crossdrivemissions.crossdrive.networking.MinistriesApi
 
 @Immutable
 data class MinistriesUiState(
@@ -32,6 +36,51 @@ data class MinistriesUiState(
 
     val sections: List<MinistrySection>
         get() = MinistrySection.sections(from = ministries, showing = effectiveKind)
+}
+
+@Composable
+fun MinistriesRouteHost(
+    ministriesApi: MinistriesApi,
+    isOffline: Boolean,
+    resetToken: Int,
+    dispatchers: DispatcherProvider,
+    userName: String?,
+    onOpenMinistry: (String) -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
+) {
+    val ministriesViewModel: MinistriesViewModel =
+        viewModel(
+            key = "ministries_$resetToken",
+            factory = MinistriesViewModel.factory(ministriesApi, dispatchers),
+        )
+    val state by ministriesViewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(ministriesViewModel) { mutableStateOf(isOffline) }
+    var givingMinistry by remember { mutableStateOf<Ministry?>(null) }
+
+    LaunchedEffect(ministriesViewModel) { ministriesViewModel.load() }
+    LaunchedEffect(ministriesViewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            ministriesViewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    MinistriesScreen(
+        state = state,
+        onSelectKind = ministriesViewModel::selectKind,
+        onRetry = { ministriesViewModel.load(forceReload = true) },
+        onOpenMinistry = onOpenMinistry,
+        onGive = { ministry -> onRequireAccount { givingMinistry = ministry } },
+    )
+    givingMinistry?.let { ministry ->
+        GiveSheetHost(
+            ministry = ministry,
+            isOffline = isOffline,
+            userName = userName,
+            dispatchers = dispatchers,
+            onClose = { givingMinistry = null },
+        )
+    }
 }
 
 @Composable

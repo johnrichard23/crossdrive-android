@@ -53,8 +53,8 @@ import com.crossdrivemissions.crossdrive.features.events.EventsViewModel
 import com.crossdrivemissions.crossdrive.features.home.HomeRouteHost
 import com.crossdrivemissions.crossdrive.features.main.MainTab
 import com.crossdrivemissions.crossdrive.features.main.MainTabScreen
-import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
-import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistryDetailContent
+import com.crossdrivemissions.crossdrive.features.ministries.MinistriesRouteHost
+import com.crossdrivemissions.crossdrive.features.ministries.MinistryDetailRouteHost
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
 import com.crossdrivemissions.crossdrive.features.pray.NationDetailRouteHost
@@ -465,8 +465,10 @@ private fun MainFlowContent(
         },
         ministriesContent = { onOpenMinistry ->
             val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
-            GuestMinistriesTab(
+            MinistriesRouteHost(
+                ministriesApi = container.ministriesApi,
                 isOffline = state.isOffline,
+                resetToken = state.mainResetToken,
                 dispatchers = container.dispatchers,
                 userName = currentUserName,
                 onOpenMinistry = onOpenMinistry,
@@ -475,9 +477,12 @@ private fun MainFlowContent(
         },
         ministryDetailContent = { ministryId, onBack ->
             val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
-            GuestMinistryDetailContent(
+            MinistryDetailRouteHost(
                 ministryId = ministryId,
+                ministriesApi = container.ministriesApi,
+                prayerApi = container.prayerApi,
                 isOffline = state.isOffline,
+                resetToken = state.mainResetToken,
                 dispatchers = container.dispatchers,
                 userName = currentUserName,
                 onBack = onBack,

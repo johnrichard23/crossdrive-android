@@ -26,11 +26,13 @@ import com.crossdrivemissions.crossdrive.networking.EventsApi
 import com.crossdrivemissions.crossdrive.networking.HomeApi
 import com.crossdrivemissions.crossdrive.networking.HttpClient
 import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
+import com.crossdrivemissions.crossdrive.networking.MinistriesApi
 import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.PrayerApi
 import com.crossdrivemissions.crossdrive.networking.RemoteAccountApi
 import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
 import com.crossdrivemissions.crossdrive.networking.RemoteHomeApi
+import com.crossdrivemissions.crossdrive.networking.RemoteMinistriesApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
 import com.crossdrivemissions.crossdrive.networking.RemotePrayerApi
 import kotlinx.coroutines.CoroutineScope
@@ -70,6 +72,8 @@ class AppContainer(
     val eventsApi: EventsApi = RemoteEventsApi(client = httpClient)
 
     val prayerApi: PrayerApi = RemotePrayerApi(client = httpClient)
+
+    val ministriesApi: MinistriesApi = RemoteMinistriesApi(client = httpClient)
 
     val accountApi: AccountApi =
         RemoteAccountApi(

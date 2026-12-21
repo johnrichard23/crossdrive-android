@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -28,6 +31,8 @@ import com.crossdrivemissions.crossdrive.models.MinistryPhoto
 import com.crossdrivemissions.crossdrive.models.MinistryPrayer
 import com.crossdrivemissions.crossdrive.models.MinistryUpdate
 import com.crossdrivemissions.crossdrive.models.Money
+import com.crossdrivemissions.crossdrive.networking.MinistriesApi
+import com.crossdrivemissions.crossdrive.networking.PrayerApi
 import java.time.Instant
 
 @Immutable
@@ -111,6 +116,59 @@ object MinistryDetailSampleData {
             updates = sampleUpdates,
             prayer = samplePrayer,
             need = sampleNeed,
+        )
+    }
+}
+
+@Composable
+fun MinistryDetailRouteHost(
+    ministryId: String,
+    ministriesApi: MinistriesApi,
+    prayerApi: PrayerApi,
+    isOffline: Boolean,
+    resetToken: Int,
+    dispatchers: DispatcherProvider,
+    userName: String?,
+    onBack: () -> Unit,
+    onRequireAccount: (() -> Unit) -> Unit,
+) {
+    val detailViewModel: MinistryDetailViewModel =
+        viewModel(
+            key = "ministry_detail_${ministryId}_$resetToken",
+            factory =
+                MinistryDetailViewModel.factory(
+                    ministryId = ministryId,
+                    ministriesApi = ministriesApi,
+                    prayerApi = prayerApi,
+                    dispatchers = dispatchers,
+                ),
+        )
+    val state by detailViewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(detailViewModel) { mutableStateOf(isOffline) }
+    var givingMinistry by remember(ministryId) { mutableStateOf<Ministry?>(null) }
+
+    LaunchedEffect(detailViewModel) { detailViewModel.load() }
+    LaunchedEffect(detailViewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            detailViewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    MinistryDetailScreen(
+        state = state,
+        onBack = onBack,
+        onRetry = { detailViewModel.load(forceReload = true) },
+        onPray = { onRequireAccount { detailViewModel.markPrayed() } },
+        onGive = { ministry -> onRequireAccount { givingMinistry = ministry } },
+    )
+    givingMinistry?.let { ministry ->
+        GiveSheetHost(
+            ministry = ministry,
+            isOffline = isOffline,
+            userName = userName,
+            dispatchers = dispatchers,
+            onClose = { givingMinistry = null },
         )
     }
 }

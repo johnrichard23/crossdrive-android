@@ -4,6 +4,128 @@ package com.crossdrivemissions.crossdrive.networking
  * Debug-only canned server replies matching iOS SampleStub.swift (Constitution §6 & §7).
  */
 internal object SampleStubData {
+    val ministriesJson: String =
+        """
+        [
+          {
+            "id": "bible-studies",
+            "kind": "bibleStudy",
+            "name": "Gatbo",
+            "schedule": "Every week",
+            "place": "Bacon, Sorsogon City",
+            "summary": "We visit a community each week and study the Bible in their place.",
+            "imageURL": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=800",
+            "photos": [
+              "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=600",
+              "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=400",
+              "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=400"
+            ]
+          },
+          {
+            "id": "community-2",
+            "kind": "bibleStudy",
+            "name": "San Isidro",
+            "schedule": "Every week",
+            "place": "Katorse, Sorsogon",
+            "summary": "We visit a community each week and study the Bible in their place.",
+            "photos": [
+              "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=600",
+              "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=400",
+              "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=400"
+            ]
+          },
+          {
+            "id": "community-3",
+            "kind": "bibleStudy",
+            "name": "Cambulaga",
+            "schedule": "Every week",
+            "place": "Sorsogon City",
+            "summary": "We visit a community each week and study the Bible in their place.",
+            "photos": [
+              "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=600",
+              "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=400",
+              "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=400"
+            ]
+          },
+          {
+            "id": "school-fund",
+            "kind": "school",
+            "name": "School fund",
+            "schedule": "Every month",
+            "place": "Gatbo and Bacon",
+            "summary": "Your gift pays school fees, jeepney fare and notebooks for kids in Gatbo and Bacon.",
+            "imageURL": "https://images.pexels.com/photos/13040204/pexels-photo-13040204.jpeg?auto=compress&w=800",
+            "fund": {
+              "kidsPaid": 12,
+              "kidsGoal": 20,
+              "raised": {"amountMinor": 9600000, "currency": "PHP"},
+              "goal": {"amountMinor": 16000000, "currency": "PHP"},
+              "costs": [
+                {"title": "School fees", "amount": {"amountMinor": 45000, "currency": "PHP"}},
+                {"title": "Jeepney fare to school", "amount": {"amountMinor": 25000, "currency": "PHP"}},
+                {"title": "Notebooks and pens", "amount": {"amountMinor": 10000, "currency": "PHP"}}
+              ]
+            }
+          },
+          {
+            "id": "farming",
+            "kind": "skill",
+            "name": "Farming",
+            "partner": "Bro. Jonathan & family",
+            "summary": "Grow food for the family.",
+            "imageURL": "https://images.pexels.com/photos/7658774/pexels-photo-7658774.jpeg?auto=compress&w=600"
+          },
+          {
+            "id": "crochet",
+            "kind": "skill",
+            "name": "Crochet",
+            "partner": "Studio_rae",
+            "summary": "Make things to sell.",
+            "imageURL": "https://images.pexels.com/photos/3945638/pexels-photo-3945638.jpeg?auto=compress&w=600"
+          },
+          {
+            "id": "mental-health",
+            "kind": "skill",
+            "name": "Mental health awareness",
+            "partner": "Love Project",
+            "summary": "Know the signs, and where to get help.",
+            "imageURL": "https://images.pexels.com/photos/5711170/pexels-photo-5711170.jpeg?auto=compress&w=600"
+          }
+        ]
+        """.trimIndent()
+
+    fun ministryDetailJson(
+        id: String,
+        json: kotlinx.serialization.json.Json,
+    ): String? {
+        val list =
+            runCatching { json.decodeFromString<List<MinistryDto>>(ministriesJson) }
+                .getOrNull() ?: return null
+        val ministry = list.firstOrNull { it.id == id } ?: return null
+        val ministryJson = json.encodeToString(MinistryDto.serializer(), ministry)
+        return """
+            {
+              "ministry": $ministryJson,
+              "photos": [
+                {"url": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=500", "caption": "Reading the Bible together"},
+                {"url": "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=500", "caption": "Sharing a meal with the families"},
+                {"url": "https://images.pexels.com/photos/13040204/pexels-photo-13040204.jpeg?auto=compress&w=500", "caption": "Children from the community"},
+                {"url": "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=500", "caption": "Families we visit"}
+              ],
+              "updates": [
+                {"id": "u1", "postedAt": "2026-11-09T02:00:00Z", "text": "We finished the study on Psalm 23 with 14 families in Gatbo.", "imageURL": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=200"},
+                {"id": "u2", "postedAt": "2026-11-02T02:00:00Z", "text": "Eight new families joined us this week. Thank you for praying.", "imageURL": "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=200"}
+              ],
+              "prayer": {"id": "p1", "body": "For the families we visit this week.", "prayedCount": 31},
+              "need": {
+                "title": "Bibles and a place to meet for the studies",
+                "raised": {"amountMinor": 1200000, "currency": "PHP"},
+                "goal": {"amountMinor": 3000000, "currency": "PHP"}
+              }
+            }
+            """.trimIndent()
+    }
+
     val prayerFeedJson: String =
         """
         {
