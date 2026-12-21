@@ -172,6 +172,9 @@ data class CrossdriveSizes(
     val scheduleTimeColumnWidth: Dp = 58.dp,
     val scheduleNoticeIconSize: Dp = 64.dp,
     val scheduleSkeletonTimeWidth: Dp = 40.dp,
+    val giveHeroHeight: Dp = 260.dp,
+    val giveStepNumberSize: Dp = 24.dp,
+    val giveWaitingDotSize: Dp = 8.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

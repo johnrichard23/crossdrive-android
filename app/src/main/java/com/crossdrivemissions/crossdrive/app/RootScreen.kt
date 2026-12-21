@@ -468,15 +468,22 @@ private fun MainFlowContent(
             )
         },
         ministriesContent = { onOpenMinistry ->
+            val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
             GuestMinistriesTab(
                 isOffline = state.isOffline,
+                dispatchers = container.dispatchers,
+                userName = currentUserName,
                 onOpenMinistry = onOpenMinistry,
+                onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
             )
         },
         ministryDetailContent = { ministryId, onBack ->
+            val currentUserName = (sessionState as? SessionState.SignedIn)?.user?.name
             GuestMinistryDetailContent(
                 ministryId = ministryId,
                 isOffline = state.isOffline,
+                dispatchers = container.dispatchers,
+                userName = currentUserName,
                 onBack = onBack,
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
             )

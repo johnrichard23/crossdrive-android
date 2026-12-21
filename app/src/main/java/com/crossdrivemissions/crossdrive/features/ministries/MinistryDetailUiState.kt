@@ -11,16 +11,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.crossdrivemissions.crossdrive.R
+import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
+import com.crossdrivemissions.crossdrive.features.giving.GiveSheetHost
 import com.crossdrivemissions.crossdrive.features.main.MinistriesRootRoute
 import com.crossdrivemissions.crossdrive.features.main.MinistryDetailRoute
+import com.crossdrivemissions.crossdrive.models.Ministry
 import com.crossdrivemissions.crossdrive.models.MinistryDetail
 import com.crossdrivemissions.crossdrive.models.MinistryNeed
 import com.crossdrivemissions.crossdrive.models.MinistryPhoto
@@ -118,12 +119,13 @@ object MinistryDetailSampleData {
 fun GuestMinistryDetailContent(
     ministryId: String,
     isOffline: Boolean,
+    dispatchers: DispatcherProvider,
+    userName: String?,
     onBack: () -> Unit,
     onRequireAccount: (() -> Unit) -> Unit,
 ) {
     var hasPrayed by remember(ministryId) { mutableStateOf(false) }
-    var toastMessage by remember(ministryId) { mutableStateOf<String?>(null) }
-    val giveComingMessage = stringResource(R.string.ministries_toast_give_coming)
+    var givingMinistry by remember(ministryId) { mutableStateOf<Ministry?>(null) }
     val detail = remember(ministryId) { MinistryDetailSampleData.detailFor(ministryId) }
     val loadState =
         when {
@@ -154,10 +156,19 @@ fun GuestMinistryDetailContent(
                 }
             }
         },
-        onGive = { toastMessage = giveComingMessage },
-        toastMessage = toastMessage,
-        onDismissToast = { toastMessage = null },
+        onGive = { ministry ->
+            onRequireAccount { givingMinistry = ministry }
+        },
     )
+    givingMinistry?.let { ministry ->
+        GiveSheetHost(
+            ministry = ministry,
+            isOffline = isOffline,
+            userName = userName,
+            dispatchers = dispatchers,
+            onClose = { givingMinistry = null },
+        )
+    }
 }
 
 @Composable
