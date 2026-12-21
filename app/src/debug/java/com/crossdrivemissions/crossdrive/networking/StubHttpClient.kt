@@ -19,6 +19,12 @@ internal class StubHttpClient(
         return when {
             request.method == HttpMethod.GET && normalizedPath == "home" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.homeJson)
+            request.method == HttpMethod.GET && normalizedPath == "prayer" ->
+                HttpResponse(statusCode = 200, body = SampleStubData.prayerFeedJson)
+            request.method == HttpMethod.POST &&
+                normalizedPath.startsWith("prayer/") &&
+                normalizedPath.endsWith("/prayed") ->
+                HttpResponse(statusCode = 200, body = "{}")
             request.method == HttpMethod.GET && normalizedPath == "events" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.eventsJson)
             request.method == HttpMethod.GET && normalizedPath.startsWith("events/") -> {

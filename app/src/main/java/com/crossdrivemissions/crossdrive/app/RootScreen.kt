@@ -57,9 +57,10 @@ import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistriesTab
 import com.crossdrivemissions.crossdrive.features.ministries.GuestMinistryDetailContent
 import com.crossdrivemissions.crossdrive.features.onboarding.OnboardingScreen
 import com.crossdrivemissions.crossdrive.features.onboarding.SplashScreen
-import com.crossdrivemissions.crossdrive.features.pray.GuestNationDetailContent
-import com.crossdrivemissions.crossdrive.features.pray.GuestPrayContent
-import com.crossdrivemissions.crossdrive.features.pray.GuestPrayerRequestContent
+import com.crossdrivemissions.crossdrive.features.pray.NationDetailRouteHost
+import com.crossdrivemissions.crossdrive.features.pray.PrayRouteHost
+import com.crossdrivemissions.crossdrive.features.pray.PrayViewModel
+import com.crossdrivemissions.crossdrive.features.pray.PrayerRequestRouteHost
 import com.crossdrivemissions.crossdrive.features.profile.AboutScreen
 import com.crossdrivemissions.crossdrive.features.profile.CROSSDRIVE_FACEBOOK_URL
 import com.crossdrivemissions.crossdrive.features.profile.NotificationSettingsScreen
@@ -215,7 +216,11 @@ private fun MainFlowContent(
     val sessionState by container.authSession.state.collectAsStateWithLifecycle()
     val eventsState by eventsViewModel.uiState.collectAsStateWithLifecycle()
     val myTripsState by myTripsViewModel.uiState.collectAsStateWithLifecycle()
-    var guestPrayedIds by remember(state.mainResetToken) { mutableStateOf(emptySet<String>()) }
+    val prayViewModel: PrayViewModel =
+        viewModel(
+            key = "pray_${state.mainResetToken}",
+            factory = PrayViewModel.factory(container.prayerApi, container.dispatchers),
+        )
     val context = LocalContext.current
 
     MainTabScreen(
@@ -480,30 +485,27 @@ private fun MainFlowContent(
             )
         },
         prayContent = { onOpenRequest, onOpenNation ->
-            GuestPrayContent(
+            PrayRouteHost(
+                viewModel = prayViewModel,
                 isOffline = state.isOffline,
-                prayedIds = guestPrayedIds,
-                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
                 onOpenRequest = onOpenRequest,
                 onOpenNation = onOpenNation,
             )
         },
         prayerRequestContent = { itemId, onBack ->
-            GuestPrayerRequestContent(
+            PrayerRequestRouteHost(
+                viewModel = prayViewModel,
                 itemId = itemId,
                 isOffline = state.isOffline,
-                prayedIds = guestPrayedIds,
-                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
                 onBack = onBack,
             )
         },
         prayNationContent = { onBack ->
-            GuestNationDetailContent(
+            NationDetailRouteHost(
+                viewModel = prayViewModel,
                 isOffline = state.isOffline,
-                prayedIds = guestPrayedIds,
-                onMarkPrayed = { id -> guestPrayedIds = guestPrayedIds + id },
                 onRequireAccount = { afterAuth -> container.coordinator.requireAccount { afterAuth() } },
                 onBack = onBack,
             )

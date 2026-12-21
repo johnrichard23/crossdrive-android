@@ -506,6 +506,7 @@
     <string name="pray_unavailable_cta">Go back</string>
     <string name="pray_back_a11y">Back to Pray</string>
     <string name="pray_toast_no_browser">No browser app found to open this link.</string>
+    <string name="pray_toast_pray_failed">Couldn\'t save that prayer. Try again.</string>
 
     <!-- Signed-in Profile -->
     <string name="profile_default_name">Your account</string>

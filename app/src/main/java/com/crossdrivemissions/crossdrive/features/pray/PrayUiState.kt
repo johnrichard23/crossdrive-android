@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -38,9 +40,14 @@ import java.time.Instant
 
 internal const val JOSHUA_PROJECT_URL = "https://joshuaproject.net"
 
+enum class PrayToast {
+    PrayFailed,
+}
+
 @Immutable
 data class PrayUiState(
     val loadState: LoadState<PrayFeed> = LoadState.Loading,
+    val toast: PrayToast? = null,
 ) {
     val feed: PrayFeed?
         get() = loadState.valueOrNull
@@ -224,6 +231,106 @@ fun GuestNationDetailContent(
         onPray = {
             if (nation != null) {
                 onRequireAccount { onMarkPrayed(nation.id) }
+            }
+        },
+        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
+        toastMessage = toastMessage,
+        onDismissToast = { toastMessage = null },
+    )
+}
+
+@Composable
+fun PrayRouteHost(
+    viewModel: PrayViewModel,
+    isOffline: Boolean,
+    onRequireAccount: (() -> Unit) -> Unit,
+    onOpenRequest: (String) -> Unit,
+    onOpenNation: () -> Unit,
+) {
+    val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var wasOffline by remember(viewModel) { mutableStateOf(isOffline) }
+    var linkErrorMessage by remember { mutableStateOf<String?>(null) }
+    val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
+    val prayFailedMessage = stringResource(R.string.pray_toast_pray_failed)
+
+    LaunchedEffect(viewModel) { viewModel.load() }
+    LaunchedEffect(viewModel, isOffline) {
+        if (wasOffline && !isOffline) {
+            viewModel.onConnectionRestored()
+        }
+        wasOffline = isOffline
+    }
+
+    val toastMessage =
+        when {
+            linkErrorMessage != null -> linkErrorMessage
+            state.toast == PrayToast.PrayFailed -> prayFailedMessage
+            else -> null
+        }
+
+    PrayScreen(
+        state = state,
+        onRetry = { viewModel.load(forceReload = true) },
+        onPray = { itemId -> onRequireAccount { viewModel.markPrayed(itemId) } },
+        onOpenRequest = onOpenRequest,
+        onOpenNation = onOpenNation,
+        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { linkErrorMessage = noBrowserMessage } },
+        toastMessage = toastMessage,
+        onDismissToast = {
+            if (linkErrorMessage != null) {
+                linkErrorMessage = null
+            } else {
+                viewModel.consumeToast()
+            }
+        },
+    )
+}
+
+@Composable
+fun PrayerRequestRouteHost(
+    viewModel: PrayViewModel,
+    itemId: String,
+    isOffline: Boolean,
+    onRequireAccount: (() -> Unit) -> Unit,
+    onBack: () -> Unit,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.load() }
+    val feed = state.feed
+    val item = feed?.requestById(itemId)
+
+    PrayerRequestScreen(
+        item = if (isOffline && item == null) null else item,
+        hasPrayed = feed?.hasPrayed(itemId) == true,
+        isOffline = isOffline && item == null,
+        onBack = onBack,
+        onPray = { onRequireAccount { viewModel.markPrayed(itemId) } },
+    )
+}
+
+@Composable
+fun NationDetailRouteHost(
+    viewModel: PrayViewModel,
+    isOffline: Boolean,
+    onRequireAccount: (() -> Unit) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.load() }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+    val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
+    val nation = state.feed?.nation
+
+    NationDetailScreen(
+        nation = if (isOffline && nation == null) null else nation,
+        hasPrayed = nation != null && state.feed?.hasPrayed(nation.id) == true,
+        isOffline = isOffline && nation == null,
+        onBack = onBack,
+        onPray = {
+            if (nation != null) {
+                onRequireAccount { viewModel.markPrayed(nation.id) }
             }
         },
         onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
