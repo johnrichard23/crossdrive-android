@@ -19,6 +19,16 @@ internal class StubHttpClient(
         return when {
             request.method == HttpMethod.GET && normalizedPath == "home" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.homeJson)
+            request.method == HttpMethod.GET && normalizedPath == "ministries" ->
+                HttpResponse(statusCode = 200, body = SampleStubData.ministriesJson)
+            request.method == HttpMethod.GET && normalizedPath.startsWith("ministries/") -> {
+                val encodedId = normalizedPath.removePrefix("ministries/")
+                val id =
+                    runCatching { URLDecoder.decode(encodedId, StandardCharsets.UTF_8.name()) }
+                        .getOrNull() ?: throw NetworkError.NotFound()
+                val body = SampleStubData.ministryDetailJson(id, json) ?: throw NetworkError.NotFound()
+                HttpResponse(statusCode = 200, body = body)
+            }
             request.method == HttpMethod.GET && normalizedPath == "prayer" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.prayerFeedJson)
             request.method == HttpMethod.POST &&
