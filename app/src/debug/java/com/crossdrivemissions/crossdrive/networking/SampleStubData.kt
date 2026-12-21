@@ -4,6 +4,130 @@ package com.crossdrivemissions.crossdrive.networking
  * Debug-only canned server replies matching iOS SampleStub.swift (Constitution §6 & §7).
  */
 internal object SampleStubData {
+    private val storyPageOneItems: List<String> =
+        listOf(
+            """
+            {
+              "id": "behia-story",
+              "kind": "trip",
+              "title": "Kwento ng Behia",
+              "summary": "A weekend on Bagatao: songs in the chapel yard, meals with the families, and a film the kids made themselves.",
+              "byline": "The CrossDrive team, from the last trip to Behia",
+              "publishedAt": "2026-11-20T08:00:00Z",
+              "paragraphs": [
+                "We left Magallanes before sunrise. By mid-morning the chapel yard was full of kids learning songs, and the families had started cooking for everyone.",
+                "After lunch we sat with the families and listened. The older kids showed us around the island and told us what they hope for.",
+                "On the last night the kids showed the film they made. Everyone stayed to watch it twice."
+              ],
+              "quote": "Salamat, Behia.",
+              "quoteCaption": "The last line of the film the kids made",
+              "filmCredit": "Made by the youth of Behia.",
+              "media": [
+                {"id": "b1", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900"},
+                {"id": "b2", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=900"},
+                {"id": "b3", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=900"},
+                {"id": "b4", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/13040204/pexels-photo-13040204.jpeg?auto=compress&w=900"},
+                {"id": "behia-film", "kind": "video", "hasConsent": true, "url": "https://www.facebook.com/profile.php?id=61555548324105", "thumbnailURL": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900"}
+              ],
+              "nextTrip": {
+                "id": "behia",
+                "kind": "trip",
+                "title": "Behia Mission Trip",
+                "place": "Bagatao Island",
+                "startsAt": "2026-12-11T22:00:00Z",
+                "endsAt": "2026-12-14T10:00:00Z",
+                "status": "open",
+                "registeredCount": 22,
+                "heroImageURL": "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=600"
+              }
+            }
+            """.trimIndent(),
+            """
+            {
+              "id": "behia-film-story",
+              "kind": "trip",
+              "title": "The film from Behia",
+              "summary": "Made by the youth of Behia.",
+              "publishedAt": "2026-11-19T08:00:00Z",
+              "media": [
+                {"id": "behia-film", "kind": "video", "hasConsent": true, "url": "https://www.facebook.com/profile.php?id=61555548324105", "thumbnailURL": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900"}
+              ]
+            }
+            """.trimIndent(),
+            """
+            {
+              "id": "behia-photos",
+              "kind": "trip",
+              "title": "A day with the kids of Bagatao",
+              "summary": "Shared with the families' consent",
+              "publishedAt": "2026-11-18T08:00:00Z",
+              "paragraphs": [
+                "Placeholder: the kids met us at the shore and walked us to the chapel. They sang the songs they learned last year and taught us two new ones.",
+                "Placeholder: in the afternoon we played games and read Bible stories under the trees. The parents asked us to come back before the school year starts."
+              ],
+              "media": [
+                {"id": "b1", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900"},
+                {"id": "b2", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=900"},
+                {"id": "b3", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=900"},
+                {"id": "b4", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/13040204/pexels-photo-13040204.jpeg?auto=compress&w=900"}
+              ]
+            }
+            """.trimIndent(),
+            """
+            {
+              "id": "conference",
+              "kind": "conference",
+              "title": "Crossdrive Missions Conference",
+              "summary": "What we heard and brought back.",
+              "publishedAt": "2026-10-02T08:00:00Z",
+              "paragraphs": [
+                "Placeholder: two days of talks from missionaries who serve in the islands. We heard how the churches there started and what they need most this year.",
+                "Placeholder: on the last day each team shared one thing to bring home. Most chose to pray every week for one island and to visit it before the year ends."
+              ],
+              "media": [
+                {"id": "c1", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/16934870/pexels-photo-16934870.jpeg?auto=compress&w=900"},
+                {"id": "c2", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/38186695/pexels-photo-38186695.jpeg?auto=compress&w=900"},
+                {"id": "c3", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/13011294/pexels-photo-13011294.jpeg?auto=compress&w=900"}
+              ]
+            }
+            """.trimIndent(),
+        )
+
+    private val storyPageTwoItems: List<String> =
+        listOf(
+            """
+            {
+              "id": "camp-story",
+              "kind": "camp",
+              "title": "Young Missionaries Camp",
+              "summary": "Three days of worship, teaching and games.",
+              "publishedAt": "2026-03-01T08:00:00Z",
+              "paragraphs": [
+                "Placeholder: three days of worship, teaching and games for the youth of four churches. Every morning started with songs, then a short talk and small groups.",
+                "Placeholder: in the afternoons the campers played games by the beach and helped cook dinner. On the last night many of them shared what God had shown them."
+              ],
+              "media": [
+                {"id": "y1", "kind": "photo", "hasConsent": true, "url": "https://images.pexels.com/photos/33714873/pexels-photo-33714873.jpeg?auto=compress&w=900"}
+              ]
+            }
+            """.trimIndent(),
+        )
+
+    fun storiesPageJson(cursor: String?): String {
+        val isSecondPage = cursor == "page-2"
+        val items = (if (isSecondPage) storyPageTwoItems else storyPageOneItems).joinToString(",")
+        val next = if (isSecondPage) "null" else "\"page-2\""
+        return """{"items":[$items],"nextCursor":$next}"""
+    }
+
+    fun storyDetailJson(
+        id: String,
+        json: kotlinx.serialization.json.Json,
+    ): String? =
+        (storyPageOneItems + storyPageTwoItems).firstOrNull { raw ->
+            runCatching { json.decodeFromString<StoryDto>(raw).id }.getOrNull() == id
+        }
+
     val ministriesJson: String =
         """
         [

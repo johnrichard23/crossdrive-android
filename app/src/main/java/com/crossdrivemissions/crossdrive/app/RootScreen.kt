@@ -71,9 +71,9 @@ import com.crossdrivemissions.crossdrive.features.profile.openProfileExternalUrl
 import com.crossdrivemissions.crossdrive.features.registration.PayTripViewModel
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationSheet
 import com.crossdrivemissions.crossdrive.features.registration.RegistrationViewModel
-import com.crossdrivemissions.crossdrive.features.stories.GuestPhotoViewerContent
-import com.crossdrivemissions.crossdrive.features.stories.GuestStoriesContent
-import com.crossdrivemissions.crossdrive.features.stories.GuestStoryDetailContent
+import com.crossdrivemissions.crossdrive.features.stories.PhotoViewerRouteHost
+import com.crossdrivemissions.crossdrive.features.stories.StoriesRouteHost
+import com.crossdrivemissions.crossdrive.features.stories.StoryDetailRouteHost
 import com.crossdrivemissions.crossdrive.features.stories.openStoryFilmUrl
 import com.crossdrivemissions.crossdrive.features.trips.ActivityDetailRouteHost
 import com.crossdrivemissions.crossdrive.features.trips.MyEventsList
@@ -241,17 +241,23 @@ private fun MainFlowContent(
             )
         },
         storiesContent = { onBack, onOpenStory ->
-            GuestStoriesContent(
+            StoriesRouteHost(
+                storiesApi = container.storiesApi,
                 isOffline = state.isOffline,
+                resetToken = state.mainResetToken,
+                dispatchers = container.dispatchers,
                 onBack = onBack,
                 onSeeNextTrip = { container.coordinator.selectTab(MainTab.Events) },
                 onOpenStory = onOpenStory,
             )
         },
         storyDetailContent = { storyId, onBack, onOpenPhotoViewer, onOpenTrip ->
-            GuestStoryDetailContent(
+            StoryDetailRouteHost(
                 storyId = storyId,
+                storiesApi = container.storiesApi,
                 isOffline = state.isOffline,
+                resetToken = state.mainResetToken,
+                dispatchers = container.dispatchers,
                 onBack = onBack,
                 onOpenPhotoViewer = onOpenPhotoViewer,
                 onOpenTrip = onOpenTrip,
@@ -259,9 +265,12 @@ private fun MainFlowContent(
             )
         },
         photoViewerContent = { storyId, startIndex, onClose ->
-            GuestPhotoViewerContent(
+            PhotoViewerRouteHost(
                 storyId = storyId,
                 startIndex = startIndex,
+                storiesApi = container.storiesApi,
+                resetToken = state.mainResetToken,
+                dispatchers = container.dispatchers,
                 onClose = onClose,
             )
         },

@@ -35,6 +35,8 @@ import com.crossdrivemissions.crossdrive.networking.RemoteHomeApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMinistriesApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
 import com.crossdrivemissions.crossdrive.networking.RemotePrayerApi
+import com.crossdrivemissions.crossdrive.networking.RemoteStoriesApi
+import com.crossdrivemissions.crossdrive.networking.StoriesApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import com.crossdrivemissions.crossdrive.vendors.facebook.FacebookSocialSignIn
@@ -74,6 +76,8 @@ class AppContainer(
     val prayerApi: PrayerApi = RemotePrayerApi(client = httpClient)
 
     val ministriesApi: MinistriesApi = RemoteMinistriesApi(client = httpClient)
+
+    val storiesApi: StoriesApi = RemoteStoriesApi(client = httpClient)
 
     val accountApi: AccountApi =
         RemoteAccountApi(
