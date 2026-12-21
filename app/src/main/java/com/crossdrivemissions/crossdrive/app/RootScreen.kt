@@ -76,10 +76,12 @@ import com.crossdrivemissions.crossdrive.features.stories.GuestPhotoViewerConten
 import com.crossdrivemissions.crossdrive.features.stories.GuestStoriesContent
 import com.crossdrivemissions.crossdrive.features.stories.GuestStoryDetailContent
 import com.crossdrivemissions.crossdrive.features.stories.openStoryFilmUrl
+import com.crossdrivemissions.crossdrive.features.trips.ActivityDetailRouteHost
 import com.crossdrivemissions.crossdrive.features.trips.MyEventsList
 import com.crossdrivemissions.crossdrive.features.trips.MyTripScreen
 import com.crossdrivemissions.crossdrive.features.trips.MyTripViewModel
 import com.crossdrivemissions.crossdrive.features.trips.MyTripsViewModel
+import com.crossdrivemissions.crossdrive.features.trips.ScheduleRouteHost
 import com.crossdrivemissions.crossdrive.models.Event
 import com.crossdrivemissions.crossdrive.models.EventDetail
 import com.crossdrivemissions.crossdrive.models.EventLocation
@@ -398,7 +400,7 @@ private fun MainFlowContent(
                 )
             }
         },
-        myTripContent = { tripId, onBack ->
+        myTripContent = { tripId, onOpenSchedule, onBack ->
             val tripViewModel: MyTripViewModel =
                 viewModel(
                     key = "my_trip_${state.mainResetToken}_$tripId",
@@ -436,11 +438,33 @@ private fun MainFlowContent(
                 onPayFee = { tripViewModel.setToDosVisible(false) },
                 onOpenDirections = { meetup -> openMeetupDirections(context, meetup) },
                 onCallLead = { lead -> openDialer(context, lead) },
-                onOpenSchedule = {},
+                onOpenSchedule = { onOpenSchedule() },
                 onTogglePacking = tripViewModel::togglePacking,
                 onToggleReminder = tripViewModel::setReminder,
                 onOpenNotificationSettings = { openNotificationSettings(context) },
                 onDismissToast = tripViewModel::consumeToast,
+            )
+        },
+        scheduleContent = { tripId, onOpenActivity, onBack ->
+            ScheduleRouteHost(
+                tripId = tripId,
+                resetToken = state.mainResetToken,
+                isOffline = state.isOffline,
+                repository = container.myTripsRepository,
+                dispatchers = container.dispatchers,
+                onBack = onBack,
+                onOpenActivity = onOpenActivity,
+            )
+        },
+        activityDetailContent = { tripId, itemId, onBack ->
+            ActivityDetailRouteHost(
+                tripId = tripId,
+                itemId = itemId,
+                resetToken = state.mainResetToken,
+                isOffline = state.isOffline,
+                repository = container.myTripsRepository,
+                dispatchers = container.dispatchers,
+                onBack = onBack,
             )
         },
         ministriesContent = { onOpenMinistry ->
