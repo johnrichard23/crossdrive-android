@@ -40,6 +40,7 @@ import com.crossdrivemissions.crossdrive.components.DataStateUi
 import com.crossdrivemissions.crossdrive.features.events.EventDetailSource
 import com.crossdrivemissions.crossdrive.features.ministries.MinistriesTabGraph
 import com.crossdrivemissions.crossdrive.features.pray.PrayTabGraph
+import com.crossdrivemissions.crossdrive.features.trips.myTripDestinations
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import kotlinx.serialization.Serializable
 
@@ -71,6 +72,17 @@ data class EventDetailRoute(
 @Serializable
 data class MyTripRoute(
     val tripId: String,
+)
+
+@Serializable
+data class ScheduleRoute(
+    val tripId: String,
+)
+
+@Serializable
+data class ActivityDetailRoute(
+    val tripId: String,
+    val itemId: String,
 )
 
 @Serializable
@@ -148,7 +160,17 @@ fun MainTabScreen(
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit = { _, _, _, _ -> },
-    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit = { _, _ -> },
+    myTripContent: @Composable (
+        tripId: String,
+        onOpenSchedule: () -> Unit,
+        onBack: () -> Unit,
+    ) -> Unit = { _, _, _ -> },
+    scheduleContent: @Composable (
+        tripId: String,
+        onOpenActivity: (String) -> Unit,
+        onBack: () -> Unit,
+    ) -> Unit = { _, _, _ -> },
+    activityDetailContent: @Composable (tripId: String, itemId: String, onBack: () -> Unit) -> Unit = { _, _, _ -> },
     ministriesContent: @Composable (onOpenMinistry: (String) -> Unit) -> Unit = {
         DefaultTabEmptyPanel(MainTab.Ministries)
     },
@@ -195,6 +217,8 @@ fun MainTabScreen(
                 listOf(
                     EventDetailRoute::class,
                     MyTripRoute::class,
+                    ScheduleRoute::class,
+                    ActivityDetailRoute::class,
                     StoryDetailRoute::class,
                     PhotoViewerRoute::class,
                     MinistryDetailRoute::class,
@@ -243,6 +267,8 @@ fun MainTabScreen(
                             photoViewerContent = photoViewerContent,
                             eventDetailContent = eventDetailContent,
                             myTripContent = myTripContent,
+                            scheduleContent = scheduleContent,
+                            activityDetailContent = activityDetailContent,
                         )
                     MainTab.Events ->
                         EventsTabGraph(
@@ -251,6 +277,8 @@ fun MainTabScreen(
                             eventsContent = eventsContent,
                             eventDetailContent = eventDetailContent,
                             myTripContent = myTripContent,
+                            scheduleContent = scheduleContent,
+                            activityDetailContent = activityDetailContent,
                         )
                     MainTab.Ministries ->
                         MinistriesTabGraph(
@@ -277,6 +305,8 @@ fun MainTabScreen(
                             profileAboutContent = profileAboutContent,
                             profileContactLegalContent = profileContactLegalContent,
                             myTripContent = myTripContent,
+                            scheduleContent = scheduleContent,
+                            activityDetailContent = activityDetailContent,
                         )
                 }
             }
@@ -298,7 +328,9 @@ private fun ProfileTabGraph(
     profilePrivacyContent: @Composable (onBack: () -> Unit) -> Unit,
     profileAboutContent: @Composable (onBack: () -> Unit, onOpenContactLegal: () -> Unit) -> Unit,
     profileContactLegalContent: @Composable (onBack: () -> Unit) -> Unit,
-    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
+    myTripContent: @Composable (tripId: String, onOpenSchedule: () -> Unit, onBack: () -> Unit) -> Unit,
+    scheduleContent: @Composable (tripId: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) -> Unit,
+    activityDetailContent: @Composable (tripId: String, itemId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -366,14 +398,12 @@ private fun ProfileTabGraph(
                 }
             }
         }
-        composable<MyTripRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<MyTripRoute>()
-            myTripContent(route.tripId) {
-                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
-                    navController.popBackStack()
-                }
-            }
-        }
+        myTripDestinations(
+            navController = navController,
+            myTripContent = myTripContent,
+            scheduleContent = scheduleContent,
+            activityDetailContent = activityDetailContent,
+        )
     }
 }
 
@@ -403,7 +433,9 @@ private fun HomeTabGraph(
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit,
-    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
+    myTripContent: @Composable (tripId: String, onOpenSchedule: () -> Unit, onBack: () -> Unit) -> Unit,
+    scheduleContent: @Composable (tripId: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) -> Unit,
+    activityDetailContent: @Composable (tripId: String, itemId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -477,14 +509,12 @@ private fun HomeTabGraph(
                 },
             )
         }
-        composable<MyTripRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<MyTripRoute>()
-            myTripContent(route.tripId) {
-                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
-                    navController.popBackStack()
-                }
-            }
-        }
+        myTripDestinations(
+            navController = navController,
+            myTripContent = myTripContent,
+            scheduleContent = scheduleContent,
+            activityDetailContent = activityDetailContent,
+        )
     }
 }
 
@@ -502,7 +532,9 @@ private fun EventsTabGraph(
         onOpenMyTrip: (String) -> Unit,
         onBack: () -> Unit,
     ) -> Unit,
-    myTripContent: @Composable (tripId: String, onBack: () -> Unit) -> Unit,
+    myTripContent: @Composable (tripId: String, onOpenSchedule: () -> Unit, onBack: () -> Unit) -> Unit,
+    scheduleContent: @Composable (tripId: String, onOpenActivity: (String) -> Unit, onBack: () -> Unit) -> Unit,
+    activityDetailContent: @Composable (tripId: String, itemId: String, onBack: () -> Unit) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -546,14 +578,12 @@ private fun EventsTabGraph(
                 },
             )
         }
-        composable<MyTripRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<MyTripRoute>()
-            myTripContent(route.tripId) {
-                if (navController.currentBackStackEntry?.id == backStackEntry.id) {
-                    navController.popBackStack()
-                }
-            }
-        }
+        myTripDestinations(
+            navController = navController,
+            myTripContent = myTripContent,
+            scheduleContent = scheduleContent,
+            activityDetailContent = activityDetailContent,
+        )
     }
 }
 

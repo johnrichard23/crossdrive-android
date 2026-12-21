@@ -168,6 +168,10 @@ data class CrossdriveSizes(
     val editProfileAvatarSize: Dp = 80.dp,
     val editProfileLabelWidth: Dp = 92.dp,
     val privacyDeleteIndent: Dp = 50.dp,
+    val scheduleDayTabMinHeight: Dp = 64.dp,
+    val scheduleTimeColumnWidth: Dp = 58.dp,
+    val scheduleNoticeIconSize: Dp = 64.dp,
+    val scheduleSkeletonTimeWidth: Dp = 40.dp,
 )
 
 internal fun CrossdriveRadius.toMaterialShapes(): Shapes =

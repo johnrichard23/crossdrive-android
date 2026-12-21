@@ -587,4 +587,37 @@
     <string name="privacy_delete_keep">Keep my account</string>
     <string name="privacy_delete_failed">Couldn\'t delete your account. Check your connection, then try again.</string>
     <string name="privacy_offline_delete">You\'re offline. Deleting your account needs a connection.</string>
+
+    <!-- My trips Schedule & Activity detail -->
+    <string name="schedule_title">Schedule</string>
+    <string name="schedule_day_number">Day %1$d</string>
+    <string name="schedule_day_a11y">%1$s, day %2$d</string>
+    <string name="schedule_saved_on_phone">Saved on this phone</string>
+    <string name="schedule_saved_updated">Saved on this phone · Updated %1$s</string>
+    <string name="schedule_offline_note">You\'re offline. Times may have changed.</string>
+    <string name="schedule_badge_now">Now</string>
+    <string name="schedule_badge_next">Next</string>
+    <string name="schedule_badge_moved_from">Moved from %1$s</string>
+    <string name="schedule_team_everyone">Everyone</string>
+    <string name="schedule_team_mine">%1$s · your team</string>
+    <string name="schedule_not_confirmed_title">Your schedule opens when you\'re confirmed</string>
+    <string name="schedule_not_confirmed_pending">A coordinator is checking your registration. We\'ll message you as soon as you\'re in.</string>
+    <string name="schedule_not_confirmed_waitlisted">You\'re on the waiting list. We\'ll message you if a place opens up.</string>
+    <string name="schedule_not_published_title">The schedule isn\'t ready yet</string>
+    <string name="schedule_not_published_body">The coordinators will publish it before the trip. We\'ll tell you when it\'s up.</string>
+    <string name="schedule_back_to_trip">Back to My trip</string>
+    <string name="schedule_error_title">Couldn\'t load the schedule</string>
+    <string name="schedule_error_body">Check your connection, then try again.</string>
+    <string name="schedule_loading_a11y">Loading the schedule</string>
+    <string name="activity_unavailable_title">This activity is no longer on the schedule</string>
+    <string name="activity_unavailable_body">The coordinators may have moved or removed it.</string>
+    <string name="activity_time_range">%1$s to %2$s</string>
+    <string name="activity_section_where">Where</string>
+    <string name="activity_directions">Directions</string>
+    <string name="activity_section_bring">Bring</string>
+    <string name="activity_section_ask">Ask</string>
+    <string name="activity_ask_team_lead">%1$s, the %2$s lead</string>
+    <string name="activity_call_lead">Call %1$s</string>
+    <string name="activity_after_this">After this</string>
+    <string name="activity_after_this_value">%1$s · %2$s</string>
 </resources>
