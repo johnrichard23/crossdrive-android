@@ -4,6 +4,61 @@ package com.crossdrivemissions.crossdrive.networking
  * Debug-only canned server replies matching iOS SampleStub.swift (Constitution §6 & §7).
  */
 internal object SampleStubData {
+    val prayerFeedJson: String =
+        """
+        {
+          "today": {
+            "id": "pray-behia-seas",
+            "tag": "For the Behia trip",
+            "prayedCount": 48,
+            "body": "Safe seas for the boat to Bagatao on Saturday morning."
+          },
+          "nation": {
+            "id": "jp-tausug-today",
+            "name": "Tausug",
+            "country": "Philippines",
+            "population": 1300000,
+            "percentEvangelical": 0.1,
+            "photoURL": "https://joshuaproject.net/assets/media/profiles/photos/p15394.jpg",
+            "photoLicensed": false,
+            "photoCredit": "Joshua Project",
+            "readMoreURL": "https://joshuaproject.net/people_groups/15394/RP",
+            "prayedCount": 12,
+            "summary": "The Tausug are a Muslim people of the Sulu Archipelago in the southern Philippines, known as the people of the current. Most live by fishing, trade and farming. This text is a stand-in until the server sends Joshua Project's profile.",
+            "religion": "Islam",
+            "language": "Tausug",
+            "bibleStatus": "Stand-in until the server sends it",
+            "prayerPoints": [
+              "Pray for Tausug believers to stand firm and share Jesus with their families.",
+              "Pray for peace and safety across the Sulu islands.",
+              "Pray for the Bible and Christian radio in Tausug to reach many homes."
+            ]
+          },
+          "requests": [
+            {
+              "id": "pray-gatbo-families",
+              "tag": "Community Bible studies",
+              "prayedCount": 31,
+              "body": "The families we visit this week.",
+              "postedAt": "2026-12-21T04:00:00Z"
+            },
+            {
+              "id": "pray-joy-mother",
+              "prayedCount": 19,
+              "body": "Joy's mother has surgery on Monday. Pray it goes well, and that she isn't afraid going in.",
+              "postedAt": "2026-12-19T06:00:00Z"
+            },
+            {
+              "id": "pray-school-fund",
+              "tag": "School fund",
+              "prayedCount": 7,
+              "body": "Eight more kids to pay for this school year.",
+              "postedAt": "2026-12-12T06:00:00Z"
+            }
+          ]
+        }
+        """.trimIndent()
+
     val homeJson: String =
         """
         {
