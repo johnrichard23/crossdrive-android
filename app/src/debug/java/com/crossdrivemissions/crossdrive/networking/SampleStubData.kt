@@ -4,6 +4,28 @@ package com.crossdrivemissions.crossdrive.networking
  * Debug-only canned server replies matching iOS SampleStub.swift (Constitution §6 & §7).
  */
 internal object SampleStubData {
+    fun pledgeReplyJson(
+        requestBody: String?,
+        json: kotlinx.serialization.json.Json,
+    ): String {
+        val request =
+            runCatching { json.decodeFromString<CreatePledgeRequestDto>(requestBody.orEmpty()) }
+                .getOrNull()
+        val frequency = request?.frequency ?: "monthly"
+        val amountMinor = request?.amountMinor ?: 80_000L
+        return """
+            {
+              "reference": "CD-0142",
+              "gcashNumber": "0917 123 4567",
+              "accountName": "CrossDrive Missions",
+              "bankName": "BPI",
+              "bankAccount": "1234 5678 90",
+              "frequency": "$frequency",
+              "amountMinor": $amountMinor
+            }
+            """.trimIndent()
+    }
+
     private val storyPageOneItems: List<String> =
         listOf(
             """

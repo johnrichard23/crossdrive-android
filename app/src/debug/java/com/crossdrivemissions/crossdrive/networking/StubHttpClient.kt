@@ -42,6 +42,14 @@ internal class StubHttpClient(
                 val body = SampleStubData.ministryDetailJson(id, json) ?: throw NetworkError.NotFound()
                 HttpResponse(statusCode = 200, body = body)
             }
+            request.method == HttpMethod.POST &&
+                normalizedPath.startsWith("ministries/") &&
+                normalizedPath.endsWith("/pledges") ->
+                HttpResponse(statusCode = 201, body = SampleStubData.pledgeReplyJson(request.body, json))
+            request.method == HttpMethod.POST &&
+                normalizedPath.startsWith("pledges/") &&
+                normalizedPath.endsWith("/sent") ->
+                HttpResponse(statusCode = 200, body = "{}")
             request.method == HttpMethod.GET && normalizedPath == "prayer" ->
                 HttpResponse(statusCode = 200, body = SampleStubData.prayerFeedJson)
             request.method == HttpMethod.POST &&

@@ -23,6 +23,7 @@ import com.crossdrivemissions.crossdrive.core.trips.EncryptedMyTripsRepository
 import com.crossdrivemissions.crossdrive.core.trips.MyTripsRepository
 import com.crossdrivemissions.crossdrive.networking.AccountApi
 import com.crossdrivemissions.crossdrive.networking.EventsApi
+import com.crossdrivemissions.crossdrive.networking.GivingApi
 import com.crossdrivemissions.crossdrive.networking.HomeApi
 import com.crossdrivemissions.crossdrive.networking.HttpClient
 import com.crossdrivemissions.crossdrive.networking.HttpClientFactory
@@ -31,6 +32,7 @@ import com.crossdrivemissions.crossdrive.networking.MyTripsApi
 import com.crossdrivemissions.crossdrive.networking.PrayerApi
 import com.crossdrivemissions.crossdrive.networking.RemoteAccountApi
 import com.crossdrivemissions.crossdrive.networking.RemoteEventsApi
+import com.crossdrivemissions.crossdrive.networking.RemoteGivingApi
 import com.crossdrivemissions.crossdrive.networking.RemoteHomeApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMinistriesApi
 import com.crossdrivemissions.crossdrive.networking.RemoteMyTripsApi
@@ -78,6 +80,8 @@ class AppContainer(
     val ministriesApi: MinistriesApi = RemoteMinistriesApi(client = httpClient)
 
     val storiesApi: StoriesApi = RemoteStoriesApi(client = httpClient)
+
+    val givingApi: GivingApi = RemoteGivingApi(client = httpClient)
 
     val accountApi: AccountApi =
         RemoteAccountApi(

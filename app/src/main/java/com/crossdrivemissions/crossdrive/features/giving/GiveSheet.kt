@@ -52,6 +52,7 @@ import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.features.entry.EntryDragHandle
 import com.crossdrivemissions.crossdrive.models.Ministry
 import com.crossdrivemissions.crossdrive.models.Money
+import com.crossdrivemissions.crossdrive.networking.GivingApi
 import com.crossdrivemissions.crossdrive.theme.CrossdriveTheme
 import java.util.UUID
 
@@ -307,6 +308,7 @@ fun GiveSheetHost(
     userName: String?,
     dispatchers: DispatcherProvider,
     onClose: () -> Unit,
+    givingApi: GivingApi? = null,
 ) {
     val context = LocalContext.current
     val sheetKey = rememberSaveable(ministry.id) { "give_${ministry.id}_${UUID.randomUUID()}" }
@@ -314,11 +316,25 @@ fun GiveSheetHost(
         viewModel(
             key = sheetKey,
             factory =
-                GiveViewModel.factory(
-                    ministry = ministry,
-                    dispatchers = dispatchers,
-                    initialOffline = isOffline,
-                ),
+                if (givingApi != null) {
+                    GiveViewModel.factory(
+                        ministry = ministry,
+                        dispatchers = dispatchers,
+                        initialOffline = isOffline,
+                        createPledge = { gift, ministryId, key ->
+                            givingApi.createPledge(ministryId = ministryId, gift = gift, idempotencyKey = key)
+                        },
+                        markGiftSent = { reference, remind ->
+                            givingApi.markGiftSent(reference = reference, remindMonthly = remind)
+                        },
+                    )
+                } else {
+                    GiveViewModel.factory(
+                        ministry = ministry,
+                        dispatchers = dispatchers,
+                        initialOffline = isOffline,
+                    )
+                },
         )
     val state by vm.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(vm, isOffline) {
