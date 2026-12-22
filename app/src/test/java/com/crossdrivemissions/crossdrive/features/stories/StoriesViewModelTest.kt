@@ -49,6 +49,36 @@ class StoriesViewModelTest {
         }
 
     @Test
+    fun `stories loadMore appends next page and deduplicates existing ids`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val first = StoriesSampleData.guestStories.take(2)
+            val second = listOf(StoriesSampleData.guestStories[1], StoriesSampleData.guestStories[2])
+            val api =
+                FakeStoriesApi(
+                    listResponder = { cursor ->
+                        if (cursor == null) {
+                            StoriesPage(items = first, nextCursor = "page-2")
+                        } else {
+                            StoriesPage(items = second, nextCursor = null)
+                        }
+                    },
+                )
+            val vm = StoriesViewModel(api, StoriesTestDispatchers(mainDispatcherRule.dispatcher))
+
+            vm.load()
+            advanceUntilIdle()
+            assertEquals("page-2", vm.uiState.value.nextCursor)
+
+            vm.loadMore()
+            advanceUntilIdle()
+
+            assertEquals(3, vm.uiState.value.loadState.valueOrNull?.size)
+            assertNull(vm.uiState.value.nextCursor)
+            assertFalse(vm.uiState.value.isLoadingMore)
+            assertFalse(vm.uiState.value.loadMoreFailed)
+        }
+
+    @Test
     fun `stories load shows offline state and retries on reconnect`() =
         runTest(mainDispatcherRule.dispatcher) {
             var shouldFail = true

@@ -161,29 +161,35 @@ class MinistryDetailViewModel(
 
     private fun sendPrayed(prayerId: String) {
         isPrayInFlight = true
-        updatePrayerCount(delta = 1, hasPrayed = true)
+        updatePrayerCount(delta = 1, hasPrayed = true, prayFailed = false)
         viewModelScope.launch(dispatchers.main) {
             val result = runCatching { prayerApi.markPrayed(prayerId) }
             result.onFailure { if (it is CancellationException) throw it }
             isPrayInFlight = false
-            result.onFailure { updatePrayerCount(delta = -1, hasPrayed = false) }
+            result.onFailure { updatePrayerCount(delta = -1, hasPrayed = false, prayFailed = true) }
         }
+    }
+
+    fun consumePrayError() {
+        _uiState.update { it.copy(prayFailed = false) }
     }
 
     private fun updatePrayerCount(
         delta: Int,
         hasPrayed: Boolean,
+        prayFailed: Boolean,
     ) {
         _uiState.update { state ->
             val current = state.loadState.valueOrNull
             val currentPrayer = current?.prayer
             if (current == null || currentPrayer == null) {
-                state.copy(hasPrayed = hasPrayed)
+                state.copy(hasPrayed = hasPrayed, prayFailed = prayFailed)
             } else {
                 val nextCount = (currentPrayer.prayedCount + delta).coerceAtLeast(0)
                 state.copy(
                     loadState = LoadState.Loaded(current.copy(prayer = currentPrayer.copy(prayedCount = nextCount))),
                     hasPrayed = hasPrayed,
+                    prayFailed = prayFailed,
                 )
             }
         }

@@ -18,9 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +61,7 @@ fun StoriesScreen(
     onStoryClick: (Story) -> Unit,
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null,
+    onLoadMore: (() -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -168,8 +171,55 @@ fun StoriesScreen(
                                 onClick = { onStoryClick(story) },
                             )
                         }
+                        if (state.nextCursor != null && onLoadMore != null) {
+                            StoriesLoadMoreRow(
+                                isLoadingMore = state.isLoadingMore,
+                                failed = state.loadMoreFailed,
+                                onLoadMore = onLoadMore,
+                            )
+                        }
                     }
                 }
+        }
+    }
+}
+
+@Composable
+private fun StoriesLoadMoreRow(
+    isLoadingMore: Boolean,
+    failed: Boolean,
+    onLoadMore: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().padding(top = CrossdriveTheme.spacing.md),
+    ) {
+        if (failed) {
+            Text(
+                text = stringResource(R.string.stories_load_more_error),
+                style = CrossdriveTheme.typography.footnote,
+                color = CrossdriveTheme.colors.destructive,
+                modifier = Modifier.padding(bottom = CrossdriveTheme.spacing.xs),
+            )
+        }
+        TextButton(
+            onClick = onLoadMore,
+            enabled = !isLoadingMore,
+            modifier = Modifier.defaultMinSize(minHeight = CrossdriveTheme.sizes.minTouchTarget),
+        ) {
+            if (isLoadingMore) {
+                CircularProgressIndicator(
+                    strokeWidth = CrossdriveTheme.sizes.entrySpinnerStroke,
+                    color = CrossdriveTheme.colors.accent,
+                    modifier = Modifier.size(CrossdriveTheme.sizes.entrySpinnerSize),
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.stories_load_more),
+                    style = CrossdriveTheme.typography.buttonLabel,
+                    color = CrossdriveTheme.colors.accent,
+                )
+            }
         }
     }
 }

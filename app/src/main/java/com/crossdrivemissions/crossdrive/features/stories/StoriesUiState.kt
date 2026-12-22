@@ -28,6 +28,9 @@ import java.time.Instant
 @Immutable
 data class StoriesUiState(
     val loadState: LoadState<List<Story>> = LoadState.Loading,
+    val nextCursor: String? = null,
+    val isLoadingMore: Boolean = false,
+    val loadMoreFailed: Boolean = false,
 )
 
 @Immutable
@@ -240,6 +243,7 @@ fun StoriesRouteHost(
         state = state,
         onBack = onBack,
         onRetry = { storiesViewModel.load(forceReload = true) },
+        onLoadMore = storiesViewModel::loadMore,
         onSeeNextTrip = onSeeNextTrip,
         onStoryClick = { story -> onOpenStory(story.id) },
     )

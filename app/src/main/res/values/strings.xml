@@ -428,6 +428,8 @@
     <string name="stories_empty_title">No stories yet.</string>
     <string name="stories_empty_body">New stories come after each trip, camp and conference.</string>
     <string name="stories_empty_cta">See the next trip</string>
+    <string name="stories_load_more">Load older stories</string>
+    <string name="stories_load_more_error">Couldn\'t load older stories. Try again.</string>
     <string name="stories_error_title">Couldn\'t load stories</string>
     <string name="stories_error_body">Check your connection, then try again.</string>
     <string name="stories_loading_a11y">Loading stories</string>

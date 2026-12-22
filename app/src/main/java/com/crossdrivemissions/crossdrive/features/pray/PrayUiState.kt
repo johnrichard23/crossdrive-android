@@ -211,6 +211,7 @@ fun PrayerRequestRouteHost(
     onBack: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val prayFailedMessage = stringResource(R.string.pray_toast_pray_failed)
     LaunchedEffect(viewModel) { viewModel.load() }
     val feed = state.feed
     val item = feed?.requestById(itemId)
@@ -221,6 +222,8 @@ fun PrayerRequestRouteHost(
         isOffline = isOffline && item == null,
         onBack = onBack,
         onPray = { onRequireAccount { viewModel.markPrayed(itemId) } },
+        toastMessage = if (state.toast == PrayToast.PrayFailed) prayFailedMessage else null,
+        onDismissToast = viewModel::consumeToast,
     )
 }
 
@@ -234,9 +237,16 @@ fun NationDetailRouteHost(
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.load() }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
+    var linkErrorMessage by remember { mutableStateOf<String?>(null) }
     val noBrowserMessage = stringResource(R.string.pray_toast_no_browser)
+    val prayFailedMessage = stringResource(R.string.pray_toast_pray_failed)
     val nation = state.feed?.nation
+    val toastMessage =
+        when {
+            linkErrorMessage != null -> linkErrorMessage
+            state.toast == PrayToast.PrayFailed -> prayFailedMessage
+            else -> null
+        }
 
     NationDetailScreen(
         nation = if (isOffline && nation == null) null else nation,
@@ -248,9 +258,15 @@ fun NationDetailRouteHost(
                 onRequireAccount { viewModel.markPrayed(nation.id) }
             }
         },
-        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { toastMessage = noBrowserMessage } },
+        onOpenExternalUrl = { url -> openPrayExternalUrl(context, url) { linkErrorMessage = noBrowserMessage } },
         toastMessage = toastMessage,
-        onDismissToast = { toastMessage = null },
+        onDismissToast = {
+            if (linkErrorMessage != null) {
+                linkErrorMessage = null
+            } else {
+                viewModel.consumeToast()
+            }
+        },
     )
 }
 
