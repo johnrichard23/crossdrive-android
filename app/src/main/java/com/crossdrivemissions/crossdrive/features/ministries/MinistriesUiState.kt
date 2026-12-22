@@ -86,45 +86,6 @@ fun MinistriesRouteHost(
     }
 }
 
-@Composable
-fun GuestMinistriesTab(
-    isOffline: Boolean,
-    dispatchers: DispatcherProvider,
-    userName: String?,
-    onOpenMinistry: (String) -> Unit,
-    onRequireAccount: (() -> Unit) -> Unit,
-) {
-    var selectedKind by remember { mutableStateOf<MinistryKind?>(null) }
-    var givingMinistry by remember { mutableStateOf<Ministry?>(null) }
-    MinistriesScreen(
-        state =
-            MinistriesUiState(
-                loadState =
-                    if (isOffline) {
-                        LoadState.Offline
-                    } else {
-                        LoadState.Loaded(MinistriesSampleData.guestMinistries)
-                    },
-                selectedKind = selectedKind,
-            ),
-        onSelectKind = { selectedKind = it },
-        onRetry = null,
-        onOpenMinistry = onOpenMinistry,
-        onGive = { ministry ->
-            onRequireAccount { givingMinistry = ministry }
-        },
-    )
-    givingMinistry?.let { ministry ->
-        GiveSheetHost(
-            ministry = ministry,
-            isOffline = isOffline,
-            userName = userName,
-            dispatchers = dispatchers,
-            onClose = { givingMinistry = null },
-        )
-    }
-}
-
 /**
  * Sample Ministries data matching iOS SampleStub+Ministries.swift for guest-first UI and previews.
  */

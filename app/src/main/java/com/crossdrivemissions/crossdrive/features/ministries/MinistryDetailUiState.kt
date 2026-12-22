@@ -177,62 +177,6 @@ fun MinistryDetailRouteHost(
 }
 
 @Composable
-fun GuestMinistryDetailContent(
-    ministryId: String,
-    isOffline: Boolean,
-    dispatchers: DispatcherProvider,
-    userName: String?,
-    onBack: () -> Unit,
-    onRequireAccount: (() -> Unit) -> Unit,
-) {
-    var hasPrayed by remember(ministryId) { mutableStateOf(false) }
-    var givingMinistry by remember(ministryId) { mutableStateOf<Ministry?>(null) }
-    val detail = remember(ministryId) { MinistryDetailSampleData.detailFor(ministryId) }
-    val loadState =
-        when {
-            isOffline -> LoadState.Offline
-            detail == null -> LoadState.Failed("404")
-            else -> {
-                val updatedPrayer =
-                    detail.prayer?.let { prayer ->
-                        prayer.copy(prayedCount = prayer.prayedCount + if (hasPrayed) 1 else 0)
-                    }
-                LoadState.Loaded(detail.copy(prayer = updatedPrayer))
-            }
-        }
-
-    MinistryDetailScreen(
-        state =
-            MinistryDetailUiState(
-                loadState = loadState,
-                isUnavailable = !isOffline && detail == null,
-                hasPrayed = hasPrayed,
-            ),
-        onBack = onBack,
-        onRetry = null,
-        onPray = {
-            onRequireAccount {
-                if (!hasPrayed) {
-                    hasPrayed = true
-                }
-            }
-        },
-        onGive = { ministry ->
-            onRequireAccount { givingMinistry = ministry }
-        },
-    )
-    givingMinistry?.let { ministry ->
-        GiveSheetHost(
-            ministry = ministry,
-            isOffline = isOffline,
-            userName = userName,
-            dispatchers = dispatchers,
-            onClose = { givingMinistry = null },
-        )
-    }
-}
-
-@Composable
 fun MinistriesTabGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,

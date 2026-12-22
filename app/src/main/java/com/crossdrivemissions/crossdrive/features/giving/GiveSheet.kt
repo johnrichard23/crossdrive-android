@@ -307,8 +307,8 @@ fun GiveSheetHost(
     isOffline: Boolean,
     userName: String?,
     dispatchers: DispatcherProvider,
+    givingApi: GivingApi,
     onClose: () -> Unit,
-    givingApi: GivingApi? = null,
 ) {
     val context = LocalContext.current
     val sheetKey = rememberSaveable(ministry.id) { "give_${ministry.id}_${UUID.randomUUID()}" }
@@ -316,25 +316,17 @@ fun GiveSheetHost(
         viewModel(
             key = sheetKey,
             factory =
-                if (givingApi != null) {
-                    GiveViewModel.factory(
-                        ministry = ministry,
-                        dispatchers = dispatchers,
-                        initialOffline = isOffline,
-                        createPledge = { gift, ministryId, key ->
-                            givingApi.createPledge(ministryId = ministryId, gift = gift, idempotencyKey = key)
-                        },
-                        markGiftSent = { reference, remind ->
-                            givingApi.markGiftSent(reference = reference, remindMonthly = remind)
-                        },
-                    )
-                } else {
-                    GiveViewModel.factory(
-                        ministry = ministry,
-                        dispatchers = dispatchers,
-                        initialOffline = isOffline,
-                    )
-                },
+                GiveViewModel.factory(
+                    ministry = ministry,
+                    dispatchers = dispatchers,
+                    initialOffline = isOffline,
+                    createPledge = { gift, ministryId, key ->
+                        givingApi.createPledge(ministryId = ministryId, gift = gift, idempotencyKey = key)
+                    },
+                    markGiftSent = { reference, remind ->
+                        givingApi.markGiftSent(reference = reference, remindMonthly = remind)
+                    },
+                ),
         )
     val state by vm.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(vm, isOffline) {
