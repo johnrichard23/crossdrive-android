@@ -119,8 +119,12 @@ class MinistriesViewModelTest {
             advanceUntilIdle()
 
             assertFalse(vm.uiState.value.hasPrayed)
+            assertTrue(vm.uiState.value.prayFailed)
             assertEquals(initialCount, vm.uiState.value.loadState.valueOrNull?.prayer?.prayedCount)
             assertEquals(listOf("p1"), prayerApi.prayedIds)
+
+            vm.consumePrayError()
+            assertFalse(vm.uiState.value.prayFailed)
         }
 
     @Test

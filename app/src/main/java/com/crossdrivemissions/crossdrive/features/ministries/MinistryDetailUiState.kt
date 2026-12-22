@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -19,6 +20,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.crossdrivemissions.crossdrive.R
 import com.crossdrivemissions.crossdrive.core.DispatcherProvider
 import com.crossdrivemissions.crossdrive.core.LoadState
 import com.crossdrivemissions.crossdrive.features.giving.GiveSheetHost
@@ -41,6 +43,7 @@ data class MinistryDetailUiState(
     val loadState: LoadState<MinistryDetail> = LoadState.Loading,
     val isUnavailable: Boolean = false,
     val hasPrayed: Boolean = false,
+    val prayFailed: Boolean = false,
 )
 
 /**
@@ -146,6 +149,7 @@ fun MinistryDetailRouteHost(
                 ),
         )
     val state by detailViewModel.uiState.collectAsStateWithLifecycle()
+    val prayFailedMessage = stringResource(R.string.pray_toast_pray_failed)
     var wasOffline by remember(detailViewModel) { mutableStateOf(isOffline) }
     var givingMinistry by remember(ministryId) { mutableStateOf<Ministry?>(null) }
 
@@ -163,6 +167,8 @@ fun MinistryDetailRouteHost(
         onRetry = { detailViewModel.load(forceReload = true) },
         onPray = { onRequireAccount { detailViewModel.markPrayed() } },
         onGive = { ministry -> onRequireAccount { givingMinistry = ministry } },
+        toastMessage = if (state.prayFailed) prayFailedMessage else null,
+        onDismissToast = detailViewModel::consumePrayError,
     )
     givingMinistry?.let { ministry ->
         GiveSheetHost(

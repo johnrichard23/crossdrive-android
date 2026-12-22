@@ -61,46 +61,65 @@ fun PrayerRequestScreen(
     onPray: () -> Unit,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
+    toastMessage: String? = null,
+    onDismissToast: () -> Unit = {},
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(toastMessage) {
+        val message = toastMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        onDismissToast()
+    }
+
     Surface(
         color = CrossdriveTheme.colors.background,
         modifier = modifier.fillMaxSize(),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
-        ) {
-            PrayDetailTopBar(onBack = onBack)
-            when {
-                isLoading -> PrayDetailSkeleton()
-                isOffline ->
-                    CDStatePanel(
-                        state =
-                            DataStateUi.Offline(
-                                title = stringResource(R.string.state_offline_title),
-                                body = stringResource(R.string.state_offline_body),
-                            ),
-                    )
-                item == null ->
-                    CDStatePanel(
-                        state =
-                            DataStateUi.Empty(
-                                title = stringResource(R.string.pray_request_unavailable_title),
-                                body = stringResource(R.string.pray_request_unavailable_body),
-                                actionLabel = stringResource(R.string.pray_unavailable_cta),
-                                onAction = onBack,
-                            ),
-                    )
-                else ->
-                    PrayerRequestBody(
-                        item = item,
-                        hasPrayed = hasPrayed,
-                        onPray = onPray,
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .navigationBarsPadding(),
+            ) {
+                PrayDetailTopBar(onBack = onBack)
+                when {
+                    isLoading -> PrayDetailSkeleton()
+                    isOffline ->
+                        CDStatePanel(
+                            state =
+                                DataStateUi.Offline(
+                                    title = stringResource(R.string.state_offline_title),
+                                    body = stringResource(R.string.state_offline_body),
+                                ),
+                        )
+                    item == null ->
+                        CDStatePanel(
+                            state =
+                                DataStateUi.Empty(
+                                    title = stringResource(R.string.pray_request_unavailable_title),
+                                    body = stringResource(R.string.pray_request_unavailable_body),
+                                    actionLabel = stringResource(R.string.pray_unavailable_cta),
+                                    onAction = onBack,
+                                ),
+                        )
+                    else ->
+                        PrayerRequestBody(
+                            item = item,
+                            hasPrayed = hasPrayed,
+                            onPray = onPray,
+                        )
+                }
             }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(CrossdriveTheme.spacing.screenMargin),
+            )
         }
     }
 }

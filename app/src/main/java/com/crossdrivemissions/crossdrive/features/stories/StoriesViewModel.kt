@@ -45,12 +45,50 @@ class StoriesViewModel(
                 if (token != loadToken) return@launch
                 result
                     .onSuccess { page ->
-                        _uiState.update { it.copy(loadState = LoadState.Loaded(page.items)) }
+                        _uiState.update {
+                            it.copy(
+                                loadState = LoadState.Loaded(page.items),
+                                nextCursor = page.nextCursor,
+                                isLoadingMore = false,
+                                loadMoreFailed = false,
+                            )
+                        }
                     }.onFailure { throwable ->
                         val error = throwable as? NetworkError ?: NetworkError.Unknown(cause = throwable)
                         handleLoadFailure(error = error, hadContent = hadContent)
                     }
             }
+    }
+
+    fun loadMore() {
+        val current = _uiState.value
+        val cursor = current.nextCursor
+        val existing = current.loadState.valueOrNull
+        if (cursor == null || existing == null || current.isLoadingMore) return
+
+        val token = loadToken
+        _uiState.update { it.copy(isLoadingMore = true, loadMoreFailed = false) }
+        viewModelScope.launch(dispatchers.main) {
+            val result = runCatching { storiesApi.stories(cursor = cursor) }
+            result.onFailure { if (it is CancellationException) throw it }
+            if (token != loadToken) return@launch
+            result
+                .onSuccess { page ->
+                    _uiState.update { state ->
+                        val currentItems = state.loadState.valueOrNull.orEmpty()
+                        val seenIds = currentItems.mapTo(mutableSetOf()) { it.id }
+                        val merged = currentItems + page.items.filterNot { it.id in seenIds }
+                        state.copy(
+                            loadState = LoadState.Loaded(merged),
+                            nextCursor = page.nextCursor,
+                            isLoadingMore = false,
+                            loadMoreFailed = false,
+                        )
+                    }
+                }.onFailure {
+                    _uiState.update { it.copy(isLoadingMore = false, loadMoreFailed = true) }
+                }
+        }
     }
 
     fun onConnectionRestored() {
